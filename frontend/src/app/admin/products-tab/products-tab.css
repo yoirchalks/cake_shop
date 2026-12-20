@@ -1,0 +1,5 @@
+.item-meta {
+  display: flex !important;
+  align-items: center;
+  gap: 1rem;
+}

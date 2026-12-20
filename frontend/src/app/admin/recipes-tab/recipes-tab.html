@@ -1,0 +1,55 @@
+<section class="tab-panel" id="panel-recipes" role="tabpanel" aria-labelledby="tab-recipes">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ 'ADMIN.RECIPES.EYEBROW' | translate }}</p>
+      <h2>{{ 'ADMIN.RECIPES.TITLE' | translate }}</h2>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <form class="form-card" (ngSubmit)="addRecipe()">
+      <h3>{{ 'ADMIN.RECIPES.ADD_TITLE' | translate }}</h3>
+      <label>
+        <span>{{ 'ADMIN.RECIPES.PRODUCT' | translate }}</span>
+        <input name="product" [(ngModel)]="recipeDraft.product" required />
+      </label>
+      <label>
+        <span>{{ 'ADMIN.RECIPES.INGREDIENT' | translate }}</span>
+        <input name="ingredient" [(ngModel)]="recipeDraft.ingredient" required />
+      </label>
+      <div class="field-row">
+        <label>
+          <span>{{ 'ADMIN.RECIPES.QUANTITY' | translate }}</span>
+          <input
+            name="quantity"
+            type="number"
+            min="0"
+            step="0.01"
+            [(ngModel)]="recipeDraft.quantity"
+            required
+          />
+        </label>
+        <label>
+          <span>{{ 'ADMIN.RECIPES.UNIT' | translate }}</span>
+          <input name="unit" [(ngModel)]="recipeDraft.unit" required />
+        </label>
+      </div>
+      <button type="submit" class="primary-button">
+        {{ 'ADMIN.RECIPES.ADD_BUTTON' | translate }}
+      </button>
+    </form>
+
+    <div class="list-card">
+      <h3>{{ 'ADMIN.RECIPES.LIST_TITLE' | translate }}</h3>
+      @for (recipe of recipes(); track recipe.product + recipe.ingredient) {
+        <article class="list-item">
+          <div>
+            <strong>{{ recipe.ingredient }}</strong>
+            <span>{{ recipe.product }}</span>
+          </div>
+          <strong>{{ recipe.quantity }} {{ recipe.unit }}</strong>
+        </article>
+      }
+    </div>
+  </div>
+</section>

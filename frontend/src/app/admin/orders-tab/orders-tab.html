@@ -1,0 +1,64 @@
+<section class="tab-panel" id="panel-orders" role="tabpanel" aria-labelledby="tab-orders">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ 'ADMIN.ORDERS.EYEBROW' | translate }}</p>
+      <h2>{{ 'ADMIN.ORDERS.TITLE' | translate }}</h2>
+    </div>
+    <button type="button" class="secondary-button">{{ 'ADMIN.ORDERS.FILTER' | translate }}</button>
+  </div>
+
+  <div class="summary-grid">
+    <article class="summary-card">
+      <span>{{ 'ADMIN.ORDERS.TODAY' | translate }}</span>
+      <strong>12</strong>
+      <small>{{ 'ADMIN.ORDERS.TODAY_CHANGE' | translate }}</small>
+    </article>
+    <article class="summary-card">
+      <span>{{ 'ADMIN.ORDERS.PENDING' | translate }}</span>
+      <strong>4</strong>
+      <small>{{ 'ADMIN.ORDERS.PENDING_DETAIL' | translate }}</small>
+    </article>
+    <article class="summary-card">
+      <span>{{ 'ADMIN.ORDERS.REVENUE' | translate }}</span>
+      <strong>₪2,480</strong>
+      <small>{{ 'ADMIN.ORDERS.REVENUE_DETAIL' | translate }}</small>
+    </article>
+  </div>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'ADMIN.ORDERS.ORDER' | translate }}</th>
+          <th>{{ 'ADMIN.ORDERS.CUSTOMER' | translate }}</th>
+          <th>{{ 'ADMIN.ORDERS.FRIDAY' | translate }}</th>
+          <th>{{ 'ADMIN.ORDERS.PAYMENT' | translate }}</th>
+          <th>{{ 'ADMIN.ORDERS.STATUS' | translate }}</th>
+          <th>{{ 'ADMIN.ORDERS.TOTAL' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of orders; track order.id) {
+          <tr>
+            <td>
+              <strong>#{{ order.id }}</strong>
+            </td>
+            <td>{{ order.customer }}</td>
+            <td>{{ order.friday }}</td>
+            <td>
+              <span class="status" [class.approved]="order.payment === 'approved'">
+                {{ 'ADMIN.PAYMENT.' + order.payment.toUpperCase() | translate }}
+              </span>
+            </td>
+            <td>
+              <span class="status">
+                {{ 'ADMIN.STATUS.' + order.status.toUpperCase() | translate }}
+              </span>
+            </td>
+            <td>₪{{ order.total }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,0 +1,77 @@
+<section class="tab-panel" id="panel-products" role="tabpanel" aria-labelledby="tab-products">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ 'ADMIN.PRODUCTS.EYEBROW' | translate }}</p>
+      <h2>{{ 'ADMIN.PRODUCTS.TITLE' | translate }}</h2>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <form class="form-card" (ngSubmit)="addProduct()">
+      <h3>{{ 'ADMIN.PRODUCTS.ADD_TITLE' | translate }}</h3>
+      <label>
+        <span>{{ 'ADMIN.PRODUCTS.NAME_EN' | translate }}</span>
+        <input name="nameEn" [(ngModel)]="productDraft.nameEn" required />
+      </label>
+      <label>
+        <span>{{ 'ADMIN.PRODUCTS.NAME_HE' | translate }}</span>
+        <input name="nameHe" [(ngModel)]="productDraft.nameHe" dir="rtl" required />
+      </label>
+      <app-file-selector
+        [label]="'ADMIN.PRODUCTS.IMAGE_URL' | translate"
+        name="imageUrl"
+        accept="image/*"
+        [required]="true"
+        (fileSelected)="onImageSelected($event)"
+      />
+      @if (imageError()) {
+        <p role="alert">
+          {{ 'ADMIN.PRODUCTS.IMAGE_ERROR' | translate }}
+        </p>
+      }
+      <div class="field-row">
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.SIZE' | translate }}</span>
+          <input name="size" [(ngModel)]="productDraft.size" required />
+        </label>
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.PRICE' | translate }}</span>
+          <input
+            name="price"
+            type="number"
+            min="0"
+            step="1"
+            [(ngModel)]="productDraft.price"
+            required
+          />
+        </label>
+      </div>
+      <button type="submit" class="primary-button">
+        {{ 'ADMIN.PRODUCTS.ADD_BUTTON' | translate }}
+      </button>
+    </form>
+
+    <div class="list-card">
+      <h3>{{ 'ADMIN.PRODUCTS.CATALOG' | translate }}</h3>
+      @for (product of products(); track product.nameEn) {
+        <article class="list-item">
+          <img
+            class="product-image"
+            [src]="product.imageUrl"
+            [attr.alt]="product.nameEn"
+            width="72"
+            height="72"
+          />
+          <div>
+            <strong>{{ product.nameEn }}</strong>
+            <span dir="rtl">{{ product.nameHe }}</span>
+          </div>
+          <div class="item-meta">
+            <span>{{ product.size }}</span>
+            <strong>₪{{ product.price }}</strong>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
