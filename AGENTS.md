@@ -18,6 +18,8 @@
 - Report uncertainty or missing decisions explicitly; do not silently choose a requirement with a major implementation effect.
 - Preserve server-authoritative prices, totals, payment state, fulfillment state, and cutoff rules.
 - Never collect or process real payment data in the mock checkout flow.
+- Commit changes in small, logical steps: one coherent change per commit.
+- Never circumvent tests or hooks (e.g. `--no-verify`, skipping or weakening tests, disabling checks) without explicit permission.
 
 ## Localization and Time
 
