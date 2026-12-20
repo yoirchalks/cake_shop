@@ -8,5 +8,85 @@
     "EYEBROW": "עוגות טריות כל יום שישי",
     "HEADING": "עוגה במיוחד לכל שולחן שבת",
     "SUBHEADING": "עיינו במבחר שלנו."
+  },
+  "ADMIN": {
+    "EYEBROW": "ניהול החנות",
+    "TITLE": "לוח ניהול",
+    "DATE": "יום שישי, 26 בדצמבר",
+    "TABS_LABEL": "אזורי ניהול",
+    "TABS": {
+      "ORDERS": "הזמנות",
+      "PRODUCTS": "מוצרים",
+      "RECIPES": "מתכונים",
+      "ACCOUNTING": "חשבונות"
+    },
+    "ORDERS": {
+      "EYEBROW": "סקירת יום שישי",
+      "TITLE": "הזמנות וסיכום",
+      "FILTER": "סינון הזמנות",
+      "TODAY": "הזמנות היום",
+      "TODAY_CHANGE": "3 יותר מאתמול",
+      "PENDING": "ממתינות למימוש",
+      "PENDING_DETAIL": "דורשות תשומת לב",
+      "REVENUE": "הכנסות מאושרות",
+      "REVENUE_DETAIL": "ליום שישי הקרוב",
+      "ORDER": "הזמנה",
+      "CUSTOMER": "לקוח",
+      "FRIDAY": "יום שישי",
+      "PAYMENT": "תשלום",
+      "STATUS": "סטטוס",
+      "TOTAL": "סה״כ"
+    },
+    "PAYMENT": {
+      "APPROVED": "מאושר",
+      "AWAITING": "ממתין"
+    },
+    "STATUS": {
+      "PREPARING": "בהכנה",
+      "CONFIRMED": "מאושר",
+      "AWAITING_PAYMENT": "ממתין לתשלום"
+    },
+    "PRODUCTS": {
+      "EYEBROW": "קטלוג",
+      "TITLE": "ניהול מוצרים",
+      "ADD_TITLE": "הוספת מוצר",
+      "NAME_EN": "שם באנגלית",
+      "NAME_HE": "שם בעברית",
+      "SIZE": "גודל קבוע",
+      "PRICE": "מחיר (ש״ח)",
+      "ADD_BUTTON": "הוספת מוצר",
+      "CATALOG": "קטלוג נוכחי"
+    },
+    "RECIPES": {
+      "EYEBROW": "ייצור",
+      "TITLE": "ניהול מתכונים",
+      "ADD_TITLE": "הוספת רכיב",
+      "PRODUCT": "מוצר",
+      "INGREDIENT": "רכיב",
+      "QUANTITY": "כמות",
+      "UNIT": "יחידה",
+      "ADD_BUTTON": "הוספת רכיב",
+      "LIST_TITLE": "רכיבי המתכון"
+    },
+    "ACCOUNTING": {
+      "EYEBROW": "סקירה פיננסית",
+      "TITLE": "חשבונות",
+      "EXPORT": "ייצוא דוח",
+      "REVENUE": "הכנסות",
+      "REVENUE_DETAIL": "החודש",
+      "EXPENSES": "הוצאות",
+      "EXPENSES_DETAIL": "מרכיבים וציוד",
+      "NET": "רווח נקי",
+      "NET_DETAIL": "לפני מס",
+      "RECENT": "עסקאות אחרונות",
+      "DATE": "תאריך",
+      "DESCRIPTION": "תיאור",
+      "TYPE": "סוג",
+      "AMOUNT": "סכום",
+      "ORDER_PAYMENT": "תשלום הזמנה",
+      "INGREDIENTS": "רכישת מרכיבים",
+      "INCOME": "הכנסה",
+      "EXPENSE": "הוצאה"
+    }
   }
 }

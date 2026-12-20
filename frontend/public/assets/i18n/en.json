@@ -8,5 +8,85 @@
     "EYEBROW": "Fresh cakes every Friday",
     "HEADING": "Cakes and pastries for every Shabbos table",
     "SUBHEADING": "Browse our collection."
+  },
+  "ADMIN": {
+    "EYEBROW": "Store management",
+    "TITLE": "Admin dashboard",
+    "DATE": "Friday, 26 December",
+    "TABS_LABEL": "Admin sections",
+    "TABS": {
+      "ORDERS": "Orders",
+      "PRODUCTS": "Products",
+      "RECIPES": "Recipes",
+      "ACCOUNTING": "Accounting"
+    },
+    "ORDERS": {
+      "EYEBROW": "Friday overview",
+      "TITLE": "Orders and summary",
+      "FILTER": "Filter orders",
+      "TODAY": "Orders today",
+      "TODAY_CHANGE": "3 more than yesterday",
+      "PENDING": "Pending fulfillment",
+      "PENDING_DETAIL": "Needs attention",
+      "REVENUE": "Approved revenue",
+      "REVENUE_DETAIL": "For the next Friday",
+      "ORDER": "Order",
+      "CUSTOMER": "Customer",
+      "FRIDAY": "Friday",
+      "PAYMENT": "Payment",
+      "STATUS": "Status",
+      "TOTAL": "Total"
+    },
+    "PAYMENT": {
+      "APPROVED": "Approved",
+      "AWAITING": "Awaiting"
+    },
+    "STATUS": {
+      "PREPARING": "Preparing",
+      "CONFIRMED": "Confirmed",
+      "AWAITING_PAYMENT": "Awaiting payment"
+    },
+    "PRODUCTS": {
+      "EYEBROW": "Catalog",
+      "TITLE": "Manage products",
+      "ADD_TITLE": "Add a product",
+      "NAME_EN": "English name",
+      "NAME_HE": "Hebrew name",
+      "SIZE": "Fixed size",
+      "PRICE": "Price (NIS)",
+      "ADD_BUTTON": "Add product",
+      "CATALOG": "Current catalog"
+    },
+    "RECIPES": {
+      "EYEBROW": "Production",
+      "TITLE": "Manage recipes",
+      "ADD_TITLE": "Add an ingredient",
+      "PRODUCT": "Product",
+      "INGREDIENT": "Ingredient",
+      "QUANTITY": "Quantity",
+      "UNIT": "Unit",
+      "ADD_BUTTON": "Add ingredient",
+      "LIST_TITLE": "Recipe ingredients"
+    },
+    "ACCOUNTING": {
+      "EYEBROW": "Financial overview",
+      "TITLE": "Accounting",
+      "EXPORT": "Export report",
+      "REVENUE": "Revenue",
+      "REVENUE_DETAIL": "This month",
+      "EXPENSES": "Expenses",
+      "EXPENSES_DETAIL": "Ingredients and supplies",
+      "NET": "Net profit",
+      "NET_DETAIL": "Before tax",
+      "RECENT": "Recent transactions",
+      "DATE": "Date",
+      "DESCRIPTION": "Description",
+      "TYPE": "Type",
+      "AMOUNT": "Amount",
+      "ORDER_PAYMENT": "Order payment",
+      "INGREDIENTS": "Ingredient purchase",
+      "INCOME": "Income",
+      "EXPENSE": "Expense"
+    }
   }
 }
