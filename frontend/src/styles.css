@@ -2,6 +2,46 @@
   box-sizing: border-box;
 }
 
+:root {
+  color-scheme: light;
+
+  --color-background: #fff6e9;
+  --color-surface: #fffaf3;
+  --color-surface-elevated: #f8e7d1;
+  --color-text: #684536;
+  --color-text-muted: #876b5b;
+  --color-primary: #b85f3b;
+  --color-primary-hover: #94462e;
+  --color-accent-soft: #eccba5;
+  --color-border: #dab89d;
+  --color-brand: #7d4632;
+  --color-gold: #ad7627;
+  --color-gold-highlight: #f2cf78;
+  --color-silver: #899092;
+  --color-silver-highlight: #dedbd7;
+  --color-shadow: rgb(116 82 61 / 18%);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --color-background: #4a322c;
+  --color-surface: #57372f;
+  --color-surface-elevated: #68483d;
+  --color-text: #fff1dc;
+  --color-text-muted: #e8cbb4;
+  --color-primary: #e4a267;
+  --color-primary-hover: #f0bd84;
+  --color-accent-soft: #805743;
+  --color-border: #a27c67;
+  --color-brand: #f2c99a;
+  --color-gold: #d4a33f;
+  --color-gold-highlight: #f6d887;
+  --color-silver: #b7bbba;
+  --color-silver-highlight: #ebe7e1;
+  --color-shadow: rgb(28 17 13 / 40%);
+}
+
 html,
 body {
   margin: 0;
@@ -9,5 +49,7 @@ body {
   min-height: 100%;
   font-family: Arial, "Noto Sans Hebrew", sans-serif;
   line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-background);
 }
 
