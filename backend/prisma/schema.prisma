@@ -42,8 +42,14 @@ enum FulfillmentMethod {
 enum Unit {
   g
   kg
+  oz
+  lb
   ml
   l
+  tsp
+  tbsp
+  cup
+  fl_oz
   piece
 }
 
