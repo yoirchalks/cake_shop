@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  admin
+}
+
+enum Locale {
+  en
+  he
+}
+
+enum PaymentStatus {
+  awaiting_payment
+  approved
+  failed
+  refunded
+}
+
+enum OrderStatus {
+  awaiting_payment
+  confirmed
+  preparing
+  ready
+  out_for_delivery
+  completed
+  cancelled
+}
+
+enum FulfillmentMethod {
+  delivery
+  pickup
+}
+
+enum Unit {
+  g
+  kg
+  ml
+  l
+  piece
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         Role     @default(customer)
+  locale       Locale   @default(en)
+  orders       Order[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model CakeProduct {
+  id             String             @id @default(cuid())
+  slug           String             @unique
+  nameEn         String
+  nameHe         String
+  descriptionEn  String
+  descriptionHe  String
+  ingredientEn   String
+  ingredientHe   String
+  allergenEn     String
+  allergenHe     String
+  imageUrl       String?
+  fixedSize      String
+  priceNis       Int
+  active         Boolean            @default(true)
+  recipe         RecipeIngredient[]
+  orderItems     OrderItem[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+model Ingredient {
+  id            String             @id @default(cuid())
+  nameEn        String
+  nameHe        String
+  recipes       RecipeIngredient[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+model RecipeIngredient {
+  id           String      @id @default(cuid())
+  productId    String
+  ingredientId String
+  quantity     Decimal
+  unit         Unit
+  product      CakeProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient  @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, ingredientId])
+}
+
+model Order {
+  id                 String            @id @default(cuid())
+  userId             String?
+  guestEmail         String?
+  guestName          String?
+  guestPhone         String?
+  preferredLocale    Locale
+  selectedFriday     DateTime
+  fulfillmentMethod  FulfillmentMethod
+  deliveryAddress    String?
+  paymentStatus      PaymentStatus     @default(awaiting_payment)
+  status             OrderStatus       @default(awaiting_payment)
+  subtotalNis        Int
+  deliveryFeeNis     Int               @default(0)
+  totalNis           Int
+  items              OrderItem[]
+  user               User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+}
+
+model OrderItem {
+  id             String      @id @default(cuid())
+  orderId        String
+  productId      String?
+  nameEn         String
+  nameHe         String
+  fixedSize      String
+  unitPriceNis   Int
+  quantity       Int
+  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product        CakeProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}
