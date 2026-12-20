@@ -52,6 +52,8 @@
       "ADD_TITLE": "Add a product",
       "NAME_EN": "English name",
       "NAME_HE": "Hebrew name",
+      "IMAGE_URL": "Product image",
+      "IMAGE_ERROR": "Please select a valid image file.",
       "SIZE": "Fixed size",
       "PRICE": "Price (NIS)",
       "ADD_BUTTON": "Add product",
@@ -88,5 +90,9 @@
       "INCOME": "Income",
       "EXPENSE": "Expense"
     }
+  },
+  "FILE_SELECTOR": {
+    "CHOOSE": "Choose file",
+    "NO_FILE": "No file chosen"
   }
 }

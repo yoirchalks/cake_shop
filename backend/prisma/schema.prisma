@@ -71,7 +71,7 @@ model CakeProduct {
   ingredientHe   String
   allergenEn     String
   allergenHe     String
-  imageUrl       String?
+  imageUrl       String
   fixedSize      String
   priceNis       Int
   active         Boolean            @default(true)

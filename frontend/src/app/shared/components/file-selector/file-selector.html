@@ -1,0 +1,17 @@
+<label>
+  <span>{{ label() }}</span>
+  <span class="picker">
+    <input
+      class="native-input"
+      [name]="name()"
+      type="file"
+      [accept]="accept()"
+      [required]="required()"
+      (change)="onChange($event)"
+    />
+    <span class="picker-button" aria-hidden="true">{{ 'FILE_SELECTOR.CHOOSE' | translate }}</span>
+    <span class="file-name" [class.empty]="!fileName()" aria-hidden="true">
+      {{ fileName() || ('FILE_SELECTOR.NO_FILE' | translate) }}
+    </span>
+  </span>
+</label>

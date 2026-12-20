@@ -118,6 +118,18 @@
             <span>{{ 'ADMIN.PRODUCTS.NAME_HE' | translate }}</span>
             <input name="nameHe" [(ngModel)]="productDraft.nameHe" dir="rtl" required />
           </label>
+          <app-file-selector
+            [label]="'ADMIN.PRODUCTS.IMAGE_URL' | translate"
+            name="imageUrl"
+            accept="image/*"
+            [required]="true"
+            (fileSelected)="onImageSelected($event)"
+          />
+          @if (imageError) {
+            <p role="alert">
+              {{ 'ADMIN.PRODUCTS.IMAGE_ERROR' | translate }}
+            </p>
+          }
           <div class="field-row">
             <label>
               <span>{{ 'ADMIN.PRODUCTS.SIZE' | translate }}</span>
@@ -144,6 +156,13 @@
           <h3>{{ 'ADMIN.PRODUCTS.CATALOG' | translate }}</h3>
           @for (product of products; track product.nameEn) {
             <article class="list-item">
+              <img
+                class="product-image"
+                [src]="product.imageUrl"
+                [attr.alt]="product.nameEn"
+                width="72"
+                height="72"
+              />
               <div>
                 <strong>{{ product.nameEn }}</strong>
                 <span dir="rtl">{{ product.nameHe }}</span>
