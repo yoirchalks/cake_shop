@@ -22,6 +22,11 @@
 - Commit completed, verified changes without asking for confirmation.
 - Never circumvent tests or hooks (e.g. `--no-verify`, skipping or weakening tests, disabling checks) without explicit permission.
 
+## Frontend
+
+- Prefer reusable components and extract repeated UI or behavior instead of duplicating it.
+- Store a shared component in the closest shared parent directory used by all of its consumers; use a broader shared directory only when it is used across feature areas.
+
 ## Localization and Time
 
 - Every user-facing string, error, button, label, and accessibility string needs English and Hebrew translations.
