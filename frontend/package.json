@@ -10,7 +10,9 @@
     "lint": "eslint .",
     "lint:i18n": "node scripts/check-i18n.mjs",
     "lint:i18n-sync": "node scripts/check-i18n-sync.mjs",
-    "check": "npm run lint && npm run lint:i18n-sync"
+    "check": "npm run lint && npm run lint:i18n-sync",
+    "lint:i18n-parallel": "node scripts/check-i18n-parallel.mjs",
+    "lint:colors": "node scripts/check-color-tokens.mjs"
   },
   "prettier": {
     "printWidth": 100,

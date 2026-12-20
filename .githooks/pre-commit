@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+cd "$(git rev-parse --show-toplevel)/frontend"
+
+echo "pre-commit: checking he.json entries exist in en.json"
+node scripts/check-i18n-parallel.mjs
+
+echo "pre-commit: checking styles use color tokens only"
+node scripts/check-color-tokens.mjs
