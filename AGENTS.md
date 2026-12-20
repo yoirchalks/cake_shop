@@ -49,6 +49,7 @@
 ## Validation
 
 - Run the smallest relevant build, lint, type-check, or test command.
+- Do not build and launch headless browsers (including browser-based test runners such as `ng test`) without specific permission. The user keeps a browser open, so ask them to check UI changes there instead.
 - For localization changes, verify English/Hebrew key parity and Hebrew RTL.
 - For scheduling changes, verify just-before and just-after the Wednesday cutoff in `Asia/Jerusalem`.
 - For checkout or admin changes, verify payment, access-control, cancellation, and status-transition edge cases.
