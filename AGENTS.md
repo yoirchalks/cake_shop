@@ -27,6 +27,30 @@
 - Prefer reusable components and extract repeated UI or behavior instead of duplicating it.
 - Store a shared component in the closest shared parent directory used by all of its consumers; use a broader shared directory only when it is used across feature areas.
 
+### Angular (v20)
+
+Apply these to new and changed code. Do not refactor existing code to match them unless asked.
+
+- Components, directives, and pipes are standalone by default; do not set `standalone: true`. Do not add NgModules.
+- Set `changeDetection: ChangeDetectionStrategy.OnPush` on components.
+- Use signals for component state: `signal()` for local state, `computed()` for derived state, and `set()`/`update()` to change it, never `mutate`. Avoid `effect()` for propagating state; reserve it for side effects that leave Angular (DOM APIs, storage, logging).
+- Use `input()`, `input.required()`, `model()`, and `output()` instead of `@Input`/`@Output` decorators. Use `viewChild()`/`contentChild()` instead of query decorators.
+- Mark Angular-initialized members (inputs, outputs, models, queries) and signals `readonly`. Make template-only members `protected`.
+- Use `inject()` instead of constructor parameter injection. Provide singleton services with `providedIn: 'root'`.
+- Put host bindings and listeners in the `host` object of `@Component`/`@Directive`, not `@HostBinding`/`@HostListener`.
+- Use built-in control flow (`@if`, `@for` with `track`, `@switch`, `@defer`), not `*ngIf`/`*ngFor`/`*ngSwitch`.
+- Use `[class.x]`/`[style.x]` bindings, not `NgClass`/`NgStyle`.
+- Keep template logic simple: no arrow functions or complex expressions in templates; move logic into `computed()` or methods. Use the `async` pipe for observables.
+- Lazy-load feature routes with `loadComponent`/`loadChildren`.
+- Use `NgOptimizedImage` (`ngSrc`) for static and URL images; it does not support inline base64 data URLs.
+- Name files after the class without type suffixes (`admin.ts`, `admin.html`, `admin.css`, `admin.spec.ts`), matching the v20 CLI and existing code. Keep templates and styles in separate files.
+- Use `HttpClient` for requests and keep API calls in services, not components. `resource()`/`httpResource()` are experimental in v20; do not adopt them without approval, and never use them for mutations.
+- Prefer reactive forms for new forms with validation. The admin dashboard currently uses template-driven `ngModel` forms; follow that within existing forms.
+- Use strict typing: no `any`; use `unknown` when the type is uncertain, and rely on inference where the type is obvious.
+- Translate all text through `@ngx-translate` (`TranslatePipe`/`TranslateService`); never hardcode user-facing strings, including `aria-*` labels.
+- Use CSS custom-property color tokens from `src/styles.css`, never literal colors, and logical properties (`margin-inline-start`, `inset-inline`) for anything direction-dependent.
+- Keep components accessible: semantic elements, label every control, visible `:focus-visible` states, and keyboard support for custom controls.
+
 ## Localization and Time
 
 - Every user-facing string, error, button, label, and accessibility string needs English and Hebrew translations.
