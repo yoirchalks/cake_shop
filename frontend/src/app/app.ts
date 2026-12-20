@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { DarkModeService } from './shared/services/dark-mode.service';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 })
 export class App {
   private readonly translate = inject(TranslateService);
+  protected readonly darkModeService = inject(DarkModeService);
 
   constructor() {
     const saved = localStorage.getItem('cake-shop-locale');
@@ -22,5 +24,10 @@ export class App {
     document.documentElement.lang = locale;
     document.documentElement.dir = locale === 'he' ? 'rtl' : 'ltr';
     localStorage.setItem('cake-shop-locale', locale);
+  }
+
+  protected onClickDarkMode(): void {
+    this.darkModeService.isLight.set(!this.darkModeService.isLight());
+    this.darkModeService.changeMode();
   }
 }

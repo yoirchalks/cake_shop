@@ -3,6 +3,21 @@
   <nav aria-label="{{ 'APP.LANGUAGE' | translate }}">
     <button type="button" lang="en" (click)="setLocale('en')">EN</button>
     <button type="button" lang="he" dir="rtl" (click)="setLocale('he')">עב</button>
+    <button
+      type="button"
+      class="theme-toggle"
+      [attr.aria-pressed]="!darkModeService.isLight()"
+      (click)="onClickDarkMode()"
+    >
+      <span aria-hidden="true">{{ darkModeService.isLight() ? '☀' : '☾' }}</span>
+      <span>
+        {{
+          darkModeService.isLight()
+            ? ('APP.LIGHT_BUTTON' | translate)
+            : ('APP.DARK_BUTTON' | translate)
+        }}
+      </span>
+    </button>
   </nav>
 </header>
 <main>

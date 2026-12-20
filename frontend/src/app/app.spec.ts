@@ -20,6 +20,20 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance).toBeTruthy();
-    expect(compiled.querySelectorAll('button').length).toBe(2);
+    expect(compiled.querySelectorAll('button').length).toBe(3);
+  });
+
+  it('should toggle dark mode', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const themeButton = fixture.nativeElement.querySelector(
+      '.theme-toggle',
+    ) as HTMLButtonElement;
+
+    themeButton.click();
+    expect(document.documentElement.classList.contains('dark')).toBeTrue();
+
+    themeButton.click();
+    expect(document.documentElement.classList.contains('dark')).toBeFalse();
   });
 });
