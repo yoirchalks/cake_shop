@@ -62,13 +62,33 @@
     "RECIPES": {
       "EYEBROW": "Production",
       "TITLE": "Manage recipes",
-      "ADD_TITLE": "Add an ingredient",
-      "PRODUCT": "Product",
+      "HINT": "Ingredients are for one cake of each product's fixed size.",
+      "NO_PRODUCTS": "Add a product to start building its recipe.",
+      "PER_CAKE": "Per cake · {{size}}",
       "INGREDIENT": "Ingredient",
+      "INGREDIENT_EN": "Ingredient (English)",
+      "INGREDIENT_HE": "Ingredient (Hebrew)",
       "QUANTITY": "Quantity",
       "UNIT": "Unit",
+      "ACTIONS": "Actions",
       "ADD_BUTTON": "Add ingredient",
-      "LIST_TITLE": "Recipe ingredients"
+      "REMOVE": "Remove",
+      "REMOVE_LABEL": "Remove {{name}}",
+      "EMPTY": "No ingredients yet.",
+      "DUPLICATE": "This ingredient is already in the recipe.",
+      "UNITS": {
+        "g": "g",
+        "kg": "kg",
+        "oz": "oz",
+        "lb": "lb",
+        "ml": "ml",
+        "l": "L",
+        "tsp": "tsp",
+        "tbsp": "tbsp",
+        "cup": "cup",
+        "fl_oz": "fl oz",
+        "piece": "pcs"
+      }
     },
     "ACCOUNTING": {
       "EYEBROW": "Financial overview",

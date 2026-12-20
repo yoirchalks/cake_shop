@@ -1,0 +1,84 @@
+<article class="recipe-card">
+  <header class="recipe-header">
+    <img
+      class="product-image"
+      [src]="product().imageUrl"
+      [attr.alt]="product().nameEn"
+      width="64"
+      height="64"
+    />
+    <div class="product-names">
+      <h3>{{ product().nameEn }}</h3>
+      <span dir="rtl">{{ product().nameHe }}</span>
+    </div>
+    <span class="size">{{ 'ADMIN.RECIPES.PER_CAKE' | translate: { size: product().size } }}</span>
+  </header>
+
+  @if (ingredients().length) {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'ADMIN.RECIPES.INGREDIENT' | translate }}</th>
+          <th scope="col">{{ 'ADMIN.RECIPES.QUANTITY' | translate }}</th>
+          <th scope="col">
+            <span class="visually-hidden">{{ 'ADMIN.RECIPES.ACTIONS' | translate }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (ingredient of ingredients(); track ingredient.nameEn) {
+          <tr>
+            <td>
+              <strong>{{ ingredient.nameEn }}</strong>
+              <span class="ingredient-he" dir="rtl">{{ ingredient.nameHe }}</span>
+            </td>
+            <td>{{ ingredient.quantity }} {{ unitKey(ingredient.unit) | translate }}</td>
+            <td class="actions">
+              <button
+                type="button"
+                class="secondary-button"
+                [attr.aria-label]="
+                  'ADMIN.RECIPES.REMOVE_LABEL' | translate: { name: ingredient.nameEn }
+                "
+                (click)="removeIngredient(ingredient.nameEn)"
+              >
+                {{ 'ADMIN.RECIPES.REMOVE' | translate }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="empty">{{ 'ADMIN.RECIPES.EMPTY' | translate }}</p>
+  }
+
+  <form class="ingredient-form" [formGroup]="form" (ngSubmit)="addIngredient()">
+    <label>
+      <span>{{ 'ADMIN.RECIPES.INGREDIENT_EN' | translate }}</span>
+      <input formControlName="nameEn" required />
+    </label>
+    <label>
+      <span>{{ 'ADMIN.RECIPES.INGREDIENT_HE' | translate }}</span>
+      <input formControlName="nameHe" dir="rtl" required />
+    </label>
+    <label>
+      <span>{{ 'ADMIN.RECIPES.QUANTITY' | translate }}</span>
+      <input formControlName="quantity" type="number" min="0" step="any" required />
+    </label>
+    <label>
+      <span>{{ 'ADMIN.RECIPES.UNIT' | translate }}</span>
+      <select formControlName="unit">
+        @for (unit of units; track unit) {
+          <option [value]="unit">{{ unitKey(unit) | translate }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit" class="primary-button">
+      {{ 'ADMIN.RECIPES.ADD_BUTTON' | translate }}
+    </button>
+  </form>
+  @if (duplicateError()) {
+    <p class="error" role="alert">{{ 'ADMIN.RECIPES.DUPLICATE' | translate }}</p>
+  }
+</article>

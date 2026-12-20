@@ -1,15 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FileSelector } from '../../shared/components/file-selector/file-selector';
-
-interface Product {
-  nameEn: string;
-  nameHe: string;
-  imageUrl: string;
-  size: string;
-  price: number;
-}
+import { AdminCatalogService } from '../admin-catalog.service';
 
 @Component({
   selector: 'app-products-tab',
@@ -21,22 +14,9 @@ interface Product {
 export class ProductsTab {
   protected readonly imageError = signal(false);
 
-  protected readonly products = signal<Product[]>([
-    {
-      nameEn: 'Chocolate Celebration Cake',
-      nameHe: 'עוגת חגיגה שוקולד',
-      imageUrl: '/assets/cake-placeholder.svg',
-      size: '20 cm',
-      price: 185,
-    },
-    {
-      nameEn: 'Vanilla Berry Cake',
-      nameHe: 'עוגת וניל ופירות יער',
-      imageUrl: '/assets/cake-placeholder.svg',
-      size: '20 cm',
-      price: 210,
-    },
-  ]);
+  private readonly catalog = inject(AdminCatalogService);
+
+  protected readonly products = this.catalog.products.asReadonly();
 
   protected productDraft = {
     nameEn: '',
@@ -82,16 +62,13 @@ export class ProductsTab {
       return;
     }
 
-    this.products.update((products) => [
-      ...products,
-      {
-        nameEn: nameEn.trim(),
-        nameHe: nameHe.trim(),
-        imageUrl: imageUrl.trim(),
-        size: size.trim(),
-        price,
-      },
-    ]);
+    this.catalog.addProduct({
+      nameEn: nameEn.trim(),
+      nameHe: nameHe.trim(),
+      imageUrl: imageUrl.trim(),
+      size: size.trim(),
+      price,
+    });
     this.productDraft = { nameEn: '', nameHe: '', imageUrl: '', size: '', price: null };
   }
 }

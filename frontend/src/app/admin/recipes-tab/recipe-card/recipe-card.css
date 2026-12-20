@@ -1,0 +1,126 @@
+.recipe-card {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+}
+
+.recipe-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.product-image {
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.product-names {
+  display: grid;
+  flex: 1;
+  gap: 0.15rem;
+}
+
+.product-names h3 {
+  margin-block-end: 0;
+}
+
+.product-names span,
+.size,
+.empty,
+.ingredient-he {
+  color: var(--color-text-muted);
+}
+
+.size {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.empty {
+  margin-block-end: 0;
+}
+
+td {
+  white-space: normal;
+}
+
+.ingredient-he {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.actions {
+  text-align: end;
+}
+
+.actions .secondary-button {
+  min-height: 2.25rem;
+}
+
+.ingredient-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.55rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+input.ng-touched.ng-invalid {
+  border-color: var(--color-primary);
+}
+
+.error {
+  margin-block: 0;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .ingredient-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .recipe-header {
+    flex-wrap: wrap;
+  }
+
+  .ingredient-form {
+    grid-template-columns: 1fr;
+  }
+}

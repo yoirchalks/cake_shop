@@ -53,7 +53,7 @@
 
     <div class="list-card">
       <h3>{{ 'ADMIN.PRODUCTS.CATALOG' | translate }}</h3>
-      @for (product of products(); track product.nameEn) {
+      @for (product of products(); track product.id) {
         <article class="list-item">
           <img
             class="product-image"

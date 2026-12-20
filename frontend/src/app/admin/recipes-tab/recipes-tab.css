@@ -1,0 +1,9 @@
+.hint {
+  margin-block-end: 0;
+  color: var(--color-text-muted);
+}
+
+.recipe-list {
+  display: grid;
+  gap: 1.5rem;
+}
