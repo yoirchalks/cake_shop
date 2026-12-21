@@ -2,16 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '../../shared/api';
-import { Allergen } from '../allergens';
+import { Allergen } from '../../shared/allergens';
+import { withApiHost } from '../../shared/image-url';
+import { BilingualText } from '../../shared/models/order';
+
+export type { BilingualText };
 
 const API_URL = `${API_BASE_URL}/admin/products`;
-// Uploaded images are served by the API host outside /api.
-const API_ORIGIN = new URL(API_BASE_URL).origin;
-
-export interface BilingualText {
-  en: string;
-  he: string;
-}
 
 export interface AdminProduct {
   id: string;
@@ -48,9 +45,7 @@ export interface ProductPayload extends AllergenSettings {
 }
 
 function withImageHost(product: AdminProduct): AdminProduct {
-  return product.imageUrl.startsWith('/')
-    ? { ...product, imageUrl: `${API_ORIGIN}${product.imageUrl}` }
-    : product;
+  return { ...product, imageUrl: withApiHost(product.imageUrl) };
 }
 
 @Injectable({

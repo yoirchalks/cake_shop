@@ -1,15 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  AdminCatalogService,
-  CUP_ML,
-  INGREDIENT_UNITS,
-  IngredientUnit,
-  ML_PER_VOLUME_UNIT,
-  Product,
-} from '../../admin-catalog.service';
-import { COMMON_INGREDIENTS } from '../common-ingredients';
+import { map, Observable, of, switchMap } from 'rxjs';
+import { ALLERGENS, allergenKey } from '../../../shared/allergens';
+import { Ingredient, IngredientsService } from '../../ingredients.service';
+import { AdminProduct } from '../../products-tab/admin-products.service';
+import { RecipeLine, RecipeLineInput, RecipesService } from '../../recipes.service';
+import { gramsFor, INGREDIENT_UNITS, IngredientUnit, unitKey } from '../../units';
+import { COMMON_INGREDIENTS, findCommonIngredient } from '../common-ingredients';
+
+function toInput({ ingredientId, quantity, unit }: RecipeLineInput): RecipeLineInput {
+  return { ingredientId, quantity, unit };
+}
 
 @Component({
   selector: 'app-recipe-card',
@@ -19,30 +30,50 @@ import { COMMON_INGREDIENTS } from '../common-ingredients';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeCard {
-  readonly product = input.required<Product>();
+  readonly product = input.required<AdminProduct>();
 
-  private readonly catalog = inject(AdminCatalogService);
+  private readonly recipes = inject(RecipesService);
+  private readonly ingredientsApi = inject(IngredientsService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly formBuilder = inject(NonNullableFormBuilder);
 
   protected readonly units = INGREDIENT_UNITS;
+  protected readonly unitKey = unitKey;
+  protected readonly allergenKey = allergenKey;
 
-  protected readonly commonIngredients = COMMON_INGREDIENTS;
-
-  protected readonly ingredients = computed(() =>
-    (this.catalog.recipes()[this.product().id] ?? []).map((ingredient) => {
-      const mlPerUnit = ML_PER_VOLUME_UNIT[ingredient.unit];
-      const gramsPerCup = this.catalog.densityOf(ingredient.nameEn);
-      return {
-        ...ingredient,
-        grams:
-          mlPerUnit && gramsPerCup
-            ? Math.round(((ingredient.quantity * mlPerUnit) / CUP_ML) * gramsPerCup)
-            : null,
-      };
-    }),
-  );
-
+  private readonly catalog = signal<Ingredient[]>([]);
+  private readonly lines = signal<RecipeLine[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly saving = signal(false);
+  protected readonly loadFailed = signal(false);
+  protected readonly saveFailed = signal(false);
   protected readonly duplicateError = signal(false);
+
+  protected readonly ingredients = computed(() => {
+    const byId = new Map(this.catalog().map((ingredient) => [ingredient.id, ingredient]));
+    return this.lines().map((line) => ({
+      ...line,
+      grams: gramsFor(line.quantity, line.unit, byId.get(line.ingredientId)?.gramsPerCup ?? null),
+    }));
+  });
+
+  protected readonly allergens = computed(() => {
+    const ids = new Set(this.lines().map((line) => line.ingredientId));
+    const present = new Set(
+      this.catalog()
+        .filter((ingredient) => ids.has(ingredient.id))
+        .flatMap((ingredient) => ingredient.allergens),
+    );
+    return ALLERGENS.filter((allergen) => present.has(allergen));
+  });
+
+  protected readonly suggestions = computed(() => {
+    const names = new Set(this.catalog().map((ingredient) => ingredient.name.en));
+    for (const common of COMMON_INGREDIENTS) {
+      names.add(common.nameEn);
+    }
+    return [...names].sort((a, b) => a.localeCompare(b));
+  });
 
   protected readonly form = this.formBuilder.group({
     nameEn: ['', Validators.required],
@@ -54,19 +85,45 @@ export class RecipeCard {
     unit: this.formBuilder.control<IngredientUnit>('g'),
   });
 
-  protected readonly datalistId = computed(() => `common-ingredients-${this.product().id}`);
+  protected readonly datalistId = computed(() => `recipe-ingredients-${this.product().id}`);
 
-  protected unitKey(unit: IngredientUnit): string {
-    return `ADMIN.RECIPES.UNITS.${unit}`;
+  constructor() {
+    this.ingredientsApi
+      .list()
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: (ingredients) => this.catalog.set(ingredients),
+        error: () => this.loadFailed.set(true),
+      });
+
+    toObservable(this.product)
+      .pipe(
+        switchMap((product) => {
+          this.loading.set(true);
+          this.loadFailed.set(false);
+          this.duplicateError.set(false);
+          this.saveFailed.set(false);
+          return this.recipes.get(product.id);
+        }),
+        takeUntilDestroyed(),
+      )
+      .subscribe({
+        next: (lines) => {
+          this.lines.set(lines);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.loadFailed.set(true);
+          this.loading.set(false);
+        },
+      });
   }
 
   protected fillKnownIngredient(): void {
-    const known =
-      this.catalog.findIngredient(this.form.controls.nameEn.value) ??
-      findCommonIngredient(this.form.controls.nameEn.value);
-    const { nameHe } = this.form.controls;
-    if (known && !nameHe.value.trim()) {
-      nameHe.setValue(known.nameHe);
+    const nameEn = this.form.controls.nameEn.value;
+    const nameHe = this.findIngredient(nameEn)?.name.he ?? findCommonIngredient(nameEn)?.nameHe;
+    if (nameHe && !this.form.controls.nameHe.value.trim()) {
+      this.form.controls.nameHe.setValue(nameHe);
     }
   }
 
@@ -78,30 +135,72 @@ export class RecipeCard {
       return;
     }
 
-    const added = this.catalog.addIngredient(this.product().id, {
-      nameEn: nameEn.trim(),
-      nameHe: nameHe.trim(),
-      quantity,
-      unit,
-    });
-    if (!added) {
+    const known = this.findIngredient(nameEn);
+    if (known && this.lines().some((line) => line.ingredientId === known.id)) {
       this.duplicateError.set(true);
       return;
     }
 
-    const common = findCommonIngredient(nameEn);
-    if (common?.gramsPerCup && this.catalog.densityOf(nameEn) === null) {
-      this.catalog.setDensity(nameEn, common.gramsPerCup);
+    const ingredientId$: Observable<string> = known
+      ? of(known.id)
+      : this.ingredientsApi
+          .create({
+            nameEn: nameEn.trim(),
+            nameHe: nameHe.trim(),
+            gramsPerCup: findCommonIngredient(nameEn)?.gramsPerCup ?? null,
+          })
+          .pipe(
+            map((created) => {
+              this.catalog.update((catalog) => [...catalog, created]);
+              return created.id;
+            }),
+          );
+
+    this.save(
+      ingredientId$.pipe(
+        switchMap((ingredientId) =>
+          this.recipes.replace(this.product().id, [
+            ...this.lines().map(toInput),
+            { ingredientId, quantity, unit },
+          ]),
+        ),
+      ),
+      () => this.form.reset({ nameEn: '', nameHe: '', quantity: null, unit }),
+    );
+  }
+
+  protected removeIngredient(ingredientId: string): void {
+    this.save(
+      this.recipes.replace(
+        this.product().id,
+        this.lines()
+          .filter((line) => line.ingredientId !== ingredientId)
+          .map(toInput),
+      ),
+    );
+  }
+
+  private save(request: Observable<RecipeLine[]>, onSaved?: () => void): void {
+    if (this.saving()) {
+      return;
     }
-    this.form.reset({ nameEn: '', nameHe: '', quantity: null, unit });
+    this.saving.set(true);
+    this.saveFailed.set(false);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (lines) => {
+        this.lines.set(lines);
+        this.saving.set(false);
+        onSaved?.();
+      },
+      error: () => {
+        this.saveFailed.set(true);
+        this.saving.set(false);
+      },
+    });
   }
 
-  protected removeIngredient(nameEn: string): void {
-    this.catalog.removeIngredient(this.product().id, nameEn);
+  private findIngredient(nameEn: string): Ingredient | undefined {
+    const name = nameEn.trim().toLocaleLowerCase();
+    return this.catalog().find((ingredient) => ingredient.name.en.toLocaleLowerCase() === name);
   }
-}
-
-function findCommonIngredient(nameEn: string) {
-  const name = nameEn.trim().toLocaleLowerCase();
-  return COMMON_INGREDIENTS.find((ingredient) => ingredient.nameEn.toLocaleLowerCase() === name);
 }

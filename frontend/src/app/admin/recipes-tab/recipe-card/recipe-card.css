@@ -71,6 +71,24 @@ td {
   min-height: 2.25rem;
 }
 
+.recipe-allergens {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.chip {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  font-size: 0.8rem;
+}
+
 .ingredient-form {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

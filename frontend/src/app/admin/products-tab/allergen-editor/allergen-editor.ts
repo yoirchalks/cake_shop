@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Allergen, allergenKey, ALLERGENS } from '../../allergens';
+import { Allergen, allergenKey, ALLERGENS } from '../../../shared/allergens';
 import { AllergenSettings } from '../admin-products.service';
 
 @Component({

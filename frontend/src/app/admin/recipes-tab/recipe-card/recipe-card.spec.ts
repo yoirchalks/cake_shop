@@ -1,96 +1,133 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { AdminCatalogService } from '../../admin-catalog.service';
+import { API_BASE_URL } from '../../../shared/api';
+import { Ingredient } from '../../ingredients.service';
+import { AdminProduct } from '../../products-tab/admin-products.service';
+import { RecipeLine } from '../../recipes.service';
 import { RecipeCard } from './recipe-card';
 
+const INGREDIENTS_URL = `${API_BASE_URL}/admin/ingredients`;
+const RECIPE_URL = `${API_BASE_URL}/admin/products/p1/recipe`;
+
+const product: AdminProduct = {
+  id: 'p1',
+  slug: 'berry',
+  name: { en: 'Vanilla Berry Cake', he: 'עוגת וניל ופירות יער' },
+  description: { en: 'd', he: 'ד' },
+  ingredients: { en: '', he: '' },
+  allergens: [],
+  allergenNote: null,
+  imageUrl: '/img.png',
+  fixedSize: 'Ø24×6 cm',
+  priceNis: 200,
+  active: true,
+  deducedAllergens: [],
+  allergenOverride: false,
+  overrideAllergens: [],
+};
+
+const butter: Ingredient = {
+  id: 'i1',
+  name: { en: 'Butter', he: 'חמאה' },
+  gramsPerCup: 229,
+  allergens: ['milk'],
+  recipeCount: 1,
+};
+
+const butterLine: RecipeLine = {
+  ingredientId: 'i1',
+  name: butter.name,
+  quantity: 1,
+  unit: 'cup',
+};
+
 describe('RecipeCard', () => {
+  let http: HttpTestingController;
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RecipeCard],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideTranslateService({
           loader: () => ({ getTranslation: () => of({}) }) satisfies TranslateLoader,
         }),
       ],
     }).compileComponents();
+    http = TestBed.inject(HttpTestingController);
   });
+
+  afterEach(() => http.verify());
 
   function createCard() {
-    const catalog = TestBed.inject(AdminCatalogService);
     const fixture = TestBed.createComponent(RecipeCard);
-    fixture.componentRef.setInput('product', catalog.products()[1]);
+    fixture.componentRef.setInput('product', product);
     fixture.detectChanges();
-    return { catalog, fixture, productId: catalog.products()[1].id };
+    http.expectOne(INGREDIENTS_URL).flush([butter]);
+    http.expectOne(RECIPE_URL).flush([butterLine]);
+    fixture.detectChanges();
+    return { fixture, card: fixture.componentInstance };
   }
 
-  it('adds a bilingual ingredient and shows grams from its density', () => {
-    const { catalog, fixture, productId } = createCard();
-    catalog.setDensity('Ground almonds', 100);
+  it('shows the recipe with grams and the allergens of its ingredients', () => {
+    const { fixture, card } = createCard();
 
-    fixture.componentInstance['form'].setValue({
-      nameEn: 'Ground almonds',
-      nameHe: 'שקדים טחונים',
-      quantity: 1.5,
-      unit: 'cup',
-    });
-    fixture.componentInstance['addIngredient']();
-    fixture.detectChanges();
-
-    expect(catalog.recipes()[productId]).toEqual([
-      { nameEn: 'Ground almonds', nameHe: 'שקדים טחונים', quantity: 1.5, unit: 'cup' },
-    ]);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('שקדים טחונים');
-    expect(fixture.componentInstance['ingredients']()[0].grams).toBe(150);
+    expect(card['ingredients']()[0].grams).toBe(229);
+    expect(card['allergens']()).toEqual(['milk']);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('חמאה');
   });
 
-  it('prefills the Hebrew name and seeds the density of a common ingredient', () => {
-    const { catalog, fixture } = createCard();
-    const form = fixture.componentInstance['form'];
+  it('creates a new ingredient with a known density, then saves the whole recipe', () => {
+    const { card } = createCard();
+    const form = card['form'];
 
     form.controls.nameEn.setValue('Sugar');
-    fixture.componentInstance['fillKnownIngredient']();
+    card['fillKnownIngredient']();
     expect(form.controls.nameHe.value).toBe('סוכר');
+    form.controls.quantity.setValue(200);
+    card['addIngredient']();
 
-    form.controls.quantity.setValue(1);
-    fixture.componentInstance['addIngredient']();
-    expect(catalog.densityOf('sugar')).toBe(201);
+    const create = http.expectOne({ url: INGREDIENTS_URL, method: 'POST' });
+    expect(create.request.body).toEqual({ nameEn: 'Sugar', nameHe: 'סוכר', gramsPerCup: 201 });
+    create.flush({ ...butter, id: 'i2', name: { en: 'Sugar', he: 'סוכר' }, allergens: [] });
+
+    const save = http.expectOne({ url: RECIPE_URL, method: 'PUT' });
+    expect(save.request.body).toEqual({
+      lines: [
+        { ingredientId: 'i1', quantity: 1, unit: 'cup' },
+        { ingredientId: 'i2', quantity: 200, unit: 'g' },
+      ],
+    });
+    save.flush([butterLine, { ...butterLine, ingredientId: 'i2', quantity: 200, unit: 'g' }]);
+    expect(card['ingredients']().length).toBe(2);
+    expect(form.controls.nameEn.value).toBe('');
   });
 
-  it('rejects a duplicate ingredient and a non-positive quantity', () => {
-    const { catalog, fixture, productId } = createCard();
-    const form = fixture.componentInstance['form'];
+  it('rejects an ingredient already in the recipe and a non-positive quantity', () => {
+    const { card } = createCard();
+    const form = card['form'];
 
     form.setValue({ nameEn: 'Butter', nameHe: 'חמאה', quantity: 0, unit: 'g' });
-    fixture.componentInstance['addIngredient']();
-    expect(catalog.recipes()[productId]).toBeUndefined();
+    card['addIngredient']();
+    form.controls.quantity.setValue(100);
+    card['addIngredient']();
 
-    form.setValue({ nameEn: 'Butter', nameHe: 'חמאה', quantity: 4, unit: 'oz' });
-    fixture.componentInstance['addIngredient']();
-    form.setValue({
-      nameEn: 'butter',
-      nameHe: 'חמאה',
-      quantity: 100,
-      unit: 'g',
-    });
-    fixture.componentInstance['addIngredient']();
-
-    expect(catalog.recipes()[productId].length).toBe(1);
-    expect(fixture.componentInstance['duplicateError']()).toBe(true);
+    http.expectNone({ url: RECIPE_URL, method: 'PUT' });
+    expect(card['duplicateError']()).toBe(true);
   });
 
-  it('removes an ingredient', () => {
-    const { catalog, fixture, productId } = createCard();
-    catalog.addIngredient(productId, {
-      nameEn: 'Egg',
-      nameHe: 'ביצה',
-      quantity: 3,
-      unit: 'piece',
-    });
-    fixture.detectChanges();
+  it('removes an ingredient by saving the recipe without it', () => {
+    const { card } = createCard();
 
-    (fixture.nativeElement.querySelector('td.actions button') as HTMLButtonElement).click();
+    card['removeIngredient']('i1');
 
-    expect(catalog.recipes()[productId]).toEqual([]);
+    const save = http.expectOne({ url: RECIPE_URL, method: 'PUT' });
+    expect(save.request.body).toEqual({ lines: [] });
+    save.flush([]);
+    expect(card['ingredients']()).toEqual([]);
   });
 });

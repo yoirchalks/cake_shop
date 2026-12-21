@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { allergenKey } from '../../allergens';
+import { allergenKey } from '../../../shared/allergens';
 import { AdminProduct, AllergenSettings } from '../admin-products.service';
 import { AllergenEditor } from '../allergen-editor/allergen-editor';
 import { emptyAllergens, normalizeAllergens } from '../allergen-settings';

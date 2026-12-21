@@ -1,4 +1,8 @@
-import { CommonIngredient } from '../admin-catalog.service';
+export interface CommonIngredient {
+  nameEn: string;
+  nameHe: string;
+  gramsPerCup: number | null;
+}
 
 // King Arthur Baking ingredient weight chart, rescaled from a 236.6 ml US cup to the shop's 240 ml cup.
 export const COMMON_INGREDIENTS: readonly CommonIngredient[] = [
@@ -33,3 +37,8 @@ export const COMMON_INGREDIENTS: readonly CommonIngredient[] = [
   { nameEn: 'Vanilla extract', nameHe: 'תמצית וניל', gramsPerCup: 227 },
   { nameEn: 'Instant yeast', nameHe: 'שמרים יבשים', gramsPerCup: 146 },
 ];
+
+export function findCommonIngredient(nameEn: string): CommonIngredient | undefined {
+  const name = nameEn.trim().toLocaleLowerCase();
+  return COMMON_INGREDIENTS.find((ingredient) => ingredient.nameEn.toLocaleLowerCase() === name);
+}

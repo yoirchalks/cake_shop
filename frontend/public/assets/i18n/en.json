@@ -145,13 +145,17 @@
         "cup": "cup",
         "fl_oz": "fl oz",
         "piece": "pcs"
-      }
+      },
+      "LOAD_ERROR": "The recipe could not be loaded.",
+      "RETRY": "Try again",
+      "LOADING": "Loading the recipe…",
+      "SAVE_ERROR": "The recipe could not be saved. Please try again."
     },
     "INGREDIENTS": {
       "EYEBROW": "Production",
-      "TITLE": "Ingredient densities",
-      "HINT": "Set grams for any volume measure (tsp, tbsp, cup…); it is used to convert volume amounts to grams in every recipe.",
-      "EMPTY": "Add ingredients to a recipe to set their density.",
+      "TITLE": "Ingredients",
+      "HINT": "Set each ingredient's weight per volume measure (tsp, tbsp, cup…) for converting recipes to grams, and tag its allergens; product allergens are worked out from these tags.",
+      "EMPTY": "No ingredients yet. Ingredients are added from the Recipes tab.",
       "INGREDIENT": "Ingredient",
       "USED_IN": "Used in",
       "RECIPE_COUNT": "{{count}} recipe(s)",
@@ -159,7 +163,14 @@
       "DENSITY_LABEL": "Grams per {{unit}} for {{name}}",
       "NOT_SET": "Not set",
       "GRAMS_PER": "g per",
-      "MEASURE_LABEL": "Measure for {{name}}"
+      "MEASURE_LABEL": "Measure for {{name}}",
+      "LOAD_ERROR": "Ingredients could not be loaded.",
+      "RETRY": "Try again",
+      "SAVE_ERROR": "The change could not be saved. Please try again.",
+      "DELETE": "Delete",
+      "DELETE_LABEL": "Delete {{name}}",
+      "DELETE_CONFIRM": "Delete {{name}}? It is not used in any recipe.",
+      "DONE": "Done"
     },
     "ACCOUNTING": {
       "EYEBROW": "Financial overview",

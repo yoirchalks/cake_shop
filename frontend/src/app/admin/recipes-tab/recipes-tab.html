@@ -7,19 +7,26 @@
     <p class="hint">{{ 'ADMIN.RECIPES.HINT' | translate }}</p>
   </div>
 
-  @if (selectedProduct(); as product) {
+  @if (loadFailed()) {
+    <p class="error" role="alert">
+      {{ 'ADMIN.RECIPES.LOAD_ERROR' | translate }}
+      <button type="button" class="secondary-button" (click)="loadProducts()">
+        {{ 'ADMIN.RECIPES.RETRY' | translate }}
+      </button>
+    </p>
+  } @else if (selectedProduct(); as product) {
     <label class="recipe-picker">
       <span>{{ 'ADMIN.RECIPES.SELECT_LABEL' | translate }}</span>
       <select #picker (change)="selectProduct(picker.value)">
         @for (option of products(); track option.id) {
           <option [value]="option.id" [selected]="option.id === product.id">
-            {{ option.nameEn }} · {{ option.nameHe }}
+            {{ option.name.en }} · {{ option.name.he }}
           </option>
         }
       </select>
     </label>
     <app-recipe-card [product]="product" />
-  } @else {
+  } @else if (loaded()) {
     <p class="hint">{{ 'ADMIN.RECIPES.NO_PRODUCTS' | translate }}</p>
   }
 </section>

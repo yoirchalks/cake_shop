@@ -7,6 +7,18 @@
     <p class="hint">{{ 'ADMIN.INGREDIENTS.HINT' | translate }}</p>
   </div>
 
+  @if (loadFailed()) {
+    <p class="error" role="alert">
+      {{ 'ADMIN.INGREDIENTS.LOAD_ERROR' | translate }}
+      <button type="button" class="secondary-button" (click)="load()">
+        {{ 'ADMIN.INGREDIENTS.RETRY' | translate }}
+      </button>
+    </p>
+  }
+  @if (saveFailed()) {
+    <p class="error" role="alert">{{ 'ADMIN.INGREDIENTS.SAVE_ERROR' | translate }}</p>
+  }
+
   @if (ingredients().length) {
     <div class="table-card">
       <table>
@@ -15,21 +27,35 @@
             <th scope="col">{{ 'ADMIN.INGREDIENTS.INGREDIENT' | translate }}</th>
             <th scope="col">{{ 'ADMIN.INGREDIENTS.USED_IN' | translate }}</th>
             <th scope="col">{{ 'ADMIN.INGREDIENTS.DENSITY' | translate }}</th>
+            <th scope="col">{{ 'ADMIN.ALLERGENS.TITLE' | translate }}</th>
           </tr>
         </thead>
         <tbody>
-          @for (ingredient of ingredients(); track ingredient.nameEn) {
-            <tr>
+          @for (ingredient of ingredients(); track ingredient.id) {
+            <tr [class.editing]="editingId() === ingredient.id">
               <th scope="row">
-                <span class="ingredient-en">{{ ingredient.nameEn }}</span>
+                <span class="ingredient-en">{{ ingredient.name.en }}</span>
                 <span class="ingredient-he" lang="he"
-                  ><bdi>{{ ingredient.nameHe }}</bdi></span
+                  ><bdi>{{ ingredient.name.he }}</bdi></span
                 >
               </th>
               <td>
                 {{
                   'ADMIN.INGREDIENTS.RECIPE_COUNT' | translate: { count: ingredient.recipeCount }
                 }}
+                @if (ingredient.recipeCount === 0) {
+                  <button
+                    type="button"
+                    class="link-button"
+                    [disabled]="busyId() === ingredient.id"
+                    [attr.aria-label]="
+                      'ADMIN.INGREDIENTS.DELETE_LABEL' | translate: { name: ingredient.name.en }
+                    "
+                    (click)="deleteIngredient(ingredient)"
+                  >
+                    {{ 'ADMIN.INGREDIENTS.DELETE' | translate }}
+                  </button>
+                }
               </td>
               <td>
                 <div class="density-field">
@@ -44,11 +70,11 @@
                       'ADMIN.INGREDIENTS.DENSITY_LABEL'
                         | translate
                           : {
-                              name: ingredient.nameEn,
+                              name: ingredient.name.en,
                               unit: unitKey(ingredient.measure) | translate,
                             }
                     "
-                    (change)="setDensity(ingredient.nameEn, ingredient.measure, $event)"
+                    (change)="setDensity(ingredient, ingredient.measure, $event)"
                   />
                   <span class="grams-per" aria-hidden="true">
                     {{ 'ADMIN.INGREDIENTS.GRAMS_PER' | translate }}
@@ -56,9 +82,9 @@
                   <select
                     [value]="ingredient.measure"
                     [attr.aria-label]="
-                      'ADMIN.INGREDIENTS.MEASURE_LABEL' | translate: { name: ingredient.nameEn }
+                      'ADMIN.INGREDIENTS.MEASURE_LABEL' | translate: { name: ingredient.name.en }
                     "
-                    (change)="setMeasure(ingredient.nameEn, $event)"
+                    (change)="setMeasure(ingredient.id, $event)"
                   >
                     @for (measure of measures; track measure) {
                       <option [value]="measure" [selected]="measure === ingredient.measure">
@@ -68,12 +94,60 @@
                   </select>
                 </div>
               </td>
+              <td>
+                <div class="allergen-cell">
+                  @for (allergen of ingredient.allergens; track allergen) {
+                    <span class="chip">{{ allergenKey(allergen) | translate }}</span>
+                  } @empty {
+                    <span class="none">{{ 'ADMIN.ALLERGENS.NONE' | translate }}</span>
+                  }
+                  <button
+                    type="button"
+                    class="link-button"
+                    [attr.aria-expanded]="editingId() === ingredient.id"
+                    [attr.aria-controls]="'allergens-' + ingredient.id"
+                    [attr.aria-label]="
+                      'ADMIN.ALLERGENS.EDIT_LABEL' | translate: { name: ingredient.name.en }
+                    "
+                    (click)="toggleEditing(ingredient.id)"
+                  >
+                    {{
+                      (editingId() === ingredient.id
+                        ? 'ADMIN.INGREDIENTS.DONE'
+                        : 'ADMIN.ALLERGENS.EDIT'
+                      ) | translate
+                    }}
+                  </button>
+                </div>
+              </td>
             </tr>
+            @if (editingId() === ingredient.id) {
+              <tr class="allergen-row">
+                <td colspan="4">
+                  <fieldset class="allergen-grid" [id]="'allergens-' + ingredient.id">
+                    <legend class="visually-hidden">
+                      {{ 'ADMIN.ALLERGENS.EDIT_LABEL' | translate: { name: ingredient.name.en } }}
+                    </legend>
+                    @for (allergen of allergenOptions; track allergen) {
+                      <label class="check">
+                        <input
+                          type="checkbox"
+                          [checked]="ingredient.allergens.includes(allergen)"
+                          [disabled]="busyId() === ingredient.id"
+                          (change)="toggleAllergen(ingredient, allergen, $event)"
+                        />
+                        <span>{{ allergenKey(allergen) | translate }}</span>
+                      </label>
+                    }
+                  </fieldset>
+                </td>
+              </tr>
+            }
           }
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (loaded()) {
     <p class="hint">{{ 'ADMIN.INGREDIENTS.EMPTY' | translate }}</p>
   }
 </section>

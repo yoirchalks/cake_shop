@@ -1,12 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
 import {
-  AdminCatalogService,
-  CUP_ML,
-  IngredientUnit,
-  ML_PER_VOLUME_UNIT,
-  VOLUME_UNITS,
-} from '../admin-catalog.service';
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Observable } from 'rxjs';
+import { Allergen, allergenKey, ALLERGENS } from '../../shared/allergens';
+import { Ingredient, IngredientChanges, IngredientsService } from '../ingredients.service';
+import { CUP_ML, IngredientUnit, ML_PER_VOLUME_UNIT, unitKey, VOLUME_UNITS } from '../units';
 
 const DEFAULT_MEASURE: IngredientUnit = 'cup';
 const DISPLAY_PRECISION = 100;
@@ -19,16 +24,27 @@ const DISPLAY_PRECISION = 100;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IngredientsTab {
-  private readonly catalog = inject(AdminCatalogService);
+  private readonly api = inject(IngredientsService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
 
+  private readonly list = signal<Ingredient[]>([]);
   private readonly chosenMeasures = signal<Record<string, IngredientUnit>>({});
 
   protected readonly measures = VOLUME_UNITS;
+  protected readonly allergenOptions = ALLERGENS;
+  protected readonly unitKey = unitKey;
+  protected readonly allergenKey = allergenKey;
+  protected readonly loaded = signal(false);
+  protected readonly loadFailed = signal(false);
+  protected readonly saveFailed = signal(false);
+  protected readonly editingId = signal<string | null>(null);
+  protected readonly busyId = signal<string | null>(null);
 
   protected readonly ingredients = computed(() => {
     const chosen = this.chosenMeasures();
-    return this.catalog.usedIngredients().map((ingredient) => {
-      const measure = chosen[ingredient.nameEn] ?? ingredient.volumeUnit ?? DEFAULT_MEASURE;
+    return this.list().map((ingredient) => {
+      const measure = chosen[ingredient.id] ?? DEFAULT_MEASURE;
       return {
         ...ingredient,
         measure,
@@ -41,30 +57,102 @@ export class IngredientsTab {
     });
   });
 
-  protected unitKey(unit: IngredientUnit): string {
-    return `ADMIN.RECIPES.UNITS.${unit}`;
+  constructor() {
+    this.load();
   }
 
-  protected setMeasure(nameEn: string, event: Event): void {
+  protected load(): void {
+    this.loadFailed.set(false);
+    this.api
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (ingredients) => {
+          this.list.set(ingredients);
+          this.loaded.set(true);
+        },
+        error: () => this.loadFailed.set(true),
+      });
+  }
+
+  protected setMeasure(id: string, event: Event): void {
     const measure = (event.target as HTMLSelectElement).value as IngredientUnit;
-    this.chosenMeasures.update((measures) => ({ ...measures, [nameEn]: measure }));
+    this.chosenMeasures.update((measures) => ({ ...measures, [id]: measure }));
   }
 
-  protected setDensity(nameEn: string, measure: IngredientUnit, event: Event): void {
+  protected setDensity(ingredient: Ingredient, measure: IngredientUnit, event: Event): void {
     const input = event.target as HTMLInputElement;
+    const restore = () => {
+      input.value =
+        ingredient.gramsPerCup === null
+          ? ''
+          : String(fromGramsPerCup(ingredient.gramsPerCup, measure));
+    };
     if (input.value === '') {
-      this.catalog.setDensity(nameEn, null);
+      this.patch(ingredient.id, { gramsPerCup: null }, restore);
       return;
     }
 
     const grams = input.valueAsNumber;
     if (!Number.isFinite(grams) || grams <= 0) {
-      const current = this.catalog.densityOf(nameEn);
-      input.value = current === null ? '' : String(fromGramsPerCup(current, measure));
+      restore();
       return;
     }
+    this.patch(ingredient.id, { gramsPerCup: (grams * CUP_ML) / mlPer(measure) }, restore);
+  }
 
-    this.catalog.setDensity(nameEn, (grams * CUP_ML) / mlPer(measure));
+  protected toggleEditing(id: string): void {
+    this.editingId.update((current) => (current === id ? null : id));
+  }
+
+  protected toggleAllergen(ingredient: Ingredient, allergen: Allergen, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    const allergens = ALLERGENS.filter((item) =>
+      item === allergen ? checked : ingredient.allergens.includes(item),
+    );
+    this.patch(ingredient.id, { allergens });
+  }
+
+  protected deleteIngredient(ingredient: Ingredient): void {
+    const question = this.translate.instant('ADMIN.INGREDIENTS.DELETE_CONFIRM', {
+      name: ingredient.name.en,
+    });
+    if (confirm(question)) {
+      this.run(ingredient.id, this.api.remove(ingredient.id), () =>
+        this.list.update((list) => list.filter((item) => item.id !== ingredient.id)),
+      );
+    }
+  }
+
+  private patch(id: string, changes: IngredientChanges, onError?: () => void): void {
+    this.run(
+      id,
+      this.api.update(id, changes),
+      (updated) =>
+        this.list.update((list) => list.map((item) => (item.id === id ? updated : item))),
+      onError,
+    );
+  }
+
+  private run<T>(
+    id: string,
+    request: Observable<T>,
+    onDone: (result: T) => void,
+    onError?: () => void,
+  ): void {
+    this.busyId.set(id);
+    this.saveFailed.set(false);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (result) => {
+        onDone(result);
+        this.busyId.set(null);
+      },
+      error: () => {
+        this.saveFailed.set(true);
+        this.busyId.set(null);
+        onError?.();
+      },
+    });
   }
 }
 

@@ -1,6 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AdminCatalogService } from '../admin-catalog.service';
+import { AdminProduct, AdminProductsService } from '../products-tab/admin-products.service';
 import { RecipeCard } from './recipe-card/recipe-card';
 
 @Component({
@@ -11,7 +19,12 @@ import { RecipeCard } from './recipe-card/recipe-card';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipesTab {
-  protected readonly products = inject(AdminCatalogService).products;
+  private readonly api = inject(AdminProductsService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly products = signal<AdminProduct[]>([]);
+  protected readonly loaded = signal(false);
+  protected readonly loadFailed = signal(false);
 
   private readonly selectedId = signal<string | null>(null);
 
@@ -19,6 +32,24 @@ export class RecipesTab {
     const products = this.products();
     return products.find((product) => product.id === this.selectedId()) ?? products[0];
   });
+
+  constructor() {
+    this.loadProducts();
+  }
+
+  protected loadProducts(): void {
+    this.loadFailed.set(false);
+    this.api
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (products) => {
+          this.products.set(products);
+          this.loaded.set(true);
+        },
+        error: () => this.loadFailed.set(true),
+      });
+  }
 
   protected selectProduct(id: string): void {
     this.selectedId.set(id);

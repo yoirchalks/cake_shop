@@ -3,20 +3,26 @@
     <img
       class="product-image"
       [src]="product().imageUrl"
-      [attr.alt]="product().nameEn"
+      [attr.alt]="product().name.en"
       width="64"
       height="64"
     />
     <div class="product-names">
-      <h3>{{ product().nameEn }}</h3>
+      <h3>{{ product().name.en }}</h3>
       <span lang="he"
-        ><bdi>{{ product().nameHe }}</bdi></span
+        ><bdi>{{ product().name.he }}</bdi></span
       >
     </div>
-    <span class="size">{{ 'ADMIN.RECIPES.PER_CAKE' | translate: { size: product().size } }}</span>
+    <span class="size">{{
+      'ADMIN.RECIPES.PER_CAKE' | translate: { size: product().fixedSize }
+    }}</span>
   </header>
 
-  @if (ingredients().length) {
+  @if (loadFailed()) {
+    <p class="error" role="alert">{{ 'ADMIN.RECIPES.LOAD_ERROR' | translate }}</p>
+  } @else if (loading()) {
+    <p class="empty">{{ 'ADMIN.RECIPES.LOADING' | translate }}</p>
+  } @else if (ingredients().length) {
     <table>
       <thead>
         <tr>
@@ -28,12 +34,12 @@
         </tr>
       </thead>
       <tbody>
-        @for (ingredient of ingredients(); track ingredient.nameEn) {
+        @for (ingredient of ingredients(); track ingredient.ingredientId) {
           <tr>
             <td>
-              <strong>{{ ingredient.nameEn }}</strong>
+              <strong>{{ ingredient.name.en }}</strong>
               <span class="ingredient-he" lang="he"
-                ><bdi>{{ ingredient.nameHe }}</bdi></span
+                ><bdi>{{ ingredient.name.he }}</bdi></span
               >
             </td>
             <td>
@@ -49,9 +55,10 @@
                 type="button"
                 class="secondary-button"
                 [attr.aria-label]="
-                  'ADMIN.RECIPES.REMOVE_LABEL' | translate: { name: ingredient.nameEn }
+                  'ADMIN.RECIPES.REMOVE_LABEL' | translate: { name: ingredient.name.en }
                 "
-                (click)="removeIngredient(ingredient.nameEn)"
+                [disabled]="saving()"
+                (click)="removeIngredient(ingredient.ingredientId)"
               >
                 {{ 'ADMIN.RECIPES.REMOVE' | translate }}
               </button>
@@ -62,6 +69,17 @@
     </table>
   } @else {
     <p class="empty">{{ 'ADMIN.RECIPES.EMPTY' | translate }}</p>
+  }
+
+  @if (!loading() && !loadFailed()) {
+    <div class="recipe-allergens">
+      <span>{{ 'ADMIN.ALLERGENS.TITLE' | translate }}:</span>
+      @for (allergen of allergens(); track allergen) {
+        <span class="chip">{{ allergenKey(allergen) | translate }}</span>
+      } @empty {
+        <span>{{ 'ADMIN.ALLERGENS.NONE' | translate }}</span>
+      }
+    </div>
   }
 
   <form class="ingredient-form" [formGroup]="form" (ngSubmit)="addIngredient()">
@@ -76,8 +94,8 @@
       />
     </label>
     <datalist [id]="datalistId()">
-      @for (ingredient of commonIngredients; track ingredient.nameEn) {
-        <option [value]="ingredient.nameEn"></option>
+      @for (name of suggestions(); track name) {
+        <option [value]="name"></option>
       }
     </datalist>
     <label>
@@ -96,10 +114,13 @@
         }
       </select>
     </label>
-    <button type="submit" class="primary-button">
+    <button type="submit" class="primary-button" [disabled]="saving()">
       {{ 'ADMIN.RECIPES.ADD_BUTTON' | translate }}
     </button>
   </form>
+  @if (saveFailed()) {
+    <p class="error" role="alert">{{ 'ADMIN.RECIPES.SAVE_ERROR' | translate }}</p>
+  }
   @if (duplicateError()) {
     <p class="error" role="alert">{{ 'ADMIN.RECIPES.DUPLICATE' | translate }}</p>
   }
