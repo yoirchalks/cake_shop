@@ -1,0 +1,160 @@
+<section class="form-card receipt-scanner" aria-labelledby="receipt-scanner-title">
+  <div>
+    <h3 id="receipt-scanner-title">{{ 'ADMIN.ACCOUNTING.RECEIPT.TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN.ACCOUNTING.RECEIPT.HINT' | translate }}</p>
+  </div>
+
+  <div class="scan-row">
+    <app-file-selector
+      [label]="'ADMIN.ACCOUNTING.RECEIPT.IMAGE' | translate"
+      name="receipt-image"
+      accept="image/*"
+      (fileSelected)="onFileSelected($event)"
+    />
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="!previewUrl() || state() === 'scanning' || state() === 'saving'"
+      (click)="scan()"
+    >
+      @if (state() === 'scanning') {
+        {{ 'ADMIN.ACCOUNTING.RECEIPT.SCANNING' | translate }}
+      } @else {
+        {{ 'ADMIN.ACCOUNTING.RECEIPT.SCAN' | translate }}
+      }
+    </button>
+  </div>
+
+  <p class="status-message" role="status">
+    @if (state() === 'scanning') {
+      {{ 'ADMIN.ACCOUNTING.RECEIPT.SCANNING_DETAIL' | translate }}
+    } @else if (savedCount() !== null) {
+      {{ 'ADMIN.ACCOUNTING.RECEIPT.SAVED' | translate: { count: savedCount() } }}
+    }
+  </p>
+
+  @if (errorKey(); as error) {
+    <p class="error-message" role="alert">{{ error | translate }}</p>
+  }
+
+  @if (previewUrl(); as url) {
+    <img class="receipt-preview" [src]="url" [alt]="'ADMIN.ACCOUNTING.RECEIPT.PREVIEW_ALT' | translate" />
+  }
+
+  @if (state() === 'review' || state() === 'saving') {
+    <form class="receipt-form" [formGroup]="form" (ngSubmit)="save()">
+      @if (foreignCurrency(); as currency) {
+        <p class="error-message" role="alert">
+          {{ 'ADMIN.ACCOUNTING.RECEIPT.FOREIGN_CURRENCY' | translate: { currency } }}
+        </p>
+      }
+
+      <div class="field-row">
+        <label>
+          <span>{{ 'ADMIN.ACCOUNTING.RECEIPT.VENDOR' | translate }}</span>
+          <input type="text" formControlName="vendor" />
+        </label>
+        <label>
+          <span>{{ 'ADMIN.ACCOUNTING.RECEIPT.PURCHASED_ON' | translate }}</span>
+          <input type="date" formControlName="purchasedOn" required />
+        </label>
+      </div>
+
+      <div class="items-table" formArrayName="items">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'ADMIN.ACCOUNTING.RECEIPT.ADD' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.ACCOUNTING.DESCRIPTION' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.ACCOUNTING.RECEIPT.QUANTITY' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.ACCOUNTING.AMOUNT' | translate }}</th>
+              <th scope="col">
+                <span class="visually-hidden">{{ 'ADMIN.ACCOUNTING.RECEIPT.ACTIONS' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items.controls; track item; let index = $index) {
+              <tr [formGroupName]="index" [class.unselected]="!item.controls.selected.value">
+                <td>
+                  <input
+                    class="item-checkbox"
+                    type="checkbox"
+                    formControlName="selected"
+                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.SELECT_LINE' | translate: { line: index + 1 }"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    dir="auto"
+                    formControlName="description"
+                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.DESCRIPTION_LINE' | translate: { line: index + 1 }"
+                  />
+                </td>
+                <td>
+                  <input
+                    class="number-input"
+                    type="number"
+                    min="0"
+                    step="any"
+                    formControlName="quantity"
+                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.QUANTITY_LINE' | translate: { line: index + 1 }"
+                  />
+                </td>
+                <td>
+                  <input
+                    class="number-input"
+                    type="number"
+                    step="0.01"
+                    formControlName="amountNis"
+                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.AMOUNT_LINE' | translate: { line: index + 1 }"
+                  />
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.REMOVE_LINE' | translate: { line: index + 1 }"
+                    (click)="removeItem(index)"
+                  >
+                    {{ 'ADMIN.ACCOUNTING.RECEIPT.REMOVE' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <dl class="totals">
+        @if (scanned()?.total !== null) {
+          <div>
+            <dt>{{ 'ADMIN.ACCOUNTING.RECEIPT.RECEIPT_TOTAL' | translate }}</dt>
+            <dd>₪{{ scanned()?.total | number: '1.2-2' }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'ADMIN.ACCOUNTING.RECEIPT.SELECTED_TOTAL' | translate: { count: selectedItems().length } }}</dt>
+          <dd>₪{{ selectedTotal() | number: '1.2-2' }}</dd>
+        </div>
+      </dl>
+
+      <div class="form-actions">
+        <button type="button" class="secondary-button" (click)="addItem()">
+          {{ 'ADMIN.ACCOUNTING.RECEIPT.ADD_LINE' | translate }}
+        </button>
+        <button type="button" class="secondary-button" (click)="reset()">
+          {{ 'ADMIN.ACCOUNTING.RECEIPT.DISCARD' | translate }}
+        </button>
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="state() === 'saving' || selectedItems().length === 0"
+        >
+          {{ 'ADMIN.ACCOUNTING.RECEIPT.ADD_TO_ACCOUNTING' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

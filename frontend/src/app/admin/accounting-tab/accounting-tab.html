@@ -9,23 +9,29 @@
     </button>
   </div>
 
+  @if (loadFailed()) {
+    <p class="error-message" role="alert">{{ 'ADMIN.ACCOUNTING.LOAD_FAILED' | translate }}</p>
+  }
+
   <div class="summary-grid accounting-grid">
     <article class="summary-card">
       <span>{{ 'ADMIN.ACCOUNTING.REVENUE' | translate }}</span>
-      <strong>₪8,740</strong>
+      <strong>₪{{ summary()?.revenueNis ?? 0 | number: '1.0-2' }}</strong>
       <small>{{ 'ADMIN.ACCOUNTING.REVENUE_DETAIL' | translate }}</small>
     </article>
     <article class="summary-card">
       <span>{{ 'ADMIN.ACCOUNTING.EXPENSES' | translate }}</span>
-      <strong>₪3,120</strong>
+      <strong>₪{{ summary()?.expensesNis ?? 0 | number: '1.0-2' }}</strong>
       <small>{{ 'ADMIN.ACCOUNTING.EXPENSES_DETAIL' | translate }}</small>
     </article>
     <article class="summary-card accent">
       <span>{{ 'ADMIN.ACCOUNTING.NET' | translate }}</span>
-      <strong>₪5,620</strong>
+      <strong>₪{{ summary()?.netNis ?? 0 | number: '1.0-2' }}</strong>
       <small>{{ 'ADMIN.ACCOUNTING.NET_DETAIL' | translate }}</small>
     </article>
   </div>
+
+  <app-receipt-scanner (saved)="loadSummary()" />
 
   <div class="table-card">
     <h3>{{ 'ADMIN.ACCOUNTING.RECENT' | translate }}</h3>
@@ -34,23 +40,23 @@
         <tr>
           <th>{{ 'ADMIN.ACCOUNTING.DATE' | translate }}</th>
           <th>{{ 'ADMIN.ACCOUNTING.DESCRIPTION' | translate }}</th>
-          <th>{{ 'ADMIN.ACCOUNTING.TYPE' | translate }}</th>
+          <th>{{ 'ADMIN.ACCOUNTING.VENDOR' | translate }}</th>
           <th>{{ 'ADMIN.ACCOUNTING.AMOUNT' | translate }}</th>
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>19 Dec</td>
-          <td>{{ 'ADMIN.ACCOUNTING.ORDER_PAYMENT' | translate }}</td>
-          <td>{{ 'ADMIN.ACCOUNTING.INCOME' | translate }}</td>
-          <td class="income">+₪320</td>
-        </tr>
-        <tr>
-          <td>18 Dec</td>
-          <td>{{ 'ADMIN.ACCOUNTING.INGREDIENTS' | translate }}</td>
-          <td>{{ 'ADMIN.ACCOUNTING.EXPENSE' | translate }}</td>
-          <td class="expense">-₪470</td>
-        </tr>
+        @for (expense of summary()?.recentExpenses ?? []; track expense.id) {
+          <tr>
+            <td>{{ expense.spentOn }}</td>
+            <td dir="auto">{{ expense.description }}</td>
+            <td dir="auto">{{ expense.vendor }}</td>
+            <td class="expense">-₪{{ expense.amountNis | number: '1.2-2' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4">{{ 'ADMIN.ACCOUNTING.NO_EXPENSES' | translate }}</td>
+          </tr>
+        }
       </tbody>
     </table>
   </div>

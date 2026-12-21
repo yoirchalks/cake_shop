@@ -1,0 +1,100 @@
+:host {
+  display: block;
+  margin-block-end: 1.5rem;
+}
+
+.scan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.scan-row app-file-selector {
+  flex: 1 1 18rem;
+}
+
+.status-message:empty {
+  display: none;
+}
+
+.error-message {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.receipt-preview {
+  max-inline-size: 100%;
+  max-block-size: 24rem;
+  justify-self: start;
+  border: 1px solid var(--color-border);
+  border-radius: 0.55rem;
+  object-fit: contain;
+}
+
+.receipt-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.items-table {
+  overflow-x: auto;
+}
+
+.items-table td {
+  vertical-align: middle;
+}
+
+.item-checkbox {
+  inline-size: 1.25rem;
+  min-height: 1.25rem;
+  accent-color: var(--color-primary);
+}
+
+.number-input {
+  min-inline-size: 6rem;
+}
+
+tr.unselected input:not(.item-checkbox) {
+  opacity: 0.55;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.totals dt {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.totals dd {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.75rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
