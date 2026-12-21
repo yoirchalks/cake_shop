@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { AUTH_URL, AuthUser } from '../../shared/services/auth.service';
+import { AUTH_URL, AuthUser } from '../shared/services/auth.service';
 import { Login } from './login';
 
 const ADMIN: AuthUser = {
@@ -77,15 +77,14 @@ describe('Login', () => {
     expect(navigate).toHaveBeenCalledWith('/admin');
   });
 
-  it('rejects a customer account and ends its session', () => {
+  it('returns a customer to the shop after logging in', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
     fill('customer@example.com', 'secret');
     submit();
 
     http.expectOne(`${AUTH_URL}/login`).flush({ user: { ...ADMIN, role: 'customer' }, token: 'token' });
-    http.expectOne(`${AUTH_URL}/logout`).flush(null);
-    TestBed.tick();
 
-    expect(element.querySelector('[role=alert]')?.textContent).toContain('LOGIN.ERRORS.NOT_ADMIN');
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 
   it('shows an error for wrong credentials', () => {

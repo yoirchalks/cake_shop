@@ -1,4 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { App } from './app';
@@ -8,6 +11,9 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
         provideTranslateService({
           loader: () => ({ getTranslation: () => of({}) }) satisfies TranslateLoader,
         }),
@@ -21,6 +27,7 @@ describe('App', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance).toBeTruthy();
     expect(compiled.querySelectorAll('button').length).toBe(3);
+    expect(compiled.querySelector('a[href="/login"]')).not.toBeNull();
   });
 
   it('should toggle dark mode', () => {

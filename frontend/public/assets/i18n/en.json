@@ -7,7 +7,11 @@
     "DARK_BUTTON": "Dark",
     "EYEBROW": "Fresh cakes every Friday",
     "HEADING": "Cakes and pastries for every Shabbos table",
-    "SUBHEADING": "Browse our collection."
+    "SUBHEADING": "Browse our collection.",
+    "ACCOUNT": "Account",
+    "LOGIN": "Log in",
+    "LOGOUT": "Log out",
+    "ADMIN": "Admin"
   },
   "ADMIN": {
     "EYEBROW": "Store management",
@@ -152,16 +156,15 @@
         "DISCARD": "Discard",
         "ADD_TO_ACCOUNTING": "Add selected to accounting"
       }
-    },
-    "LOGOUT": "Log out"
+    }
   },
   "FILE_SELECTOR": {
     "CHOOSE": "Choose file",
     "NO_FILE": "No file chosen"
   },
   "LOGIN": {
-    "EYEBROW": "Shop management",
-    "TITLE": "Admin login",
+    "EYEBROW": "Welcome back",
+    "TITLE": "Log in",
     "EMAIL": "Email",
     "PASSWORD": "Password",
     "SUBMIT": "Log in",
@@ -171,7 +174,6 @@
       "EMAIL_INVALID": "Enter a valid email address.",
       "PASSWORD_REQUIRED": "Enter your password.",
       "INVALID_CREDENTIALS": "Incorrect email or password.",
-      "NOT_ADMIN": "This account does not have admin access.",
       "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
       "GENERIC": "Could not log in. Please try again."
     }

@@ -19,5 +19,17 @@
       </span>
     </button>
   </nav>
+  <nav class="account-nav" aria-label="{{ 'APP.ACCOUNT' | translate }}">
+    @if (auth.user()) {
+      @if (auth.isAdmin()) {
+        <a class="header-link" routerLink="/admin">{{ 'APP.ADMIN' | translate }}</a>
+      }
+      <button type="button" class="header-link" (click)="logout()">
+        {{ 'APP.LOGOUT' | translate }}
+      </button>
+    } @else {
+      <a class="header-link" routerLink="/login">{{ 'APP.LOGIN' | translate }}</a>
+    }
+  </nav>
 </header>
 <router-outlet />

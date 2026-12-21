@@ -4,7 +4,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
-import { AuthService } from '../../shared/services/auth.service';
+import { AuthService } from '../shared/services/auth.service';
 
 type LoginField = 'email' | 'password';
 
@@ -56,14 +56,7 @@ export class Login {
       .login(email, password)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: (user) => {
-          if (user.role === 'admin') {
-            void this.router.navigateByUrl('/admin');
-            return;
-          }
-          this.auth.logout().subscribe();
-          this.errorKey.set('LOGIN.ERRORS.NOT_ADMIN');
-        },
+        next: (user) => void this.router.navigateByUrl(user.role === 'admin' ? '/admin' : '/'),
         error: (error: unknown) => this.errorKey.set(loginErrorKey(error)),
       });
   }
