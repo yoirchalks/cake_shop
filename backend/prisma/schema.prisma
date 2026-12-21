@@ -34,6 +34,11 @@ enum OrderStatus {
   cancelled
 }
 
+enum OtpPurpose {
+  login
+  password_reset
+}
+
 enum FulfillmentMethod {
   delivery
   pickup
@@ -54,47 +59,86 @@ enum Unit {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  fullName     String
-  phone        String?
-  role         Role     @default(customer)
-  locale       Locale   @default(en)
-  orders       Order[]
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String         @id @default(cuid())
+  email         String         @unique
+  passwordHash  String
+  fullName      String
+  phone         String?
+  role          Role           @default(customer)
+  locale        Locale         @default(en)
+  orders        Order[]
+  refreshTokens RefreshToken[]
+  otpCodes      OtpCode[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model OtpCode {
+  id         String     @id @default(cuid())
+  userId     String
+  purpose    OtpPurpose
+  codeHash   String
+  attempts   Int        @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now())
+
+  @@index([userId, purpose])
+}
+
+// Admin-managed list of Gilo streets; delivery addresses must reference one.
+model DeliveryStreet {
+  id        String   @id @default(cuid())
+  nameEn    String   @unique
+  nameHe    String   @unique
+  active    Boolean  @default(true)
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model CakeProduct {
-  id             String             @id @default(cuid())
-  slug           String             @unique
-  nameEn         String
-  nameHe         String
-  descriptionEn  String
-  descriptionHe  String
-  ingredientEn   String
-  ingredientHe   String
-  allergenEn     String
-  allergenHe     String
-  imageUrl       String
-  fixedSize      String
-  priceNis       Int
-  active         Boolean            @default(true)
-  recipe         RecipeIngredient[]
-  orderItems     OrderItem[]
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @updatedAt
+  id            String             @id @default(cuid())
+  slug          String             @unique
+  nameEn        String
+  nameHe        String
+  descriptionEn String
+  descriptionHe String
+  ingredientEn  String
+  ingredientHe  String
+  allergenEn    String
+  allergenHe    String
+  imageUrl      String
+  fixedSize     String
+  priceNis      Int
+  active        Boolean            @default(true)
+  recipe        RecipeIngredient[]
+  orderItems    OrderItem[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
 }
 
 model Ingredient {
-  id            String             @id @default(cuid())
-  nameEn        String
-  nameHe        String
-  gramsPerCup   Decimal?
-  recipes       RecipeIngredient[]
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
+  id          String             @id @default(cuid())
+  nameEn      String             @unique
+  nameHe      String
+  gramsPerCup Decimal?
+  recipes     RecipeIngredient[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
 }
 
 model RecipeIngredient {
@@ -110,37 +154,47 @@ model RecipeIngredient {
 }
 
 model Order {
-  id                 String            @id @default(cuid())
-  userId             String?
-  guestEmail         String?
-  guestName          String?
-  guestPhone         String?
-  preferredLocale    Locale
-  selectedFriday     DateTime
-  fulfillmentMethod  FulfillmentMethod
-  deliveryAddress    String?
-  paymentStatus      PaymentStatus     @default(awaiting_payment)
-  status             OrderStatus       @default(awaiting_payment)
-  subtotalNis        Int
-  deliveryFeeNis     Int               @default(0)
-  totalNis           Int
-  items              OrderItem[]
-  user               User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
+  id                String            @id @default(cuid())
+  userId            String?
+  guestEmail        String?
+  contactName       String
+  contactPhone      String
+  preferredLocale   Locale
+  selectedFriday    DateTime          @db.Date
+  fulfillmentMethod FulfillmentMethod
+  deliveryStreetId  String?
+  deliveryStreetEn  String?
+  deliveryStreetHe  String?
+  deliveryHouseNo   String?
+  deliveryApartment String?
+  deliveryNotes     String?
+  paymentStatus     PaymentStatus     @default(awaiting_payment)
+  status            OrderStatus       @default(awaiting_payment)
+  subtotalNis       Int
+  deliveryFeeNis    Int               @default(0)
+  totalNis          Int
+  paidAt            DateTime?
+  items             OrderItem[]
+  user              User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  deliveryStreet    DeliveryStreet?   @relation(fields: [deliveryStreetId], references: [id], onDelete: SetNull)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([selectedFriday, status])
+  @@index([userId])
 }
 
 model OrderItem {
-  id             String      @id @default(cuid())
-  orderId        String
-  productId      String?
-  nameEn         String
-  nameHe         String
-  fixedSize      String
-  unitPriceNis   Int
-  quantity       Int
-  order          Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  product        CakeProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  id           String       @id @default(cuid())
+  orderId      String
+  productId    String?
+  nameEn       String
+  nameHe       String
+  fixedSize    String
+  unitPriceNis Int
+  quantity     Int
+  order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      CakeProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
 }
