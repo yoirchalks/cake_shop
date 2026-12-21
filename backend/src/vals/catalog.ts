@@ -17,33 +17,50 @@ const optionalNote = z
   .transform((value) => value || null);
 const allergenList = z.array(z.enum(Allergen)).transform((list) => [...new Set(list)]);
 
-export const productInputSchema = z.object({
+// Update schemas are built from the fields without defaults, so an omitted
+// field is left unchanged instead of being reset to its default.
+const productFields = {
   nameEn: shortText,
   nameHe: shortText,
   descriptionEn: longText,
   descriptionHe: longText,
-  allergenOverride: z.boolean().default(false),
-  overrideAllergens: allergenList.default([]),
-  allergenNoteEn: optionalNote.default(null),
-  allergenNoteHe: optionalNote.default(null),
+  allergenOverride: z.boolean(),
+  overrideAllergens: allergenList,
+  allergenNoteEn: optionalNote,
+  allergenNoteHe: optionalNote,
   fixedSize: shortText,
   priceNis: z.number().int().positive().max(MAX_PRICE_NIS),
-  active: z.boolean().default(true),
+  active: z.boolean(),
+};
+
+export const productInputSchema = z.object({
+  ...productFields,
+  allergenOverride: productFields.allergenOverride.default(false),
+  overrideAllergens: productFields.overrideAllergens.default([]),
+  allergenNoteEn: productFields.allergenNoteEn.default(null),
+  allergenNoteHe: productFields.allergenNoteHe.default(null),
+  active: productFields.active.default(true),
 });
 
-export const productUpdateSchema = productInputSchema.partial();
+export const productUpdateSchema = z.object(productFields).partial();
 
 export const productActiveSchema = z.object({ active: z.boolean() });
 
-export const ingredientInputSchema = z.object({
+const ingredientFields = {
   nameEn: shortText,
   nameHe: shortText,
-  gramsPerCup: z.number().positive().max(MAX_GRAMS_PER_CUP).nullable().default(null),
+  gramsPerCup: z.number().positive().max(MAX_GRAMS_PER_CUP).nullable(),
+  allergens: allergenList,
+};
+
+export const ingredientInputSchema = z.object({
+  ...ingredientFields,
+  gramsPerCup: ingredientFields.gramsPerCup.default(null),
   // Omitted on create: suggested from the ingredient's name.
-  allergens: allergenList.optional(),
+  allergens: ingredientFields.allergens.optional(),
 });
 
-export const ingredientUpdateSchema = ingredientInputSchema.partial();
+export const ingredientUpdateSchema = z.object(ingredientFields).partial();
 
 export const recipeInputSchema = z.object({
   lines: z
@@ -59,13 +76,14 @@ export const recipeInputSchema = z.object({
     }),
 });
 
+const deliveryStreetFields = { nameEn: shortText, nameHe: shortText, active: z.boolean() };
+
 export const deliveryStreetInputSchema = z.object({
-  nameEn: shortText,
-  nameHe: shortText,
-  active: z.boolean().default(true),
+  ...deliveryStreetFields,
+  active: deliveryStreetFields.active.default(true),
 });
 
-export const deliveryStreetUpdateSchema = deliveryStreetInputSchema.partial();
+export const deliveryStreetUpdateSchema = z.object(deliveryStreetFields).partial();
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
