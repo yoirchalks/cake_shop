@@ -4,7 +4,7 @@
   background: var(--color-background);
 }
 
-.login-page {
+.auth-page {
   display: grid;
   place-items: center;
   width: min(28rem, calc(100% - 2rem));
@@ -12,7 +12,7 @@
   padding-block: clamp(2rem, 8vw, 5rem);
 }
 
-.login-card {
+.auth-card {
   display: grid;
   gap: 1rem;
   width: 100%;
@@ -102,8 +102,24 @@ input[aria-invalid='true'] {
   cursor: progress;
 }
 
+.switch-link {
+  margin: 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.switch-link a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.optional {
+  font-weight: 400;
+}
+
 input:focus-visible,
-.primary-button:focus-visible {
+.primary-button:focus-visible,
+.switch-link a:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

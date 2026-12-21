@@ -62,7 +62,7 @@ button {
   text-decoration: none;
 }
 
-a.header-link + button.header-link {
+.header-link.secondary {
   border-color: var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);

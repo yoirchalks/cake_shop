@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { AUTH_URL, AuthUser } from '../shared/services/auth.service';
+import { AUTH_URL, AuthUser } from '../../shared/services/auth.service';
 import { Login } from './login';
 
 const ADMIN: AuthUser = {
@@ -82,7 +82,9 @@ describe('Login', () => {
     fill('customer@example.com', 'secret');
     submit();
 
-    http.expectOne(`${AUTH_URL}/login`).flush({ user: { ...ADMIN, role: 'customer' }, token: 'token' });
+    http
+      .expectOne(`${AUTH_URL}/login`)
+      .flush({ user: { ...ADMIN, role: 'customer' }, token: 'token' });
 
     expect(navigate).toHaveBeenCalledWith('/');
   });

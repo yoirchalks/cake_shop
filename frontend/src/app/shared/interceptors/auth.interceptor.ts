@@ -9,7 +9,7 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { API_BASE_URL } from '../api';
 import { AUTH_URL, AuthService } from '../services/auth.service';
 
-const SESSION_URLS = ['login', 'refresh', 'logout'].map((path) => `${AUTH_URL}/${path}`);
+const SESSION_URLS = ['login', 'signup', 'refresh', 'logout'].map((path) => `${AUTH_URL}/${path}`);
 
 function withToken(request: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
   return token ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : request;

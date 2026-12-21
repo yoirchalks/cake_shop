@@ -1,0 +1,111 @@
+<main class="auth-page">
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <p class="eyebrow">{{ 'SIGNUP.EYEBROW' | translate }}</p>
+    <h1>{{ 'SIGNUP.TITLE' | translate }}</h1>
+
+    @let fullNameError = fieldErrorKey('fullName');
+    <label>
+      <span>
+        {{ 'SIGNUP.NAME' | translate }}
+      </span>
+      <input
+        type="text"
+        formControlName="fullName"
+        autocomplete="name"
+        [attr.aria-invalid]="fullNameError !== null"
+        [attr.aria-describedby]="fullNameError ? 'signup-fullName-error' : null"
+      />
+    </label>
+    @if (fullNameError) {
+      <p id="signup-fullName-error" class="field-error">{{ fullNameError | translate }}</p>
+    }
+
+    @let emailError = fieldErrorKey('email');
+    <label>
+      <span>
+        {{ 'SIGNUP.EMAIL' | translate }}
+      </span>
+      <input
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        dir="ltr"
+        [attr.aria-invalid]="emailError !== null"
+        [attr.aria-describedby]="emailError ? 'signup-email-error' : null"
+      />
+    </label>
+    @if (emailError) {
+      <p id="signup-email-error" class="field-error">{{ emailError | translate }}</p>
+    }
+
+    @let phoneError = fieldErrorKey('phone');
+    <label>
+      <span>
+        {{ 'SIGNUP.PHONE' | translate }}
+        <span class="optional">{{ 'SIGNUP.OPTIONAL' | translate }}</span>
+      </span>
+      <input
+        type="tel"
+        formControlName="phone"
+        autocomplete="tel"
+        dir="ltr"
+        [attr.aria-invalid]="phoneError !== null"
+        [attr.aria-describedby]="phoneError ? 'signup-phone-error' : null"
+      />
+    </label>
+    @if (phoneError) {
+      <p id="signup-phone-error" class="field-error">{{ phoneError | translate }}</p>
+    }
+
+    @let passwordError = fieldErrorKey('password');
+    <label>
+      <span>
+        {{ 'SIGNUP.PASSWORD' | translate }}
+      </span>
+      <input
+        type="password"
+        formControlName="password"
+        autocomplete="new-password"
+        dir="ltr"
+        [attr.aria-invalid]="passwordError !== null"
+        [attr.aria-describedby]="passwordError ? 'signup-password-error' : null"
+      />
+    </label>
+    @if (passwordError) {
+      <p id="signup-password-error" class="field-error">{{ passwordError | translate }}</p>
+    }
+
+    @let confirmPasswordError = fieldErrorKey('confirmPassword');
+    <label>
+      <span>
+        {{ 'SIGNUP.CONFIRM_PASSWORD' | translate }}
+      </span>
+      <input
+        type="password"
+        formControlName="confirmPassword"
+        autocomplete="new-password"
+        dir="ltr"
+        [attr.aria-invalid]="confirmPasswordError !== null"
+        [attr.aria-describedby]="confirmPasswordError ? 'signup-confirmPassword-error' : null"
+      />
+    </label>
+    @if (confirmPasswordError) {
+      <p id="signup-confirmPassword-error" class="field-error">
+        {{ confirmPasswordError | translate }}
+      </p>
+    }
+
+    @if (errorKey(); as key) {
+      <p class="form-error" role="alert">{{ key | translate }}</p>
+    }
+
+    <button type="submit" class="primary-button" [disabled]="submitting()">
+      {{ (submitting() ? 'SIGNUP.SUBMITTING' : 'SIGNUP.SUBMIT') | translate }}
+    </button>
+
+    <p class="switch-link">
+      {{ 'SIGNUP.HAVE_ACCOUNT' | translate }}
+      <a routerLink="/login">{{ 'APP.LOGIN' | translate }}</a>
+    </p>
+  </form>
+</main>

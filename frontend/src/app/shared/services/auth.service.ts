@@ -14,6 +14,14 @@ export interface AuthUser {
   locale: 'en' | 'he';
 }
 
+export interface SignupInput {
+  fullName: string;
+  email: string;
+  password: string;
+  phone?: string;
+  locale: AuthUser['locale'];
+}
+
 interface AuthResponse {
   user: AuthUser;
   token: string;
@@ -40,8 +48,16 @@ export class AuthService {
   }
 
   login(email: string, password: string): Observable<AuthUser> {
+    return this.startSession('login', { email, password });
+  }
+
+  signup(input: SignupInput): Observable<AuthUser> {
+    return this.startSession('signup', input);
+  }
+
+  private startSession(path: 'login' | 'signup', body: object): Observable<AuthUser> {
     return this.http
-      .post<AuthResponse>(`${AUTH_URL}/login`, { email, password }, { withCredentials: true })
+      .post<AuthResponse>(`${AUTH_URL}/${path}`, body, { withCredentials: true })
       .pipe(
         tap((response) => {
           this.token.set(response.token);

@@ -1,5 +1,5 @@
-<main class="login-page">
-  <form class="login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+<main class="auth-page">
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <p class="eyebrow">{{ 'LOGIN.EYEBROW' | translate }}</p>
     <h1>{{ 'LOGIN.TITLE' | translate }}</h1>
 
@@ -42,5 +42,10 @@
     <button type="submit" class="primary-button" [disabled]="submitting()">
       {{ (submitting() ? 'LOGIN.SUBMITTING' : 'LOGIN.SUBMIT') | translate }}
     </button>
+
+    <p class="switch-link">
+      {{ 'LOGIN.NO_ACCOUNT' | translate }}
+      <a routerLink="/signup">{{ 'APP.SIGNUP' | translate }}</a>
+    </p>
   </form>
 </main>

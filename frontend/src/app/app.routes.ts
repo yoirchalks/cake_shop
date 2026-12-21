@@ -8,7 +8,11 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    loadComponent: () => import('./login/login').then((module) => module.Login),
+    loadComponent: () => import('./auth/login/login').then((module) => module.Login),
+  },
+  {
+    path: 'signup',
+    loadComponent: () => import('./auth/signup/signup').then((module) => module.Signup),
   },
   {
     path: 'admin',

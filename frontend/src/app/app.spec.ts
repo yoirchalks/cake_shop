@@ -28,6 +28,7 @@ describe('App', () => {
     expect(fixture.componentInstance).toBeTruthy();
     expect(compiled.querySelectorAll('button').length).toBe(3);
     expect(compiled.querySelector('a[href="/login"]')).not.toBeNull();
+    expect(compiled.querySelector('a[href="/signup"]')).not.toBeNull();
   });
 
   it('should toggle dark mode', () => {
