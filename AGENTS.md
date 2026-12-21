@@ -11,6 +11,7 @@
 ## Working Rules
 
 - Investigate existing code and configuration before changing it.
+- Read a file only when there is reasonable belief it is relevant to the current request; do not read files speculatively.
 - Make the minimum complete change for the request. Do not refactor unrelated code.
 - Add or update tests only for behavior introduced or changed.
 - Keep comments rare and limited to logic that is not otherwise clear.
