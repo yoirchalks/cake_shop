@@ -1,0 +1,74 @@
+<section class="table-card production print-target" aria-labelledby="production-title">
+  <div class="production-heading">
+    <h3 id="production-title">{{ 'ADMIN.PRODUCTION.TITLE' | translate }}</h3>
+    <div class="production-actions no-print">
+      <button type="button" class="secondary-button" [disabled]="!list()" (click)="print()">
+        {{ 'ADMIN.PRODUCTION.PRINT' | translate }}
+      </button>
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="!list() || exporting()"
+        (click)="exportCsv()"
+      >
+        {{ 'ADMIN.PRODUCTION.EXPORT' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (failed()) {
+    <p class="message" role="alert">{{ 'ADMIN.PRODUCTION.LOAD_ERROR' | translate }}</p>
+  } @else if (list(); as list) {
+    <div class="production-body">
+      <app-friday-info [friday]="list.friday" [showCutoff]="false" />
+      <p class="message">
+        {{ 'ADMIN.PRODUCTION.COUNTED' | translate: { count: list.orderCount } }}
+      </p>
+      @if (exportFailed()) {
+        <p class="message" role="alert">{{ 'ADMIN.PRODUCTION.EXPORT_ERROR' | translate }}</p>
+      }
+
+      @if (list.cakes.length) {
+        <h4>{{ 'ADMIN.PRODUCTION.CAKES' | translate }}</h4>
+        <ul class="cakes">
+          @for (cake of list.cakes; track $index) {
+            <li>
+              <strong>{{ cake.quantity }}</strong> × {{ cake.name | bilingual: locale() }}
+            </li>
+          }
+        </ul>
+
+        <h4>{{ 'ADMIN.PRODUCTION.INGREDIENTS' | translate }}</h4>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'ADMIN.RECIPES.INGREDIENT' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.RECIPES.QUANTITY' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of list.ingredients; track line.ingredientId + line.unit) {
+              <tr>
+                <td>{{ line.name | bilingual: locale() }}</td>
+                <td>{{ formatQuantity(line.quantity) }} {{ unitKey(line.unit) | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        @if (list.cakesWithoutRecipe.length) {
+          <p class="message warning" role="note">
+            {{ 'ADMIN.PRODUCTION.MISSING_RECIPES' | translate }}
+            @for (cake of list.cakesWithoutRecipe; track $index; let last = $last) {
+              {{ cake.name | bilingual: locale() }} ({{ cake.quantity }}){{ last ? '' : ', ' }}
+            }
+          </p>
+        }
+      } @else {
+        <p class="message">{{ 'ADMIN.PRODUCTION.EMPTY' | translate }}</p>
+      }
+    </div>
+  } @else {
+    <p class="message" role="status">{{ 'ADMIN.ORDERS.LOADING' | translate }}</p>
+  }
+</section>

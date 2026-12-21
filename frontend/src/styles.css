@@ -53,3 +53,26 @@ body {
   background: var(--color-background);
 }
 
+
+/* Printing while an ingredient list is on screen prints only that list. */
+@media print {
+  body:has(.print-target) * {
+    visibility: hidden;
+  }
+
+  body:has(.print-target) .print-target,
+  body:has(.print-target) .print-target * {
+    visibility: visible;
+  }
+
+  .print-target {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    box-shadow: none;
+  }
+
+  .print-target .no-print {
+    display: none;
+  }
+}

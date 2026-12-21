@@ -1,0 +1,66 @@
+<div class="details">
+  <div class="details-grid">
+    <section>
+      <h4>{{ 'ADMIN.ORDERS.CONTACT' | translate }}</h4>
+      <p>{{ order().contact.name }}</p>
+      <p><a dir="ltr" [href]="'tel:' + order().contact.phone">{{ order().contact.phone }}</a></p>
+      <p><a dir="ltr" [href]="'mailto:' + order().contact.email">{{ order().contact.email }}</a></p>
+      <p class="muted">
+        {{ (order().isGuest ? 'ADMIN.ORDERS.GUEST' : 'ADMIN.ORDERS.ACCOUNT') | translate }} ·
+        {{ 'ADMIN.ORDERS.LOCALE_' + order().locale | translate }}
+      </p>
+    </section>
+
+    <section>
+      <h4>{{ 'ORDERS.METHOD.' + order().fulfillment.method | translate }}</h4>
+      @if (order().fulfillment.delivery; as delivery) {
+        <p>
+          {{ delivery.street | bilingual: locale() }} {{ delivery.houseNumber }}
+          @if (delivery.apartment) {
+            · {{ 'ORDER.APARTMENT' | translate: { apartment: delivery.apartment } }}
+          }
+        </p>
+        @if (delivery.notes) {
+          <p class="muted notes">{{ delivery.notes }}</p>
+        }
+      } @else {
+        <p class="muted">{{ 'ADMIN.ORDERS.PICKUP_DETAIL' | translate }}</p>
+      }
+    </section>
+
+    <section>
+      <h4>{{ 'ADMIN.ORDERS.TIMES' | translate }}</h4>
+      <p class="muted">
+        {{ 'ADMIN.ORDERS.CREATED_AT' | translate: { date: (order().createdAt | localDate: locale() : true) } }}
+      </p>
+      @if (order().paidAt; as paidAt) {
+        <p class="muted">
+          {{ 'ADMIN.ORDERS.PAID_AT' | translate: { date: (paidAt | localDate: locale() : true) } }}
+        </p>
+      }
+      <p class="muted reference" dir="ltr">{{ order().id }}</p>
+    </section>
+  </div>
+
+  <app-friday-info [friday]="order().friday" />
+  <app-order-items [order]="order()" />
+
+  <div class="transitions">
+    @for (next of order().allowedStatusTransitions; track next) {
+      <button
+        type="button"
+        [class.primary-button]="next !== 'cancelled'"
+        [class.secondary-button]="next === 'cancelled'"
+        [disabled]="busy()"
+        (click)="transition.emit(next)"
+      >
+        {{ 'ADMIN.ORDERS.MOVE_TO' | translate: { status: (statusKey(next) | translate) } }}
+      </button>
+    } @empty {
+      <p class="muted">{{ 'ADMIN.ORDERS.NO_TRANSITIONS' | translate }}</p>
+    }
+    @if (order().status === 'awaiting_payment') {
+      <p class="muted">{{ 'ADMIN.ORDERS.AWAITING_PAYMENT_HINT' | translate }}</p>
+    }
+  </div>
+</div>

@@ -1,0 +1,60 @@
+.details {
+  display: grid;
+  gap: 1.25rem;
+  padding: 0.5rem 0.25rem 1rem;
+  white-space: normal;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+h4 {
+  margin: 0 0 0.35rem;
+}
+
+p {
+  margin: 0 0 0.2rem;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.notes {
+  white-space: pre-line;
+}
+
+.reference {
+  font-family: monospace;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+.transitions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.transitions p {
+  margin: 0;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
