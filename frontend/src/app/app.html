@@ -30,8 +30,11 @@
         {{ 'APP.LOGOUT' | translate }}
       </button>
     } @else {
-      <a class="header-link secondary" routerLink="/login">{{ 'APP.LOGIN' | translate }}</a>
-      <a class="header-link" routerLink="/signup">{{ 'APP.SIGNUP' | translate }}</a>
+      <span class="header-link auth-links">
+        <a routerLink="/login">{{ 'APP.LOGIN' | translate }}</a>
+        <span aria-hidden="true">|</span>
+        <a routerLink="/signup">{{ 'APP.SIGNUP' | translate }}</a>
+      </span>
     }
   </nav>
 </header>
