@@ -18,6 +18,7 @@
       "ORDERS": "הזמנות",
       "PRODUCTS": "מוצרים",
       "RECIPES": "מתכונים",
+      "INGREDIENTS": "רכיבים",
       "ACCOUNTING": "חשבונות"
     },
     "ORDERS": {
@@ -77,10 +78,6 @@
       "REMOVE_LABEL": "הסרת {{name}}",
       "EMPTY": "עדיין אין רכיבים.",
       "DUPLICATE": "רכיב זה כבר קיים במתכון.",
-      "DENSITY": "צפיפות",
-      "DENSITY_INPUT": "גרם לכוס (לא חובה)",
-      "DENSITY_VALUE": "{{grams}} גרם/כוס",
-      "NO_DENSITY": "לא הוגדר",
       "GRAMS_EQUIVALENT": "≈ {{grams}} גרם",
       "UNITS": {
         "g": "גרם",
@@ -95,6 +92,18 @@
         "fl_oz": "אונקיית נוזל",
         "piece": "יח׳"
       }
+    },
+    "INGREDIENTS": {
+      "EYEBROW": "ייצור",
+      "TITLE": "צפיפות רכיבים",
+      "HINT": "גרם לכוס משמש להמרת כמויות נפח לגרמים בכל המתכונים.",
+      "EMPTY": "יש להוסיף רכיבים למתכון כדי להגדיר את הצפיפות שלהם.",
+      "INGREDIENT": "רכיב",
+      "USED_IN": "בשימוש ב",
+      "RECIPE_COUNT": "{{count}} מתכונים",
+      "DENSITY": "גרם לכוס",
+      "DENSITY_LABEL": "גרם לכוס עבור {{name}}",
+      "NOT_SET": "לא הוגדר"
     },
     "ACCOUNTING": {
       "EYEBROW": "סקירה פיננסית",

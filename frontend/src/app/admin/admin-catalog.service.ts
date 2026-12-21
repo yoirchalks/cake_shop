@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 
 export const INGREDIENT_UNITS = [
   'g',
@@ -42,7 +42,9 @@ export interface CommonIngredient {
   gramsPerCup: number | null;
 }
 
-export interface RecipeIngredient extends CommonIngredient {
+export interface RecipeIngredient {
+  nameEn: string;
+  nameHe: string;
   quantity: number;
   unit: IngredientUnit;
 }
@@ -75,25 +77,48 @@ export class AdminCatalogService {
       {
         nameEn: 'All-purpose flour',
         nameHe: 'קמח לבן',
-        gramsPerCup: 122,
         quantity: 2,
         unit: 'cup',
       },
       {
         nameEn: 'Dark chocolate',
         nameHe: 'שוקולד מריר',
-        gramsPerCup: null,
         quantity: 240,
         unit: 'g',
       },
       {
         nameEn: 'Vanilla extract',
         nameHe: 'תמצית וניל',
-        gramsPerCup: 227,
         quantity: 1,
         unit: 'tsp',
       },
     ],
+  });
+
+  // Grams per cup, keyed by lowercased English ingredient name.
+  readonly densities = signal<Record<string, number>>({
+    'all-purpose flour': 122,
+    'vanilla extract': 227,
+  });
+
+  readonly usedIngredients = computed(() => {
+    const densities = this.densities();
+    const byName = new Map<string, CommonIngredient & { recipeCount: number }>();
+    for (const ingredient of Object.values(this.recipes()).flat()) {
+      const key = ingredientKey(ingredient.nameEn);
+      const existing = byName.get(key);
+      if (existing) {
+        existing.recipeCount++;
+      } else {
+        byName.set(key, {
+          nameEn: ingredient.nameEn,
+          nameHe: ingredient.nameHe,
+          gramsPerCup: densities[key] ?? null,
+          recipeCount: 1,
+        });
+      }
+    }
+    return [...byName.values()].sort((a, b) => a.nameEn.localeCompare(b.nameEn));
   });
 
   addProduct(product: Omit<Product, 'id'>): void {
@@ -111,11 +136,28 @@ export class AdminCatalogService {
     return true;
   }
 
-  findIngredient(nameEn: string): CommonIngredient | undefined {
-    const name = nameEn.trim().toLocaleLowerCase();
+  findIngredient(nameEn: string): RecipeIngredient | undefined {
+    const name = ingredientKey(nameEn);
     return Object.values(this.recipes())
       .flat()
-      .find((ingredient) => ingredient.nameEn.toLocaleLowerCase() === name);
+      .find((ingredient) => ingredientKey(ingredient.nameEn) === name);
+  }
+
+  densityOf(nameEn: string): number | null {
+    return this.densities()[ingredientKey(nameEn)] ?? null;
+  }
+
+  setDensity(nameEn: string, gramsPerCup: number | null): void {
+    const key = ingredientKey(nameEn);
+    this.densities.update((densities) => {
+      const next = { ...densities };
+      if (gramsPerCup) {
+        next[key] = gramsPerCup;
+      } else {
+        delete next[key];
+      }
+      return next;
+    });
   }
 
   removeIngredient(productId: string, nameEn: string): void {
@@ -124,4 +166,8 @@ export class AdminCatalogService {
       [productId]: (recipes[productId] ?? []).filter((ingredient) => ingredient.nameEn !== nameEn),
     }));
   }
+}
+
+function ingredientKey(nameEn: string): string {
+  return nameEn.trim().toLocaleLowerCase();
 }

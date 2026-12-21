@@ -1,0 +1,19 @@
+.hint {
+  margin-block-end: 0;
+  color: var(--color-text-muted);
+}
+
+.ingredient-he {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+input {
+  max-inline-size: 9rem;
+}
+
+input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

@@ -31,11 +31,12 @@ export class RecipeCard {
   protected readonly ingredients = computed(() =>
     (this.catalog.recipes()[this.product().id] ?? []).map((ingredient) => {
       const mlPerUnit = ML_PER_VOLUME_UNIT[ingredient.unit];
+      const gramsPerCup = this.catalog.densityOf(ingredient.nameEn);
       return {
         ...ingredient,
         grams:
-          mlPerUnit && ingredient.gramsPerCup
-            ? Math.round(((ingredient.quantity * mlPerUnit) / CUP_ML) * ingredient.gramsPerCup)
+          mlPerUnit && gramsPerCup
+            ? Math.round(((ingredient.quantity * mlPerUnit) / CUP_ML) * gramsPerCup)
             : null,
       };
     }),
@@ -51,7 +52,6 @@ export class RecipeCard {
       Validators.min(0),
     ]),
     unit: this.formBuilder.control<IngredientUnit>('g'),
-    gramsPerCup: this.formBuilder.control<number | null>(null, Validators.min(0)),
   });
 
   protected readonly datalistId = computed(() => `common-ingredients-${this.product().id}`);
@@ -61,26 +61,18 @@ export class RecipeCard {
   }
 
   protected fillKnownIngredient(): void {
-    const nameEn = this.form.controls.nameEn.value.trim().toLocaleLowerCase();
     const known =
-      this.catalog.findIngredient(nameEn) ??
-      COMMON_INGREDIENTS.find((ingredient) => ingredient.nameEn.toLocaleLowerCase() === nameEn);
-    if (!known) {
-      return;
-    }
-
-    const { nameHe, gramsPerCup } = this.form.controls;
-    if (!nameHe.value.trim()) {
+      this.catalog.findIngredient(this.form.controls.nameEn.value) ??
+      findCommonIngredient(this.form.controls.nameEn.value);
+    const { nameHe } = this.form.controls;
+    if (known && !nameHe.value.trim()) {
       nameHe.setValue(known.nameHe);
-    }
-    if (gramsPerCup.value === null) {
-      gramsPerCup.setValue(known.gramsPerCup);
     }
   }
 
   protected addIngredient(): void {
     this.duplicateError.set(false);
-    const { nameEn, nameHe, quantity, unit, gramsPerCup } = this.form.getRawValue();
+    const { nameEn, nameHe, quantity, unit } = this.form.getRawValue();
     if (this.form.invalid || !nameEn.trim() || !nameHe.trim() || !quantity || quantity <= 0) {
       this.form.markAllAsTouched();
       return;
@@ -91,17 +83,25 @@ export class RecipeCard {
       nameHe: nameHe.trim(),
       quantity,
       unit,
-      gramsPerCup: gramsPerCup || null,
     });
     if (!added) {
       this.duplicateError.set(true);
       return;
     }
 
-    this.form.reset({ nameEn: '', nameHe: '', quantity: null, unit, gramsPerCup: null });
+    const common = findCommonIngredient(nameEn);
+    if (common?.gramsPerCup && this.catalog.densityOf(nameEn) === null) {
+      this.catalog.setDensity(nameEn, common.gramsPerCup);
+    }
+    this.form.reset({ nameEn: '', nameHe: '', quantity: null, unit });
   }
 
   protected removeIngredient(nameEn: string): void {
     this.catalog.removeIngredient(this.product().id, nameEn);
   }
+}
+
+function findCommonIngredient(nameEn: string) {
+  const name = nameEn.trim().toLocaleLowerCase();
+  return COMMON_INGREDIENTS.find((ingredient) => ingredient.nameEn.toLocaleLowerCase() === name);
 }

@@ -18,6 +18,7 @@
       "ORDERS": "Orders",
       "PRODUCTS": "Products",
       "RECIPES": "Recipes",
+      "INGREDIENTS": "Ingredients",
       "ACCOUNTING": "Accounting"
     },
     "ORDERS": {
@@ -77,10 +78,6 @@
       "REMOVE_LABEL": "Remove {{name}}",
       "EMPTY": "No ingredients yet.",
       "DUPLICATE": "This ingredient is already in the recipe.",
-      "DENSITY": "Density",
-      "DENSITY_INPUT": "Grams per cup (optional)",
-      "DENSITY_VALUE": "{{grams}} g/cup",
-      "NO_DENSITY": "Not set",
       "GRAMS_EQUIVALENT": "≈ {{grams}} g",
       "UNITS": {
         "g": "g",
@@ -95,6 +92,18 @@
         "fl_oz": "fl oz",
         "piece": "pcs"
       }
+    },
+    "INGREDIENTS": {
+      "EYEBROW": "Production",
+      "TITLE": "Ingredient densities",
+      "HINT": "Grams per cup are used to convert volume amounts to grams in every recipe.",
+      "EMPTY": "Add ingredients to a recipe to set their density.",
+      "INGREDIENT": "Ingredient",
+      "USED_IN": "Used in",
+      "RECIPE_COUNT": "{{count}} recipe(s)",
+      "DENSITY": "Grams per cup",
+      "DENSITY_LABEL": "Grams per cup for {{name}}",
+      "NOT_SET": "Not set"
     },
     "ACCOUNTING": {
       "EYEBROW": "Financial overview",

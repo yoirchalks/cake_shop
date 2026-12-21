@@ -1,0 +1,56 @@
+<section
+  class="tab-panel"
+  id="panel-ingredients"
+  role="tabpanel"
+  aria-labelledby="tab-ingredients"
+>
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ 'ADMIN.INGREDIENTS.EYEBROW' | translate }}</p>
+      <h2>{{ 'ADMIN.INGREDIENTS.TITLE' | translate }}</h2>
+    </div>
+    <p class="hint">{{ 'ADMIN.INGREDIENTS.HINT' | translate }}</p>
+  </div>
+
+  @if (ingredients().length) {
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'ADMIN.INGREDIENTS.INGREDIENT' | translate }}</th>
+            <th scope="col">{{ 'ADMIN.INGREDIENTS.USED_IN' | translate }}</th>
+            <th scope="col">{{ 'ADMIN.INGREDIENTS.DENSITY' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ingredient of ingredients(); track ingredient.nameEn) {
+            <tr>
+              <td>
+                <strong>{{ ingredient.nameEn }}</strong>
+                <span class="ingredient-he" dir="rtl">{{ ingredient.nameHe }}</span>
+              </td>
+              <td>
+                {{ 'ADMIN.INGREDIENTS.RECIPE_COUNT' | translate: { count: ingredient.recipeCount } }}
+              </td>
+              <td>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  [value]="ingredient.gramsPerCup ?? ''"
+                  [placeholder]="'ADMIN.INGREDIENTS.NOT_SET' | translate"
+                  [attr.aria-label]="
+                    'ADMIN.INGREDIENTS.DENSITY_LABEL' | translate: { name: ingredient.nameEn }
+                  "
+                  (change)="setDensity(ingredient.nameEn, $event)"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="hint">{{ 'ADMIN.INGREDIENTS.EMPTY' | translate }}</p>
+  }
+</section>

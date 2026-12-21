@@ -24,53 +24,54 @@ describe('RecipeCard', () => {
     return { catalog, fixture, productId: catalog.products()[1].id };
   }
 
-  it('adds a bilingual ingredient with a kitchen measure', () => {
+  it('adds a bilingual ingredient and shows grams from its density', () => {
     const { catalog, fixture, productId } = createCard();
+    catalog.setDensity('Ground almonds', 100);
 
     fixture.componentInstance['form'].setValue({
-      nameEn: 'Sugar',
-      nameHe: 'סוכר',
+      nameEn: 'Ground almonds',
+      nameHe: 'שקדים טחונים',
       quantity: 1.5,
       unit: 'cup',
-      gramsPerCup: 200,
     });
     fixture.componentInstance['addIngredient']();
     fixture.detectChanges();
 
     expect(catalog.recipes()[productId]).toEqual([
-      { nameEn: 'Sugar', nameHe: 'סוכר', quantity: 1.5, unit: 'cup', gramsPerCup: 200 },
+      { nameEn: 'Ground almonds', nameHe: 'שקדים טחונים', quantity: 1.5, unit: 'cup' },
     ]);
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('סוכר');
-    expect(fixture.componentInstance['ingredients']()[0].grams).toBe(300);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('שקדים טחונים');
+    expect(fixture.componentInstance['ingredients']()[0].grams).toBe(150);
   });
 
-  it('prefills Hebrew name and density for a common ingredient', () => {
-    const { fixture } = createCard();
+  it('prefills the Hebrew name and seeds the density of a common ingredient', () => {
+    const { catalog, fixture } = createCard();
     const form = fixture.componentInstance['form'];
 
-    form.controls.nameEn.setValue('all-purpose flour');
+    form.controls.nameEn.setValue('Sugar');
     fixture.componentInstance['fillKnownIngredient']();
+    expect(form.controls.nameHe.value).toBe('סוכר');
 
-    expect(form.controls.nameHe.value).toBe('קמח לבן');
-    expect(form.controls.gramsPerCup.value).toBe(122);
+    form.controls.quantity.setValue(1);
+    fixture.componentInstance['addIngredient']();
+    expect(catalog.densityOf('sugar')).toBe(201);
   });
 
   it('rejects a duplicate ingredient and a non-positive quantity', () => {
     const { catalog, fixture, productId } = createCard();
     const form = fixture.componentInstance['form'];
 
-    form.setValue({ nameEn: 'Butter', nameHe: 'חמאה', quantity: 0, unit: 'g', gramsPerCup: null });
+    form.setValue({ nameEn: 'Butter', nameHe: 'חמאה', quantity: 0, unit: 'g' });
     fixture.componentInstance['addIngredient']();
     expect(catalog.recipes()[productId]).toBeUndefined();
 
-    form.setValue({ nameEn: 'Butter', nameHe: 'חמאה', quantity: 4, unit: 'oz', gramsPerCup: null });
+    form.setValue({ nameEn: 'Butter', nameHe: 'חמאה', quantity: 4, unit: 'oz' });
     fixture.componentInstance['addIngredient']();
     form.setValue({
       nameEn: 'butter',
       nameHe: 'חמאה',
       quantity: 100,
       unit: 'g',
-      gramsPerCup: null,
     });
     fixture.componentInstance['addIngredient']();
 
@@ -83,7 +84,6 @@ describe('RecipeCard', () => {
     catalog.addIngredient(productId, {
       nameEn: 'Egg',
       nameHe: 'ביצה',
-      gramsPerCup: null,
       quantity: 3,
       unit: 'piece',
     });
