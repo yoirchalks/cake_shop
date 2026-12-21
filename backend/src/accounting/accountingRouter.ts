@@ -1,6 +1,10 @@
 import express, { Router } from 'express';
 import { DateTime } from 'luxon';
+import { HTTP_BAD_REQUEST, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
 import { prisma } from '../lib/prisma.js';
+import { requireAuth } from '../middleware/auth.js';
+import { requireAdmin } from '../middleware/requireAdmin.js';
+import { ApiError } from '../utils/apiError.js';
 import { readReceipt, ReceiptReaderError } from './ollamaReceiptReader.js';
 import { saveReceiptRequestSchema, scanReceiptRequestSchema } from './receiptSchema.js';
 
@@ -8,13 +12,12 @@ const shopZone = 'Asia/Jerusalem';
 
 export const accountingRouter = Router();
 
-accountingRouter.use(express.json({ limit: '15mb' }));
+accountingRouter.use(requireAuth, requireAdmin, express.json({ limit: '15mb' }));
 
 accountingRouter.post('/receipts/scan', async (request, response) => {
   const parsed = scanReceiptRequestSchema.safeParse(request.body);
   if (!parsed.success) {
-    response.status(400).json({ error: 'invalid_request' });
-    return;
+    throw new ApiError(HTTP_BAD_REQUEST, 'INVALID_REQUEST', 'Invalid request body');
   }
 
   try {
@@ -22,8 +25,11 @@ accountingRouter.post('/receipts/scan', async (request, response) => {
   } catch (error) {
     if (error instanceof ReceiptReaderError) {
       console.error(error);
-      response.status(502).json({ error: 'receipt_reader_failed' });
-      return;
+      throw new ApiError(
+        HTTP_SERVICE_UNAVAILABLE,
+        'RECEIPT_READER_FAILED',
+        'Could not read the receipt',
+      );
     }
     throw error;
   }
@@ -32,8 +38,7 @@ accountingRouter.post('/receipts/scan', async (request, response) => {
 accountingRouter.post('/receipts', async (request, response) => {
   const parsed = saveReceiptRequestSchema.safeParse(request.body);
   if (!parsed.success) {
-    response.status(400).json({ error: 'invalid_request' });
-    return;
+    throw new ApiError(HTTP_BAD_REQUEST, 'INVALID_REQUEST', 'Invalid request body');
   }
 
   const { vendor, purchasedOn, totalNis, items } = parsed.data;
