@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { matchesCatalogFilters } from '../shared/catalog-filter';
+import { CatalogFilters } from '../shared/components/catalog-filters/catalog-filters';
 import { Product } from '../shared/models/order';
 import { CartService } from '../shared/services/cart.service';
 import { ShopService } from '../shared/services/shop.service';
@@ -11,7 +20,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-storefront',
-  imports: [TranslatePipe, RouterLink, ProductCard],
+  imports: [TranslatePipe, RouterLink, ProductCard, CatalogFilters],
   templateUrl: './storefront.html',
   styleUrl: './storefront.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +32,12 @@ export class Storefront {
 
   protected readonly products = signal<Product[]>([]);
   protected readonly state = signal<LoadState>('loading');
+  protected readonly query = signal('');
+  protected readonly size = signal('');
+  protected readonly filtered = computed(() => {
+    const filters = { query: this.query(), size: this.size() };
+    return this.products().filter((product) => matchesCatalogFilters(product, filters));
+  });
 
   constructor() {
     this.load();

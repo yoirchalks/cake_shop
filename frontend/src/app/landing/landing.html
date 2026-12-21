@@ -1,0 +1,85 @@
+<main>
+  <section class="hero" aria-labelledby="landing-title">
+    <div class="hero-copy">
+      @if (parasha(); as parasha) {
+        <p class="now-taking">
+          <span class="pulse" aria-hidden="true"></span>
+          {{ 'LANDING.NOW_TAKING' | translate: { parasha } }}
+        </p>
+      }
+      <h1 id="landing-title">{{ 'LANDING.HEADING' | translate }}</h1>
+      <p class="lead">{{ 'LANDING.LEAD' | translate }}</p>
+
+      <div class="cta-row">
+        <a class="cta" routerLink="/shop">
+          {{ 'LANDING.ENTER_SHOP' | translate }}
+          <span class="cta-arrow" aria-hidden="true">→</span>
+        </a>
+        @if (friday(); as friday) {
+          <p class="cutoff">
+            {{ 'LANDING.ORDER_BY' | translate }}
+            <strong>{{ friday.cutoffAt | localDate: locale() : true }}</strong>
+          </p>
+        }
+      </div>
+
+      <ul class="perks">
+        <li>{{ 'LANDING.PERKS.FRESH' | translate }}</li>
+        <li>{{ 'LANDING.PERKS.DELIVERY' | translate }}</li>
+        <li>{{ 'LANDING.PERKS.GUEST' | translate }}</li>
+      </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      @for (image of heroImages(); track image; let index = $index) {
+        <div class="plate">
+          <img [ngSrc]="image" width="480" height="480" alt="" [priority]="index === 0" />
+        </div>
+      }
+      <span class="sparkle sparkle-a"></span>
+      <span class="sparkle sparkle-b"></span>
+    </div>
+  </section>
+
+  @if (featured().length) {
+    <section class="featured" aria-labelledby="featured-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">{{ 'LANDING.FEATURED_EYEBROW' | translate }}</p>
+          <h2 id="featured-title">{{ 'LANDING.FEATURED_TITLE' | translate }}</h2>
+        </div>
+        <a class="see-all" routerLink="/shop">
+          {{ 'LANDING.SEE_ALL' | translate }}
+          <span class="cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <ul class="teasers">
+        @for (product of featured(); track product.id) {
+          <li>
+            <a
+              class="teaser"
+              routerLink="/shop"
+              [attr.aria-label]="'LANDING.VIEW_LABEL' | translate: { name: productName(product) }"
+            >
+              <img [ngSrc]="product.imageUrl" width="480" height="360" alt="" />
+              <span class="teaser-body">
+                <span class="teaser-name">{{ productName(product) }}</span>
+                <span class="teaser-price">₪{{ product.priceNis }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="closing" aria-labelledby="closing-title">
+    <h2 id="closing-title">{{ 'LANDING.CLOSING_TITLE' | translate }}</h2>
+    <p>{{ 'LANDING.CLOSING_TEXT' | translate }}</p>
+    <a class="cta cta-light" routerLink="/shop">
+      {{ 'LANDING.ENTER_SHOP' | translate }}
+      <span class="cta-arrow" aria-hidden="true">→</span>
+    </a>
+  </section>
+</main>

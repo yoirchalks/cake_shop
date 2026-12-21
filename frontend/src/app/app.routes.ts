@@ -5,6 +5,10 @@ import { authGuard } from './orders/auth.guard';
 export const routes: Routes = [
   {
     path: '',
+    loadComponent: () => import('./landing/landing').then((module) => module.Landing),
+  },
+  {
+    path: 'shop',
     loadComponent: () => import('./storefront/storefront').then((module) => module.Storefront),
   },
   {

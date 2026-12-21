@@ -1,19 +1,19 @@
 <main>
-  <section class="hero">
-    <p class="eyebrow">{{ 'APP.EYEBROW' | translate }}</p>
-    <h1>{{ 'APP.HEADING' | translate }}</h1>
-    <p>{{ 'APP.SUBHEADING' | translate }}</p>
-  </section>
+  <header class="shop-header">
+    <div>
+      <p class="eyebrow">{{ 'SHOP.EYEBROW' | translate }}</p>
+      <h1>{{ 'SHOP.TITLE' | translate }}</h1>
+      <p class="subtitle">{{ 'SHOP.SUBTITLE' | translate }}</p>
+    </div>
+    @if (cart.count() > 0) {
+      <a class="checkout-link" routerLink="/checkout">
+        {{ 'SHOP.GO_TO_CHECKOUT' | translate: { count: cart.count(), total: cart.subtotalNis() } }}
+      </a>
+    }
+  </header>
 
   <section class="catalog" aria-labelledby="catalog-title">
-    <div class="catalog-heading">
-      <h2 id="catalog-title">{{ 'SHOP.TITLE' | translate }}</h2>
-      @if (cart.count() > 0) {
-        <a class="checkout-link" routerLink="/checkout">
-          {{ 'SHOP.GO_TO_CHECKOUT' | translate: { count: cart.count(), total: cart.subtotalNis() } }}
-        </a>
-      }
-    </div>
+    <h2 id="catalog-title" class="visually-hidden">{{ 'SHOP.CATALOG' | translate }}</h2>
 
     @switch (state()) {
       @case ('loading') {
@@ -22,15 +22,27 @@
       @case ('error') {
         <div class="status-message" role="alert">
           <p>{{ 'SHOP.LOAD_ERROR' | translate }}</p>
-          <button type="button" class="retry" (click)="load()">{{ 'SHOP.RETRY' | translate }}</button>
+          <button type="button" class="retry" (click)="load()">
+            {{ 'SHOP.RETRY' | translate }}
+          </button>
         </div>
       }
       @default {
+        @if (products().length) {
+          <app-catalog-filters
+            class="filters"
+            [products]="products()"
+            [(query)]="query"
+            [(size)]="size"
+          />
+        }
         <div class="grid">
-          @for (product of products(); track product.id; let first = $first) {
+          @for (product of filtered(); track product.id; let first = $first) {
             <app-product-card [product]="product" [priority]="first" />
           } @empty {
-            <p class="status-message">{{ 'SHOP.EMPTY' | translate }}</p>
+            <p class="status-message">
+              {{ (products().length ? 'SHOP.NO_MATCHES' : 'SHOP.EMPTY') | translate }}
+            </p>
           }
         </div>
       }

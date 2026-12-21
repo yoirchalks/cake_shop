@@ -1,86 +1,42 @@
 main {
   width: min(72rem, calc(100% - 2rem));
   margin-inline: auto;
-  padding-block: clamp(3rem, 8vw, 6rem);
+  padding-block: clamp(2rem, 6vw, 4rem);
 }
 
-.hero {
-  position: relative;
-  max-width: 42rem;
-}
-
-.hero::before {
-  content: "";
-  display: block;
-  width: clamp(7rem, 24vw, 12rem);
-  height: 0.35rem;
+.shop-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
   margin-block-end: 1.5rem;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    var(--color-gold),
-    var(--color-gold-highlight),
-    var(--color-silver),
-    var(--color-silver-highlight)
-  );
-  box-shadow: 0 0.25rem 0.75rem var(--color-shadow);
-}
-
-.hero::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 0.25rem;
-  inset-inline-end: 0;
-  width: 1.35rem;
-  aspect-ratio: 1;
-  background: linear-gradient(
-    135deg,
-    var(--color-gold-highlight),
-    var(--color-gold),
-    var(--color-silver-highlight),
-    var(--color-silver)
-  );
-  clip-path: polygon(
-    50% 0,
-    61% 39%,
-    100% 50%,
-    61% 61%,
-    50% 100%,
-    39% 61%,
-    0 50%,
-    39% 39%
-  );
 }
 
 .eyebrow {
+  margin: 0;
   color: var(--color-primary);
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 h1 {
-  margin-block: 0.5rem 1rem;
-  font-size: clamp(2.5rem, 8vw, 5.5rem);
-  line-height: 0.95;
+  margin: 0.25rem 0 0.5rem;
+  color: var(--color-brand);
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1.05;
 }
 
-.catalog {
-  margin-block-start: clamp(3rem, 8vw, 5rem);
-}
-
-.catalog-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-block-end: 1.5rem;
-}
-
-.catalog-heading h2 {
+.subtitle {
   margin: 0;
-  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  color: var(--color-text-muted);
+}
+
+.filters {
+  display: block;
+  margin-block-end: 1.5rem;
 }
 
 .checkout-link,
@@ -113,4 +69,13 @@ h1 {
 
 .status-message {
   color: var(--color-text-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
