@@ -1,12 +1,15 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import { accountingRouter } from './accounting/accountingRouter.js';
 
 const app = express();
 app.disable('x-powered-by');
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? 'http://localhost:4200', credentials: true }));
+app.use('/api/accounting', accountingRouter);
 app.use(express.json());
 app.use(cookieParser());
 

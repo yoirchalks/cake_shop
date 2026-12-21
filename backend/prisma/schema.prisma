@@ -144,3 +144,25 @@ model OrderItem {
 
   @@index([orderId])
 }
+
+model Receipt {
+  id          String    @id @default(cuid())
+  vendor      String?
+  purchasedOn DateTime  @db.Date
+  totalNis    Decimal?  @db.Decimal(10, 2)
+  expenses    Expense[]
+  createdAt   DateTime  @default(now())
+}
+
+model Expense {
+  id          String   @id @default(cuid())
+  receiptId   String?
+  description String
+  quantity    Decimal? @db.Decimal(10, 3)
+  amountNis   Decimal  @db.Decimal(10, 2)
+  spentOn     DateTime @db.Date
+  receipt     Receipt? @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([spentOn])
+}
