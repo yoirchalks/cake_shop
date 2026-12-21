@@ -7,11 +7,19 @@
     <p class="hint">{{ 'ADMIN.RECIPES.HINT' | translate }}</p>
   </div>
 
-  <div class="recipe-list">
-    @for (product of products(); track product.id) {
-      <app-recipe-card [product]="product" />
-    } @empty {
-      <p class="hint">{{ 'ADMIN.RECIPES.NO_PRODUCTS' | translate }}</p>
-    }
-  </div>
+  @if (selectedProduct(); as product) {
+    <label class="recipe-picker">
+      <span>{{ 'ADMIN.RECIPES.SELECT_LABEL' | translate }}</span>
+      <select #picker (change)="selectProduct(picker.value)">
+        @for (option of products(); track option.id) {
+          <option [value]="option.id" [selected]="option.id === product.id">
+            {{ option.nameEn }} · {{ option.nameHe }}
+          </option>
+        }
+      </select>
+    </label>
+    <app-recipe-card [product]="product" />
+  } @else {
+    <p class="hint">{{ 'ADMIN.RECIPES.NO_PRODUCTS' | translate }}</p>
+  }
 </section>

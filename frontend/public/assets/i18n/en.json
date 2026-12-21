@@ -63,6 +63,7 @@
       "EYEBROW": "Production",
       "TITLE": "Manage recipes",
       "HINT": "Ingredients are for one cake of each product's fixed size.",
+      "SELECT_LABEL": "Recipe to edit",
       "NO_PRODUCTS": "Add a product to start building its recipe.",
       "PER_CAKE": "Per cake · {{size}}",
       "INGREDIENT": "Ingredient",
