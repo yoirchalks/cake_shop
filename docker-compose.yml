@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: cake_shop
       POSTGRES_PASSWORD: cake_shop
     ports:
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - cake_shop_postgres:/var/lib/postgresql/data
 
