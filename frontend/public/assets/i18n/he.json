@@ -101,7 +101,24 @@
           "rect-medium": "מלבנית בינונית",
           "rect-large": "מלבנית גדולה"
         }
-      }
+      },
+      "PREVIOUS": "המוצרים הקודמים",
+      "NEXT": "המוצרים הבאים",
+      "SEARCH": "חיפוש מוצרים",
+      "SEARCH_PLACEHOLDER": "חיפוש לפי שם או גודל…",
+      "STATUS_FILTER": "סינון לפי סטטוס",
+      "STATUS_ALL": "כל הסטטוסים",
+      "STATUS_ACTIVE": "פעילים",
+      "STATUS_INACTIVE": "מוסתרים",
+      "SIZE_FILTER": "סינון לפי גודל תבנית",
+      "SIZE_ALL": "כל הגדלים",
+      "SIZE_OTHER": "גדלים אחרים",
+      "NO_MATCHES": "אין מוצרים התואמים לחיפוש או לסינון.",
+      "POSITION": "{{current}} מתוך {{total}}",
+      "SHOW_PRODUCT": "הצגת {{name}}",
+      "DESCRIPTION": "תיאור",
+      "INGREDIENTS": "רכיבים",
+      "ALLERGENS": "אלרגנים"
     },
     "RECIPES": {
       "EYEBROW": "ייצור",

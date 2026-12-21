@@ -101,7 +101,24 @@
           "rect-medium": "Rectangular, medium",
           "rect-large": "Rectangular, large"
         }
-      }
+      },
+      "PREVIOUS": "Previous products",
+      "NEXT": "Next products",
+      "SEARCH": "Search products",
+      "SEARCH_PLACEHOLDER": "Search by name or size…",
+      "STATUS_FILTER": "Filter by status",
+      "STATUS_ALL": "All statuses",
+      "STATUS_ACTIVE": "Active",
+      "STATUS_INACTIVE": "Hidden",
+      "SIZE_FILTER": "Filter by pan size",
+      "SIZE_ALL": "All sizes",
+      "SIZE_OTHER": "Other sizes",
+      "NO_MATCHES": "No products match the search or filters.",
+      "POSITION": "{{current}} of {{total}}",
+      "SHOW_PRODUCT": "Show {{name}}",
+      "DESCRIPTION": "Description",
+      "INGREDIENTS": "Ingredients",
+      "ALLERGENS": "Allergens"
     },
     "RECIPES": {
       "EYEBROW": "Production",

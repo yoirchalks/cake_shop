@@ -54,7 +54,7 @@ describe('ProductsTab', () => {
 
     expect(element.textContent).toContain('Chocolate Cake');
     expect(element.textContent).toContain('עוגת שוקולד');
-    const image = element.querySelector('.list-item img') as HTMLImageElement;
+    const image = element.querySelector('.feature-image') as HTMLImageElement;
     expect(image.src).toBe(`${new globalThis.URL(API_BASE_URL).origin}/uploads/cake.png`);
   });
 
@@ -136,12 +136,12 @@ describe('ProductsTab', () => {
   it('deactivates a product', () => {
     const { fixture, element } = render();
 
-    (element.querySelector('.item-meta .secondary-button') as HTMLButtonElement).click();
+    (element.querySelector('.card-actions .secondary-button') as HTMLButtonElement).click();
     const request = http.expectOne({ url: `${URL}/p1/active`, method: 'PATCH' });
     expect(request.request.body).toEqual({ active: false });
     request.flush({ ...cake, active: false });
     fixture.detectChanges();
 
-    expect(element.querySelector('.list-item.inactive')).not.toBeNull();
+    expect(element.querySelector('.feature-card.inactive')).not.toBeNull();
   });
 });

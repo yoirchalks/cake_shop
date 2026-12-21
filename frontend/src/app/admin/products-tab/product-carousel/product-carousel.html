@@ -1,0 +1,187 @@
+<section class="catalog" aria-roledescription="carousel" aria-labelledby="catalog-title">
+  <div class="catalog-header">
+    <h3 id="catalog-title">{{ 'ADMIN.PRODUCTS.CATALOG' | translate }}</h3>
+    <div class="filters">
+      <label class="search">
+        <span class="visually-hidden">{{ 'ADMIN.PRODUCTS.SEARCH' | translate }}</span>
+        <input
+          type="search"
+          [value]="query()"
+          [attr.placeholder]="'ADMIN.PRODUCTS.SEARCH_PLACEHOLDER' | translate"
+          (input)="setQuery($event)"
+        />
+      </label>
+      <label>
+        <span class="visually-hidden">{{ 'ADMIN.PRODUCTS.STATUS_FILTER' | translate }}</span>
+        <select (change)="setStatus($event)">
+          <option value="all" [selected]="status() === 'all'">
+            {{ 'ADMIN.PRODUCTS.STATUS_ALL' | translate }}
+          </option>
+          <option value="active" [selected]="status() === 'active'">
+            {{ 'ADMIN.PRODUCTS.STATUS_ACTIVE' | translate }}
+          </option>
+          <option value="inactive" [selected]="status() === 'inactive'">
+            {{ 'ADMIN.PRODUCTS.STATUS_INACTIVE' | translate }}
+          </option>
+        </select>
+      </label>
+      <label>
+        <span class="visually-hidden">{{ 'ADMIN.PRODUCTS.SIZE_FILTER' | translate }}</span>
+        <select (change)="setSize($event)">
+          <option value="" [selected]="!size()">{{ 'ADMIN.PRODUCTS.SIZE_ALL' | translate }}</option>
+          @for (panId of sizeOptions().pans; track panId) {
+            <option [value]="panId" [selected]="size() === panId">
+              {{ 'ADMIN.PRODUCTS.PAN.SIZES.' + panId | translate }}
+            </option>
+          }
+          @if (sizeOptions().hasOther) {
+            <option [value]="otherSize" [selected]="size() === otherSize">
+              {{ 'ADMIN.PRODUCTS.SIZE_OTHER' | translate }}
+            </option>
+          }
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (view(); as slide) {
+    <div class="stage" (keydown)="onKeydown($event)">
+      <button
+        type="button"
+        class="arrow arrow-previous"
+        [disabled]="slide.count < 2"
+        [attr.aria-label]="'ADMIN.PRODUCTS.PREVIOUS' | translate"
+        (click)="go(-1)"
+      >
+        <span aria-hidden="true">‹</span>
+      </button>
+
+      @if (slide.previous; as previous) {
+        <button
+          type="button"
+          class="peek peek-previous"
+          [attr.aria-label]="'ADMIN.PRODUCTS.SHOW_PRODUCT' | translate: { name: previous.name.en }"
+          (click)="go(-1)"
+        >
+          <img [src]="previous.imageUrl" alt="" width="240" height="180" />
+          <span>{{ previous.name.en }}</span>
+        </button>
+      }
+
+      @let product = slide.current;
+      <article
+        class="feature-card"
+        [class.inactive]="!product.active"
+        aria-roledescription="slide"
+        [attr.aria-label]="
+          'ADMIN.PRODUCTS.POSITION' | translate: { current: slide.position, total: slide.count }
+        "
+      >
+        <img
+          class="feature-image"
+          [src]="product.imageUrl"
+          [attr.alt]="product.name.en"
+          width="640"
+          height="480"
+        />
+        <div class="feature-body">
+          <div class="feature-title">
+            <div class="names">
+              <h4>{{ product.name.en }}</h4>
+              <span lang="he"
+                ><bdi>{{ product.name.he }}</bdi></span
+              >
+            </div>
+            <strong class="price">₪{{ product.priceNis }}</strong>
+          </div>
+          <div class="tags">
+            <span class="tag">
+              @if (product.panId) {
+                {{ 'ADMIN.PRODUCTS.PAN.SIZES.' + product.panId | translate }} ·
+              }
+              <bdi>{{ product.fixedSize }}</bdi>
+            </span>
+            @if (!product.active) {
+              <span class="tag tag-inactive">{{ 'ADMIN.PRODUCTS.INACTIVE' | translate }}</span>
+            }
+          </div>
+          <dl class="details">
+            <dt>{{ 'ADMIN.PRODUCTS.DESCRIPTION' | translate }}</dt>
+            <dd>
+              <p dir="auto">{{ product.description.en }}</p>
+              <p dir="auto" lang="he">{{ product.description.he }}</p>
+            </dd>
+            <dt>{{ 'ADMIN.PRODUCTS.INGREDIENTS' | translate }}</dt>
+            <dd>
+              <p dir="auto">{{ product.ingredients.en }}</p>
+              <p dir="auto" lang="he">{{ product.ingredients.he }}</p>
+            </dd>
+            <dt>{{ 'ADMIN.PRODUCTS.ALLERGENS' | translate }}</dt>
+            <dd>
+              <p dir="auto">{{ product.allergens.en }}</p>
+              <p dir="auto" lang="he">{{ product.allergens.he }}</p>
+            </dd>
+          </dl>
+          <div class="card-actions">
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="busyId() === product.id"
+              [attr.aria-label]="
+                (product.active
+                  ? 'ADMIN.PRODUCTS.DEACTIVATE_LABEL'
+                  : 'ADMIN.PRODUCTS.ACTIVATE_LABEL'
+                ) | translate: { name: product.name.en }
+              "
+              (click)="toggleActive.emit(product)"
+            >
+              {{
+                (product.active ? 'ADMIN.PRODUCTS.DEACTIVATE' : 'ADMIN.PRODUCTS.ACTIVATE')
+                  | translate
+              }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button delete-button"
+              [disabled]="busyId() === product.id"
+              [attr.aria-label]="
+                'ADMIN.PRODUCTS.DELETE_LABEL' | translate: { name: product.name.en }
+              "
+              (click)="remove.emit(product)"
+            >
+              {{ 'ADMIN.PRODUCTS.DELETE' | translate }}
+            </button>
+          </div>
+        </div>
+      </article>
+
+      @if (slide.next; as next) {
+        <button
+          type="button"
+          class="peek peek-next"
+          [attr.aria-label]="'ADMIN.PRODUCTS.SHOW_PRODUCT' | translate: { name: next.name.en }"
+          (click)="go(1)"
+        >
+          <img [src]="next.imageUrl" alt="" width="240" height="180" />
+          <span>{{ next.name.en }}</span>
+        </button>
+      }
+
+      <button
+        type="button"
+        class="arrow arrow-next"
+        [disabled]="slide.count < 2"
+        [attr.aria-label]="'ADMIN.PRODUCTS.NEXT' | translate"
+        (click)="go(1)"
+      >
+        <span aria-hidden="true">›</span>
+      </button>
+    </div>
+
+    <p class="position" aria-live="polite">
+      {{ 'ADMIN.PRODUCTS.POSITION' | translate: { current: slide.position, total: slide.count } }}
+    </p>
+  } @else if (products().length) {
+    <p class="hint">{{ 'ADMIN.PRODUCTS.NO_MATCHES' | translate }}</p>
+  }
+</section>

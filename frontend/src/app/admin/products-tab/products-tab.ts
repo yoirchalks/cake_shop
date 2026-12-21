@@ -14,6 +14,7 @@ import { Observable } from 'rxjs';
 import { FileSelector } from '../../shared/components/file-selector/file-selector';
 import { AdminProduct, AdminProductsService } from './admin-products.service';
 import { PanDiagram } from './pan-diagram/pan-diagram';
+import { CatalogProduct, ProductCarousel } from './product-carousel/product-carousel';
 import { findPanSize, PAN_SIZES, panSizeLabel } from './pan-sizes';
 
 // Must match the image types the API accepts.
@@ -35,7 +36,7 @@ function emptyDraft() {
 
 @Component({
   selector: 'app-products-tab',
-  imports: [FormsModule, TranslatePipe, FileSelector, PanDiagram],
+  imports: [FormsModule, TranslatePipe, FileSelector, PanDiagram, ProductCarousel],
   templateUrl: './products-tab.html',
   styleUrls: ['../admin-panel.css', './products-tab.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,13 +55,14 @@ export class ProductsTab {
   );
 
   private readonly productList = signal<AdminProduct[]>([]);
-  protected readonly products = computed(() =>
+  protected readonly products = computed<CatalogProduct[]>(() =>
     this.productList().map((product) => ({
       ...product,
-      panKey: this.panKey(product.fixedSize),
+      panId: findPanSize(product.fixedSize)?.id ?? null,
     })),
   );
 
+  protected readonly addOpen = signal(false);
   protected readonly loadFailed = signal(false);
   protected readonly imageError = signal(false);
   protected readonly saving = signal(false);
@@ -91,6 +93,10 @@ export class ProductsTab {
   protected panLabel(id: string): string {
     const pan = PAN_SIZES.find((size) => size.id === id);
     return pan ? panSizeLabel(pan) : '';
+  }
+
+  protected onAddToggle(event: Event): void {
+    this.addOpen.set((event.target as HTMLDetailsElement).open);
   }
 
   protected setPan(event: Event): void {
@@ -133,6 +139,7 @@ export class ProductsTab {
           this.draft = emptyDraft();
           this.image = null;
           this.fileSelector().reset();
+          this.addOpen.set(false);
           this.saving.set(false);
         },
         error: () => {
@@ -173,10 +180,5 @@ export class ProductsTab {
       },
       complete: () => this.busyId.set(null),
     });
-  }
-
-  private panKey(fixedSize: string): string | null {
-    const pan = findPanSize(fixedSize);
-    return pan ? `ADMIN.PRODUCTS.PAN.SIZES.${pan.id}` : null;
   }
 }
