@@ -31,11 +31,9 @@
     </div>
 
     <div class="hero-art" aria-hidden="true">
-      @for (image of heroImages(); track image; let index = $index) {
-        <div class="plate">
-          <img [ngSrc]="image" width="480" height="480" alt="" [priority]="index === 0" />
-        </div>
-      }
+      <div class="plate">
+        <img ngSrc="assets/landing-hero.jpg" width="1200" height="799" alt="" priority />
+      </div>
       <span class="sparkle sparkle-a"></span>
       <span class="sparkle sparkle-b"></span>
     </div>

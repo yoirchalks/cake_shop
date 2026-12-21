@@ -16,7 +16,6 @@ import { LocalDatePipe } from '../shared/pipes/local-date';
 import { ShopService } from '../shared/services/shop.service';
 
 const FEATURED_COUNT = 3;
-const PLACEHOLDER_IMAGE = 'assets/cake-placeholder.svg';
 
 @Component({
   selector: 'app-landing',
@@ -34,10 +33,6 @@ export class Landing {
   protected readonly friday = signal<FridayDetails | null>(null);
 
   protected readonly featured = computed(() => this.products().slice(0, FEATURED_COUNT));
-  protected readonly heroImages = computed(() => {
-    const images = this.featured().map((product) => product.imageUrl);
-    return images.length ? images : [PLACEHOLDER_IMAGE];
-  });
   protected readonly parasha = computed(() => {
     const parasha = this.friday()?.parasha;
     return parasha ? parasha[this.locale()] || parasha.en : null;
