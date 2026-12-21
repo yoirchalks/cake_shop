@@ -24,7 +24,7 @@ export function parseScannedReceipt(content: string): ScannedReceipt {
   const receipt = scannedReceiptSchema.parse(JSON.parse(content));
   return {
     vendor: receipt.vendor?.trim() || null,
-    date: receipt.date && isoDate.test(receipt.date) ? receipt.date : null,
+    date: receipt.date ? parseReceiptDate(receipt.date) : null,
     currency: receipt.currency?.trim().toUpperCase() || null,
     total: receipt.total === null ? null : roundToAgorot(receipt.total),
     items: receipt.items
@@ -35,6 +35,29 @@ export function parseScannedReceipt(content: string): ScannedReceipt {
       }))
       .filter((item) => item.description.length > 0),
   };
+}
+
+export function parseReceiptDate(text: string): string | null {
+  const iso = text.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const dayFirst = text.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/);
+  let parts: [string, string, string];
+  if (iso) {
+    parts = [iso[1], iso[2], iso[3]];
+  } else if (dayFirst) {
+    parts = [dayFirst[3].length === 2 ? `20${dayFirst[3]}` : dayFirst[3], dayFirst[2], dayFirst[1]];
+  } else {
+    return null;
+  }
+  const [year, month, day] = parts.map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return date.toISOString().slice(0, 10);
 }
 
 function roundToAgorot(amount: number): number {

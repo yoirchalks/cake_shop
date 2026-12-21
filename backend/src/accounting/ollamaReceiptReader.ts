@@ -6,11 +6,12 @@ import {
 
 const prompt = `You read photographed or scanned store receipts written in Hebrew or English.
 Extract what was paid and reply with JSON only.
+Copy all text exactly as printed, in its original language and script. Never translate and never use Chinese or any other script.
 - vendor: the store or business name as printed, or null.
-- date: the purchase date as YYYY-MM-DD, or null. Israeli receipts print dates as DD/MM/YY or DD/MM/YYYY.
+- date: the purchase date copied exactly as printed (for example 18/12/26), or null.
 - currency: ISO 4217 code such as ILS or USD; use ILS for ₪, ש"ח or NIS; null if unknown.
 - total: the final amount paid, or null.
-- items: every purchased line. Keep each description in its original language and spelling.
+- items: every purchased line.
   quantity is the count or weight if printed, otherwise null. total is the line amount actually charged.
   Include discounts as separate items with a negative total. Do not include subtotal, VAT, change, or payment lines.
 Amounts are plain numbers without currency symbols or thousands separators.`;

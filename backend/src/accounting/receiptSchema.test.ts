@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { parseScannedReceipt, saveReceiptRequestSchema } from './receiptSchema.js';
+import {
+  parseReceiptDate,
+  parseScannedReceipt,
+  saveReceiptRequestSchema,
+} from './receiptSchema.js';
 
 describe('parseScannedReceipt', () => {
   it('normalizes a Hebrew receipt from the model', () => {
@@ -31,11 +35,11 @@ describe('parseScannedReceipt', () => {
     });
   });
 
-  it('drops a date that is not YYYY-MM-DD', () => {
+  it('drops a date it cannot read', () => {
     const receipt = parseScannedReceipt(
       JSON.stringify({
         vendor: null,
-        date: '18/12/26',
+        date: 'yesterday',
         currency: null,
         total: null,
         items: [],
@@ -77,5 +81,18 @@ describe('saveReceiptRequestSchema', () => {
         purchasedOn: '18/12/2026',
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('parseReceiptDate', () => {
+  it('reads Israeli day-first and ISO dates', () => {
+    expect(parseReceiptDate('18/12/26 10:42')).toBe('2026-12-18');
+    expect(parseReceiptDate('3.1.2027')).toBe('2027-01-03');
+    expect(parseReceiptDate('2026-12-18')).toBe('2026-12-18');
+  });
+
+  it('rejects impossible dates', () => {
+    expect(parseReceiptDate('31/02/26')).toBeNull();
+    expect(parseReceiptDate('13/13/26')).toBeNull();
   });
 });
