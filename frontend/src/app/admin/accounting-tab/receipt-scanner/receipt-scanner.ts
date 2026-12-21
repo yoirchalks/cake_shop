@@ -7,6 +7,7 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -38,6 +39,7 @@ export class ReceiptScanner {
   protected readonly previewUrl = signal<string | null>(null);
   protected readonly scanned = signal<ScannedReceipt | null>(null);
   private readonly imageBase64 = signal<string | null>(null);
+  protected readonly imageReady = computed(() => this.imageBase64() !== null);
 
   protected readonly form = this.formBuilder.group({
     vendor: [''],
@@ -99,8 +101,8 @@ export class ReceiptScanner {
           this.fillForm(receipt);
           this.state.set('review');
         },
-        error: () => {
-          this.errorKey.set('ADMIN.ACCOUNTING.RECEIPT.SCAN_FAILED');
+        error: (error: unknown) => {
+          this.errorKey.set(requestErrorKey(error, 'ADMIN.ACCOUNTING.RECEIPT.SCAN_FAILED'));
           this.state.set('idle');
         },
       });
@@ -144,8 +146,8 @@ export class ReceiptScanner {
           this.reset();
           this.saved.emit();
         },
-        error: () => {
-          this.errorKey.set('ADMIN.ACCOUNTING.RECEIPT.SAVE_FAILED');
+        error: (error: unknown) => {
+          this.errorKey.set(requestErrorKey(error, 'ADMIN.ACCOUNTING.RECEIPT.SAVE_FAILED'));
           this.state.set('review');
         },
       });
@@ -190,6 +192,19 @@ export class ReceiptScanner {
       this.previewUrl.set(null);
     }
   }
+}
+
+function requestErrorKey(error: unknown, fallbackKey: string): string {
+  if (!(error instanceof HttpErrorResponse)) {
+    return fallbackKey;
+  }
+  if (error.status === 0) {
+    return 'ADMIN.ACCOUNTING.RECEIPT.SERVER_UNREACHABLE';
+  }
+  if (error.status === HttpStatusCode.Unauthorized || error.status === HttpStatusCode.Forbidden) {
+    return 'ADMIN.ACCOUNTING.RECEIPT.NOT_AUTHORIZED';
+  }
+  return fallbackKey;
 }
 
 function todayInJerusalem(): string {

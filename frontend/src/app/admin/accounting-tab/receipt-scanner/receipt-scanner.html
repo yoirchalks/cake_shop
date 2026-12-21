@@ -14,7 +14,7 @@
     <button
       type="button"
       class="primary-button"
-      [disabled]="!previewUrl() || state() === 'scanning' || state() === 'saving'"
+      [disabled]="!imageReady() || state() === 'scanning' || state() === 'saving'"
       (click)="scan()"
     >
       @if (state() === 'scanning') {

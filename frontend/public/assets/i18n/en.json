@@ -154,7 +154,9 @@
         "SELECTED_TOTAL": "Selected ({{count}} lines)",
         "ADD_LINE": "Add line",
         "DISCARD": "Discard",
-        "ADD_TO_ACCOUNTING": "Add selected to accounting"
+        "ADD_TO_ACCOUNTING": "Add selected to accounting",
+        "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
+        "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
       }
     }
   },

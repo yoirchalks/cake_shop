@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../../shared/api';
 
-const API_URL = 'http://localhost:3000/api/accounting';
+const API_URL = `${API_BASE_URL}/accounting`;
 
 export interface ScannedReceipt {
   vendor: string | null;
