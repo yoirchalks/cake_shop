@@ -30,17 +30,27 @@ describe('ingredient totals', () => {
     expect(totals[2]).toEqual({ ingredientId: 'milk', quantity: expect.closeTo(59.15, 2), unit: 'ml' });
   });
 
-  it('rejects mixing mass and volume for a matching ingredient', () => {
-    expect(() => combineIngredientTotals([
-      { ingredientId: 'flour', quantityPerCake: 1, unit: 'cup', cakeQuantity: 1 },
-      { ingredientId: 'flour', quantityPerCake: 100, unit: 'g', cakeQuantity: 1 },
-    ])).toThrow('Cannot combine incompatible units');
+  it('converts volume to grams when the ingredient has a density', () => {
+    const totals = combineIngredientTotals([
+      { ingredientId: 'flour', quantityPerCake: 2, unit: 'cup', cakeQuantity: 3, gramsPerCup: 120 },
+      { ingredientId: 'flour', quantityPerCake: 2, unit: 'tbsp', cakeQuantity: 1, gramsPerCup: 120 },
+      { ingredientId: 'flour', quantityPerCake: 0.25, unit: 'kg', cakeQuantity: 2, gramsPerCup: 120 },
+    ]);
+
+    expect(totals).toEqual([{ ingredientId: 'flour', quantity: 1235, unit: 'g' }]);
   });
 
-  it('rejects incompatible units for a matching ingredient', () => {
-    expect(() => combineIngredientTotals([
-      { ingredientId: 'egg', quantityPerCake: 2, unit: 'piece', cakeQuantity: 3 },
-      { ingredientId: 'egg', quantityPerCake: 100, unit: 'g', cakeQuantity: 1 },
-    ])).toThrow('Cannot combine incompatible units');
+  it('keeps units that cannot be converted as separate totals', () => {
+    const totals = combineIngredientTotals([
+      { ingredientId: 'flour', quantityPerCake: 1, unit: 'cup', cakeQuantity: 2 },
+      { ingredientId: 'flour', quantityPerCake: 100, unit: 'g', cakeQuantity: 1 },
+      { ingredientId: 'egg', quantityPerCake: 2, unit: 'piece', cakeQuantity: 3, gramsPerCup: 240 },
+    ]);
+
+    expect(totals).toEqual([
+      { ingredientId: 'flour', quantity: 480, unit: 'ml' },
+      { ingredientId: 'flour', quantity: 100, unit: 'g' },
+      { ingredientId: 'egg', quantity: 6, unit: 'piece' },
+    ]);
   });
 });

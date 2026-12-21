@@ -23,25 +23,31 @@ export function toBaseUnit(quantity: number, unit: IngredientUnit): { quantity: 
 }
 
 export function combineIngredientTotals(
-  lines: Array<{ ingredientId: string; quantityPerCake: number; unit: IngredientUnit; cakeQuantity: number }>,
+  lines: Array<{
+    ingredientId: string;
+    quantityPerCake: number;
+    unit: IngredientUnit;
+    cakeQuantity: number;
+    gramsPerCup?: number | null;
+  }>,
 ): Array<{ ingredientId: string; quantity: number; unit: IngredientUnit }> {
-  const totals = new Map<string, { quantity: number; unit: IngredientUnit }>();
+  const totals = new Map<string, { ingredientId: string; quantity: number; unit: IngredientUnit }>();
 
   for (const line of lines) {
-    const scaled = line.quantityPerCake * line.cakeQuantity;
-    const base = toBaseUnit(scaled, line.unit);
-    const current = totals.get(line.ingredientId);
-    if (!current) {
-      totals.set(line.ingredientId, base);
-      continue;
-    }
+    const base = toBaseUnit(line.quantityPerCake * line.cakeQuantity, line.unit);
+    const total =
+      base.unit === 'ml' && line.gramsPerCup
+        ? { quantity: (base.quantity / BASE_CONVERSIONS.cup.factor) * line.gramsPerCup, unit: 'g' as const }
+        : base;
 
-    const compatible = current.unit === base.unit;
-    if (!compatible) {
-      throw new Error(`Cannot combine incompatible units for ingredient ${line.ingredientId}`);
-    }
-    totals.set(line.ingredientId, { quantity: current.quantity + base.quantity, unit: base.unit });
+    const key = `${line.ingredientId}:${total.unit}`;
+    const current = totals.get(key);
+    totals.set(key, {
+      ingredientId: line.ingredientId,
+      quantity: (current?.quantity ?? 0) + total.quantity,
+      unit: total.unit,
+    });
   }
 
-  return Array.from(totals, ([ingredientId, total]) => ({ ingredientId, ...total }));
+  return Array.from(totals.values());
 }
