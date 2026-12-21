@@ -10,6 +10,7 @@
     "LOGOUT": "Log out",
     "ADMIN": "Admin",
     "SIGNUP": "Sign up",
+    "SHOP": "Shop",
     "CART": "Cart",
     "CART_LABEL": "Cart, {{count}} cakes",
     "MY_ORDERS": "My orders",

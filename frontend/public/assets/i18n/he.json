@@ -10,6 +10,7 @@
     "LOGOUT": "התנתקות",
     "ADMIN": "ניהול",
     "SIGNUP": "הרשמה",
+    "SHOP": "חנות",
     "CART": "עגלה",
     "CART_LABEL": "עגלה, {{count}} עוגות",
     "MY_ORDERS": "ההזמנות שלי",
