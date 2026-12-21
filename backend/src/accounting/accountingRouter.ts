@@ -5,7 +5,8 @@ import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
 import { ApiError } from '../utils/apiError.js';
-import { readReceipt, ReceiptReaderError } from './ollamaReceiptReader.js';
+import { OllamaError } from '../lib/ollama.js';
+import { readReceipt } from './ollamaReceiptReader.js';
 import { saveReceiptRequestSchema, scanReceiptRequestSchema } from './receiptSchema.js';
 
 const shopZone = 'Asia/Jerusalem';
@@ -23,7 +24,7 @@ accountingRouter.post('/receipts/scan', async (request, response) => {
   try {
     response.json(await readReceipt(parsed.data.imageBase64));
   } catch (error) {
-    if (error instanceof ReceiptReaderError) {
+    if (error instanceof OllamaError) {
       console.error(error);
       throw new ApiError(
         HTTP_SERVICE_UNAVAILABLE,

@@ -1,3 +1,4 @@
+import { readImageWithOllama } from '../lib/ollama.js';
 import {
   parseScannedReceipt,
   scannedReceiptJsonSchema,
@@ -16,41 +17,6 @@ Copy all text exactly as printed, in its original language and script. Never tra
   Include discounts as separate items with a negative total. Do not include subtotal, VAT, change, or payment lines.
 Amounts are plain numbers without currency symbols or thousands separators.`;
 
-export class ReceiptReaderError extends Error {}
-
-export async function readReceipt(imageBase64: string): Promise<ScannedReceipt> {
-  const baseUrl = process.env.OLLAMA_URL ?? 'http://localhost:11434';
-  const model = process.env.OLLAMA_RECEIPT_MODEL ?? 'qwen2.5vl:7b';
-
-  let response: Response;
-  try {
-    response = await fetch(`${baseUrl}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        stream: false,
-        format: scannedReceiptJsonSchema,
-        options: { temperature: 0 },
-        messages: [{ role: 'user', content: prompt, images: [imageBase64] }],
-      }),
-    });
-  } catch (error) {
-    throw new ReceiptReaderError(`Ollama is not reachable at ${baseUrl}`, {
-      cause: error,
-    });
-  }
-
-  if (!response.ok) {
-    throw new ReceiptReaderError(`Ollama returned ${response.status}: ${await response.text()}`);
-  }
-
-  const body = (await response.json()) as { message?: { content?: string } };
-  try {
-    return parseScannedReceipt(body.message?.content ?? '');
-  } catch (error) {
-    throw new ReceiptReaderError('Ollama returned an unreadable receipt', {
-      cause: error,
-    });
-  }
+export function readReceipt(imageBase64: string): Promise<ScannedReceipt> {
+  return readImageWithOllama(prompt, imageBase64, scannedReceiptJsonSchema, parseScannedReceipt);
 }
