@@ -12,6 +12,15 @@ export interface RecipeLine {
   unit: IngredientUnit;
 }
 
+export interface ScannedRecipe {
+  ingredients: {
+    nameEn: string;
+    nameHe: string;
+    quantity: number | null;
+    unit: IngredientUnit | null;
+  }[];
+}
+
 export type RecipeLineInput = Pick<RecipeLine, 'ingredientId' | 'quantity' | 'unit'>;
 
 function recipeUrl(productId: string): string {
@@ -26,6 +35,13 @@ export class RecipesService {
 
   get(productId: string): Observable<RecipeLine[]> {
     return this.http.get<RecipeLine[]>(recipeUrl(productId));
+  }
+
+  scan(imageBase64: string): Observable<ScannedRecipe> {
+    return this.http.post<ScannedRecipe>(`${API_BASE_URL}/recipes/scan`, {
+      imageBase64,
+      mimeType: 'image/jpeg',
+    });
   }
 
   // The API replaces the whole recipe with these lines.

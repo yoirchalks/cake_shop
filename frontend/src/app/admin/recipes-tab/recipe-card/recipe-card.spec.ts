@@ -130,4 +130,65 @@ describe('RecipeCard', () => {
     save.flush([]);
     expect(card['ingredients']()).toEqual([]);
   });
+
+  it('updates matching ingredients and creates new ones from a scanned recipe', () => {
+    const { card } = createCard();
+    const onSaved = jasmine.createSpy('onSaved');
+
+    card.applyScanned(
+      {
+        replace: false,
+        lines: [
+          { nameEn: 'butter', nameHe: 'חמאה', quantity: 200, unit: 'g' },
+          { nameEn: 'Sugar', nameHe: 'סוכר', quantity: 1.5, unit: 'cup' },
+        ],
+      },
+      onSaved,
+    );
+
+    const create = http.expectOne({ url: INGREDIENTS_URL, method: 'POST' });
+    expect(create.request.body).toEqual({ nameEn: 'Sugar', nameHe: 'סוכר', gramsPerCup: 201 });
+    create.flush({ ...butter, id: 'i2', name: { en: 'Sugar', he: 'סוכר' }, allergens: [] });
+
+    const save = http.expectOne({ url: RECIPE_URL, method: 'PUT' });
+    expect(save.request.body).toEqual({
+      lines: [
+        { ingredientId: 'i1', quantity: 200, unit: 'g' },
+        { ingredientId: 'i2', quantity: 1.5, unit: 'cup' },
+      ],
+    });
+    save.flush([]);
+    expect(onSaved).toHaveBeenCalled();
+  });
+
+  it('replaces the whole recipe when the scan asks to, and keeps the scan on failure', () => {
+    const { card } = createCard();
+    const onSaved = jasmine.createSpy('onSaved');
+
+    card.applyScanned(
+      { replace: true, lines: [{ nameEn: 'Butter', nameHe: 'חמאה', quantity: 50, unit: 'g' }] },
+      onSaved,
+    );
+
+    const save = http.expectOne({ url: RECIPE_URL, method: 'PUT' });
+    expect(save.request.body).toEqual({ lines: [{ ingredientId: 'i1', quantity: 50, unit: 'g' }] });
+    save.flush({ code: 'VALIDATION_ERROR' }, { status: 400, statusText: 'Bad Request' });
+    expect(onSaved).not.toHaveBeenCalled();
+    expect(card['saveFailed']()).toBeTrue();
+  });
+
+  it('reuses an existing ingredient whose Hebrew name matches a mistranslated scan line', () => {
+    const { card } = createCard();
+
+    card.applyScanned(
+      { replace: false, lines: [{ nameEn: 'Ghee', nameHe: 'חמאה', quantity: 100, unit: 'g' }] },
+      () => undefined,
+    );
+
+    const save = http.expectOne({ url: RECIPE_URL, method: 'PUT' });
+    expect(save.request.body).toEqual({
+      lines: [{ ingredientId: 'i1', quantity: 100, unit: 'g' }],
+    });
+    save.flush([]);
+  });
 });

@@ -165,7 +165,32 @@
       "LOAD_ERROR": "The recipe could not be loaded.",
       "RETRY": "Try again",
       "LOADING": "Loading the recipe…",
-      "SAVE_ERROR": "The recipe could not be saved. Please try again."
+      "SAVE_ERROR": "The recipe could not be saved. Please try again.",
+      "SCAN": {
+        "TITLE": "Scan a recipe",
+        "HINT": "Upload a photo of a Hebrew or English recipe. The local AI lists its ingredients so you can check and edit them before saving them to this cake.",
+        "IMAGE": "Recipe image",
+        "SCAN": "Read recipe",
+        "SCANNING": "Reading…",
+        "SCANNING_DETAIL": "Reading the recipe. This can take up to two minutes.",
+        "SCAN_FAILED": "The recipe could not be read. Check that Ollama is running and try again.",
+        "PREVIEW_ALT": "Selected recipe",
+        "USE": "Use",
+        "USE_LINE": "Use line {{line}}",
+        "NAME_EN_LINE": "English name of line {{line}}",
+        "NAME_HE_LINE": "Hebrew name of line {{line}}",
+        "QUANTITY_LINE": "Quantity of line {{line}}",
+        "UNIT_LINE": "Unit of line {{line}}",
+        "REMOVE_LINE": "Remove line {{line}}",
+        "CHOOSE_UNIT": "Choose unit",
+        "REPLACE": "Replace the whole recipe (otherwise matching ingredients are updated and new ones added)",
+        "ADD_LINE": "Add line",
+        "DISCARD": "Discard",
+        "APPLY": "Save to recipe",
+        "NONE_SELECTED": "Select at least one line to save.",
+        "INCOMPLETE": "Fill in both names, a quantity and a unit for every selected line.",
+        "DUPLICATES": "These ingredients appear more than once: {{names}}. Combine them into one line."
+      }
     },
     "INGREDIENTS": {
       "EYEBROW": "Production",
@@ -212,7 +237,6 @@
         "SCAN": "Read receipt",
         "SCANNING": "Reading…",
         "SCANNING_DETAIL": "Reading the receipt. This can take up to a minute.",
-        "IMAGE_FAILED": "This image could not be opened. Try a JPEG or PNG photo.",
         "SCAN_FAILED": "The receipt could not be read. Check that Ollama is running and try again.",
         "SAVE_FAILED": "The expenses could not be saved. Try again.",
         "SAVED": "Added {{count}} expense lines to accounting.",
@@ -233,9 +257,7 @@
         "SELECTED_TOTAL": "Selected ({{count}} lines)",
         "ADD_LINE": "Add line",
         "DISCARD": "Discard",
-        "ADD_TO_ACCOUNTING": "Add selected to accounting",
-        "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
-        "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
+        "ADD_TO_ACCOUNTING": "Add selected to accounting"
       }
     },
     "ALLERGENS": {
@@ -509,5 +531,10 @@
       "ORDER_ID_REQUIRED": "Enter your order reference.",
       "NO_MATCH": "No order matches that reference and email."
     }
+  },
+  "SCAN": {
+    "IMAGE_FAILED": "This image could not be opened. Try a JPEG or PNG photo.",
+    "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
+    "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
   }
 }

@@ -10,13 +10,14 @@ import {
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
-import { map, Observable, of, switchMap } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { ALLERGENS, allergenKey } from '../../../shared/allergens';
 import { Ingredient, IngredientsService } from '../../ingredients.service';
 import { AdminProduct } from '../../products-tab/admin-products.service';
 import { RecipeLine, RecipeLineInput, RecipesService } from '../../recipes.service';
 import { gramsFor, INGREDIENT_UNITS, IngredientUnit, unitKey } from '../../units';
 import { COMMON_INGREDIENTS, findCommonIngredient } from '../common-ingredients';
+import { RecipeScanResult, ScannedRecipeLine } from '../recipe-scanner/recipe-scanner';
 
 function toInput({ ingredientId, quantity, unit }: RecipeLineInput): RecipeLineInput {
   return { ingredientId, quantity, unit };
@@ -44,7 +45,7 @@ export class RecipeCard {
   private readonly catalog = signal<Ingredient[]>([]);
   private readonly lines = signal<RecipeLine[]>([]);
   protected readonly loading = signal(true);
-  protected readonly saving = signal(false);
+  readonly saving = signal(false);
   protected readonly loadFailed = signal(false);
   protected readonly saveFailed = signal(false);
   protected readonly duplicateError = signal(false);
@@ -178,6 +179,52 @@ export class RecipeCard {
           .map(toInput),
       ),
     );
+  }
+
+  // Scanned lines update matching ingredients and add the rest, unless the scan replaces the recipe.
+  applyScanned(scan: RecipeScanResult, onSaved: () => void): void {
+    const ingredientIds$ = forkJoin(scan.lines.map((line) => this.ingredientIdFor(line)));
+    this.save(
+      ingredientIds$.pipe(
+        switchMap((ingredientIds) => {
+          const lines = scan.replace ? [] : this.lines().map(toInput);
+          scan.lines.forEach(({ quantity, unit }, index) => {
+            const line = { ingredientId: ingredientIds[index], quantity, unit };
+            const existing = lines.findIndex(
+              (current) => current.ingredientId === line.ingredientId,
+            );
+            if (existing === -1) {
+              lines.push(line);
+            } else {
+              lines[existing] = line;
+            }
+          });
+          return this.recipes.replace(this.product().id, lines);
+        }),
+      ),
+      onSaved,
+    );
+  }
+
+  private ingredientIdFor(line: ScannedRecipeLine): Observable<string> {
+    const known =
+      this.findIngredient(line.nameEn) ??
+      this.catalog().find((ingredient) => ingredient.name.he.trim() === line.nameHe);
+    if (known) {
+      return of(known.id);
+    }
+    return this.ingredientsApi
+      .create({
+        nameEn: line.nameEn,
+        nameHe: line.nameHe,
+        gramsPerCup: findCommonIngredient(line.nameEn)?.gramsPerCup ?? null,
+      })
+      .pipe(
+        map((created) => {
+          this.catalog.update((catalog) => [...catalog, created]);
+          return created.id;
+        }),
+      );
   }
 
   private save(request: Observable<RecipeLine[]>, onSaved?: () => void): void {

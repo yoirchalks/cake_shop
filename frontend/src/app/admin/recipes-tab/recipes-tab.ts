@@ -5,15 +5,17 @@ import {
   DestroyRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AdminProduct, AdminProductsService } from '../products-tab/admin-products.service';
 import { RecipeCard } from './recipe-card/recipe-card';
+import { RecipeScanResult, RecipeScanner } from './recipe-scanner/recipe-scanner';
 
 @Component({
   selector: 'app-recipes-tab',
-  imports: [TranslatePipe, RecipeCard],
+  imports: [TranslatePipe, RecipeCard, RecipeScanner],
   templateUrl: './recipes-tab.html',
   styleUrls: ['../admin-panel.css', './recipes-tab.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +29,11 @@ export class RecipesTab {
   protected readonly loadFailed = signal(false);
 
   private readonly selectedId = signal<string | null>(null);
+
+  private readonly card = viewChild(RecipeCard);
+  private readonly scanner = viewChild(RecipeScanner);
+
+  protected readonly saving = computed(() => this.card()?.saving() ?? false);
 
   protected readonly selectedProduct = computed(() => {
     const products = this.products();
@@ -53,5 +60,9 @@ export class RecipesTab {
 
   protected selectProduct(id: string): void {
     this.selectedId.set(id);
+  }
+
+  protected applyScan(scan: RecipeScanResult): void {
+    this.card()?.applyScanned(scan, () => this.scanner()?.reset());
   }
 }

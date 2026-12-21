@@ -1,0 +1,158 @@
+<section class="recipe-scanner" aria-labelledby="recipe-scanner-title">
+  <div>
+    <h3 id="recipe-scanner-title">{{ 'ADMIN.RECIPES.SCAN.TITLE' | translate }}</h3>
+    <p class="hint">{{ 'ADMIN.RECIPES.SCAN.HINT' | translate }}</p>
+  </div>
+
+  <div class="scan-row">
+    <app-file-selector
+      [label]="'ADMIN.RECIPES.SCAN.IMAGE' | translate"
+      name="recipe-image"
+      accept="image/*"
+      (fileSelected)="onFileSelected($event)"
+    />
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="!imageBase64() || state() === 'scanning' || saving()"
+      (click)="scan()"
+    >
+      @if (state() === 'scanning') {
+        {{ 'ADMIN.RECIPES.SCAN.SCANNING' | translate }}
+      } @else {
+        {{ 'ADMIN.RECIPES.SCAN.SCAN' | translate }}
+      }
+    </button>
+  </div>
+
+  <p class="status-message" role="status">
+    @if (state() === 'scanning') {
+      {{ 'ADMIN.RECIPES.SCAN.SCANNING_DETAIL' | translate }}
+    }
+  </p>
+
+  @if (errorKey(); as error) {
+    <p class="error-message" role="alert">{{ error | translate }}</p>
+  }
+  @if (duplicateNames(); as names) {
+    <p class="error-message" role="alert">
+      {{ 'ADMIN.RECIPES.SCAN.DUPLICATES' | translate: { names } }}
+    </p>
+  }
+
+  @if (previewUrl(); as url) {
+    <img class="scan-preview" [src]="url" [alt]="'ADMIN.RECIPES.SCAN.PREVIEW_ALT' | translate" />
+  }
+
+  @if (state() === 'review') {
+    <form class="scan-form" [formGroup]="form" (ngSubmit)="apply()">
+      <div class="lines-table" formArrayName="lines">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'ADMIN.RECIPES.SCAN.USE' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.RECIPES.INGREDIENT_EN' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.RECIPES.INGREDIENT_HE' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.RECIPES.QUANTITY' | translate }}</th>
+              <th scope="col">{{ 'ADMIN.RECIPES.UNIT' | translate }}</th>
+              <th scope="col">
+                <span class="visually-hidden">{{ 'ADMIN.RECIPES.ACTIONS' | translate }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of lines.controls; track line; let index = $index) {
+              <tr [formGroupName]="index" [class.unselected]="!line.controls.selected.value">
+                <td>
+                  <input
+                    class="line-checkbox"
+                    type="checkbox"
+                    formControlName="selected"
+                    [attr.aria-label]="
+                      'ADMIN.RECIPES.SCAN.USE_LINE' | translate: { line: index + 1 }
+                    "
+                  />
+                </td>
+                <td>
+                  <input
+                    formControlName="nameEn"
+                    dir="ltr"
+                    [attr.aria-label]="
+                      'ADMIN.RECIPES.SCAN.NAME_EN_LINE' | translate: { line: index + 1 }
+                    "
+                  />
+                </td>
+                <td>
+                  <input
+                    formControlName="nameHe"
+                    dir="rtl"
+                    lang="he"
+                    [attr.aria-label]="
+                      'ADMIN.RECIPES.SCAN.NAME_HE_LINE' | translate: { line: index + 1 }
+                    "
+                  />
+                </td>
+                <td>
+                  <input
+                    class="number-input"
+                    type="number"
+                    min="0"
+                    step="any"
+                    formControlName="quantity"
+                    [attr.aria-label]="
+                      'ADMIN.RECIPES.SCAN.QUANTITY_LINE' | translate: { line: index + 1 }
+                    "
+                  />
+                </td>
+                <td>
+                  <select
+                    formControlName="unit"
+                    [attr.aria-label]="
+                      'ADMIN.RECIPES.SCAN.UNIT_LINE' | translate: { line: index + 1 }
+                    "
+                  >
+                    <option [ngValue]="null" disabled>
+                      {{ 'ADMIN.RECIPES.SCAN.CHOOSE_UNIT' | translate }}
+                    </option>
+                    @for (unit of units; track unit) {
+                      <option [ngValue]="unit">{{ unitKey(unit) | translate }}</option>
+                    }
+                  </select>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="secondary-button"
+                    [attr.aria-label]="
+                      'ADMIN.RECIPES.SCAN.REMOVE_LINE' | translate: { line: index + 1 }
+                    "
+                    (click)="removeLine(index)"
+                  >
+                    {{ 'ADMIN.RECIPES.REMOVE' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <label class="replace-option">
+        <input type="checkbox" formControlName="replace" />
+        <span>{{ 'ADMIN.RECIPES.SCAN.REPLACE' | translate }}</span>
+      </label>
+
+      <div class="form-actions">
+        <button type="button" class="secondary-button" (click)="addLine()">
+          {{ 'ADMIN.RECIPES.SCAN.ADD_LINE' | translate }}
+        </button>
+        <button type="button" class="secondary-button" (click)="discard()">
+          {{ 'ADMIN.RECIPES.SCAN.DISCARD' | translate }}
+        </button>
+        <button type="submit" class="primary-button" [disabled]="saving()">
+          {{ 'ADMIN.RECIPES.SCAN.APPLY' | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

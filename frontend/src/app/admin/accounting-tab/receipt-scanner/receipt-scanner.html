@@ -38,7 +38,11 @@
   }
 
   @if (previewUrl(); as url) {
-    <img class="receipt-preview" [src]="url" [alt]="'ADMIN.ACCOUNTING.RECEIPT.PREVIEW_ALT' | translate" />
+    <img
+      class="receipt-preview"
+      [src]="url"
+      [alt]="'ADMIN.ACCOUNTING.RECEIPT.PREVIEW_ALT' | translate"
+    />
   }
 
   @if (state() === 'review' || state() === 'saving') {
@@ -69,7 +73,9 @@
               <th scope="col">{{ 'ADMIN.ACCOUNTING.RECEIPT.QUANTITY' | translate }}</th>
               <th scope="col">{{ 'ADMIN.ACCOUNTING.AMOUNT' | translate }}</th>
               <th scope="col">
-                <span class="visually-hidden">{{ 'ADMIN.ACCOUNTING.RECEIPT.ACTIONS' | translate }}</span>
+                <span class="visually-hidden">{{
+                  'ADMIN.ACCOUNTING.RECEIPT.ACTIONS' | translate
+                }}</span>
               </th>
             </tr>
           </thead>
@@ -81,7 +87,9 @@
                     class="item-checkbox"
                     type="checkbox"
                     formControlName="selected"
-                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.SELECT_LINE' | translate: { line: index + 1 }"
+                    [attr.aria-label]="
+                      'ADMIN.ACCOUNTING.RECEIPT.SELECT_LINE' | translate: { line: index + 1 }
+                    "
                   />
                 </td>
                 <td>
@@ -89,7 +97,9 @@
                     type="text"
                     dir="auto"
                     formControlName="description"
-                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.DESCRIPTION_LINE' | translate: { line: index + 1 }"
+                    [attr.aria-label]="
+                      'ADMIN.ACCOUNTING.RECEIPT.DESCRIPTION_LINE' | translate: { line: index + 1 }
+                    "
                   />
                 </td>
                 <td>
@@ -99,7 +109,9 @@
                     min="0"
                     step="any"
                     formControlName="quantity"
-                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.QUANTITY_LINE' | translate: { line: index + 1 }"
+                    [attr.aria-label]="
+                      'ADMIN.ACCOUNTING.RECEIPT.QUANTITY_LINE' | translate: { line: index + 1 }
+                    "
                   />
                 </td>
                 <td>
@@ -108,14 +120,18 @@
                     type="number"
                     step="0.01"
                     formControlName="amountNis"
-                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.AMOUNT_LINE' | translate: { line: index + 1 }"
+                    [attr.aria-label]="
+                      'ADMIN.ACCOUNTING.RECEIPT.AMOUNT_LINE' | translate: { line: index + 1 }
+                    "
                   />
                 </td>
                 <td>
                   <button
                     type="button"
                     class="secondary-button"
-                    [attr.aria-label]="'ADMIN.ACCOUNTING.RECEIPT.REMOVE_LINE' | translate: { line: index + 1 }"
+                    [attr.aria-label]="
+                      'ADMIN.ACCOUNTING.RECEIPT.REMOVE_LINE' | translate: { line: index + 1 }
+                    "
                     (click)="removeItem(index)"
                   >
                     {{ 'ADMIN.ACCOUNTING.RECEIPT.REMOVE' | translate }}
@@ -135,7 +151,12 @@
           </div>
         }
         <div>
-          <dt>{{ 'ADMIN.ACCOUNTING.RECEIPT.SELECTED_TOTAL' | translate: { count: selectedItems().length } }}</dt>
+          <dt>
+            {{
+              'ADMIN.ACCOUNTING.RECEIPT.SELECTED_TOTAL'
+                | translate: { count: selectedItems().length }
+            }}
+          </dt>
           <dd>₪{{ selectedTotal() | number: '1.2-2' }}</dd>
         </div>
       </dl>

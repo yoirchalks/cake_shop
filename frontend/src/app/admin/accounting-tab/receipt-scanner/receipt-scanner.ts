@@ -7,17 +7,15 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DecimalPipe } from '@angular/common';
+import { scanErrorKey, toJpegBase64 } from '../../../shared/scan-image';
 import { FileSelector } from '../../../shared/components/file-selector/file-selector';
 import { AccountingService, ScannedReceipt } from '../accounting.service';
 
 type ScanState = 'idle' | 'scanning' | 'review' | 'saving';
-
-const MAX_IMAGE_SIDE = 2000;
 
 @Component({
   selector: 'app-receipt-scanner',
@@ -81,7 +79,7 @@ export class ReceiptScanner {
       this.imageBase64.set(await toJpegBase64(file));
     } catch {
       this.imageBase64.set(null);
-      this.errorKey.set('ADMIN.ACCOUNTING.RECEIPT.IMAGE_FAILED');
+      this.errorKey.set('SCAN.IMAGE_FAILED');
     }
   }
 
@@ -102,7 +100,7 @@ export class ReceiptScanner {
           this.state.set('review');
         },
         error: (error: unknown) => {
-          this.errorKey.set(requestErrorKey(error, 'ADMIN.ACCOUNTING.RECEIPT.SCAN_FAILED'));
+          this.errorKey.set(scanErrorKey(error, 'ADMIN.ACCOUNTING.RECEIPT.SCAN_FAILED'));
           this.state.set('idle');
         },
       });
@@ -147,7 +145,7 @@ export class ReceiptScanner {
           this.saved.emit();
         },
         error: (error: unknown) => {
-          this.errorKey.set(requestErrorKey(error, 'ADMIN.ACCOUNTING.RECEIPT.SAVE_FAILED'));
+          this.errorKey.set(scanErrorKey(error, 'ADMIN.ACCOUNTING.RECEIPT.SAVE_FAILED'));
           this.state.set('review');
         },
       });
@@ -176,7 +174,11 @@ export class ReceiptScanner {
     });
   }
 
-  private createItem(description = '', quantity: number | null = null, amountNis: number | null = null) {
+  private createItem(
+    description = '',
+    quantity: number | null = null,
+    amountNis: number | null = null,
+  ) {
     return this.formBuilder.group({
       selected: [true],
       description: [description, Validators.required],
@@ -194,30 +196,6 @@ export class ReceiptScanner {
   }
 }
 
-function requestErrorKey(error: unknown, fallbackKey: string): string {
-  if (!(error instanceof HttpErrorResponse)) {
-    return fallbackKey;
-  }
-  if (error.status === 0) {
-    return 'ADMIN.ACCOUNTING.RECEIPT.SERVER_UNREACHABLE';
-  }
-  if (error.status === HttpStatusCode.Unauthorized || error.status === HttpStatusCode.Forbidden) {
-    return 'ADMIN.ACCOUNTING.RECEIPT.NOT_AUTHORIZED';
-  }
-  return fallbackKey;
-}
-
 function todayInJerusalem(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(new Date());
-}
-
-async function toJpegBase64(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
 }

@@ -26,6 +26,7 @@
       </select>
     </label>
     <app-recipe-card [product]="product" />
+    <app-recipe-scanner [saving]="saving()" (applied)="applyScan($event)" />
   } @else if (loaded()) {
     <p class="hint">{{ 'ADMIN.RECIPES.NO_PRODUCTS' | translate }}</p>
   }
