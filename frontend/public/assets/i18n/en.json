@@ -66,10 +66,6 @@
       "CATALOG": "Current catalog",
       "DESCRIPTION_EN": "Description (English)",
       "DESCRIPTION_HE": "Description (Hebrew)",
-      "INGREDIENTS_EN": "Ingredients list (English)",
-      "INGREDIENTS_HE": "Ingredients list (Hebrew)",
-      "ALLERGENS_EN": "Allergens (English)",
-      "ALLERGENS_HE": "Allergens (Hebrew)",
       "SAVE_ERROR": "The product could not be saved. Check the fields and try again.",
       "LOAD_ERROR": "Products could not be loaded.",
       "RETRY": "Try again",
@@ -116,9 +112,7 @@
       "NO_MATCHES": "No products match the search or filters.",
       "POSITION": "{{current}} of {{total}}",
       "SHOW_PRODUCT": "Show {{name}}",
-      "DESCRIPTION": "Description",
-      "INGREDIENTS": "Ingredients",
-      "ALLERGENS": "Allergens"
+      "DESCRIPTION": "Description"
     },
     "RECIPES": {
       "EYEBROW": "Production",
@@ -215,6 +209,39 @@
         "ADD_TO_ACCOUNTING": "Add selected to accounting",
         "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
         "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
+      }
+    },
+    "ALLERGENS": {
+      "TITLE": "Allergens",
+      "FROM_RECIPE": "From the recipe:",
+      "NONE_IN_RECIPE": "none found in the recipe yet",
+      "OVERRIDE": "Override the allergens worked out from the recipe",
+      "DEDUCED": "(from recipe)",
+      "OVERRIDDEN": "(set manually)",
+      "NONE": "None listed",
+      "NOTE_EN": "Allergen note (English, optional)",
+      "NOTE_HE": "Allergen note (Hebrew, optional)",
+      "NOTE_PLACEHOLDER": "e.g. May contain traces of nuts",
+      "NOTE_PAIR_ERROR": "Enter the allergen note in both English and Hebrew, or leave both empty.",
+      "EDIT": "Edit allergens",
+      "EDIT_LABEL": "Edit allergens for {{name}}",
+      "SAVE": "Save allergens",
+      "CANCEL": "Cancel",
+      "NAMES": {
+        "gluten": "Gluten",
+        "eggs": "Eggs",
+        "milk": "Milk",
+        "peanuts": "Peanuts",
+        "tree_nuts": "Tree nuts",
+        "soy": "Soy",
+        "sesame": "Sesame",
+        "fish": "Fish",
+        "crustaceans": "Crustaceans",
+        "molluscs": "Molluscs",
+        "mustard": "Mustard",
+        "celery": "Celery",
+        "lupin": "Lupin",
+        "sulphites": "Sulphites"
       }
     }
   },

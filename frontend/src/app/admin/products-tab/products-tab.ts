@@ -12,7 +12,9 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { FileSelector } from '../../shared/components/file-selector/file-selector';
-import { AdminProduct, AdminProductsService } from './admin-products.service';
+import { AdminProduct, AdminProductsService, AllergenSettings } from './admin-products.service';
+import { AllergenEditor } from './allergen-editor/allergen-editor';
+import { emptyAllergens, normalizeAllergens } from './allergen-settings';
 import { PanDiagram } from './pan-diagram/pan-diagram';
 import { CatalogProduct, ProductCarousel } from './product-carousel/product-carousel';
 import { findPanSize, PAN_SIZES, panSizeLabel } from './pan-sizes';
@@ -26,17 +28,13 @@ function emptyDraft() {
     nameHe: '',
     descriptionEn: '',
     descriptionHe: '',
-    ingredientEn: '',
-    ingredientHe: '',
-    allergenEn: '',
-    allergenHe: '',
     price: null as number | null,
   };
 }
 
 @Component({
   selector: 'app-products-tab',
-  imports: [FormsModule, TranslatePipe, FileSelector, PanDiagram, ProductCarousel],
+  imports: [FormsModule, TranslatePipe, FileSelector, PanDiagram, ProductCarousel, AllergenEditor],
   templateUrl: './products-tab.html',
   styleUrls: ['../admin-panel.css', './products-tab.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +61,8 @@ export class ProductsTab {
   );
 
   protected readonly addOpen = signal(false);
+  protected readonly allergenSettings = signal(emptyAllergens());
+  protected readonly noteError = signal(false);
   protected readonly loadFailed = signal(false);
   protected readonly imageError = signal(false);
   protected readonly saving = signal(false);
@@ -116,7 +116,10 @@ export class ProductsTab {
       fields[key] = fields[key].trim();
     }
     const image = this.image;
+    const allergens = normalizeAllergens(this.allergenSettings());
+    this.noteError.set(!allergens);
     if (
+      !allergens ||
       Object.values(fields).some((value) => !value) ||
       !image ||
       price === null ||
@@ -131,12 +134,21 @@ export class ProductsTab {
     this.saving.set(true);
     this.saveFailed.set(false);
     this.api
-      .create({ ...fields, fixedSize: panSizeLabel(this.selectedPan()), priceNis: price }, image)
+      .create(
+        {
+          ...fields,
+          ...allergens,
+          fixedSize: panSizeLabel(this.selectedPan()),
+          priceNis: price,
+        },
+        image,
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (product) => {
           this.productList.update((products) => [...products, product]);
           this.draft = emptyDraft();
+          this.allergenSettings.set(emptyAllergens());
           this.image = null;
           this.fileSelector().reset();
           this.addOpen.set(false);
@@ -151,6 +163,20 @@ export class ProductsTab {
 
   protected toggleActive(product: AdminProduct): void {
     this.runAction(product.id, this.api.setActive(product.id, !product.active), (updated) =>
+      this.productList.update((products) =>
+        products.map((item) => (item.id === updated.id ? updated : item)),
+      ),
+    );
+  }
+
+  protected saveAllergens({
+    product,
+    settings,
+  }: {
+    product: AdminProduct;
+    settings: AllergenSettings;
+  }): void {
+    this.runAction(product.id, this.api.update(product.id, settings), (updated) =>
       this.productList.update((products) =>
         products.map((item) => (item.id === updated.id ? updated : item)),
       ),

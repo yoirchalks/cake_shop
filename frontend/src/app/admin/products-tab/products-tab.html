@@ -41,37 +41,10 @@
             ></textarea>
           </label>
         </div>
-        <div class="field-row">
-          <label>
-            <span>{{ 'ADMIN.PRODUCTS.INGREDIENTS_EN' | translate }}</span>
-            <textarea
-              name="ingredientEn"
-              rows="2"
-              [(ngModel)]="draft.ingredientEn"
-              required
-            ></textarea>
-          </label>
-          <label>
-            <span>{{ 'ADMIN.PRODUCTS.INGREDIENTS_HE' | translate }}</span>
-            <textarea
-              name="ingredientHe"
-              rows="2"
-              dir="rtl"
-              [(ngModel)]="draft.ingredientHe"
-              required
-            ></textarea>
-          </label>
-        </div>
-        <div class="field-row">
-          <label>
-            <span>{{ 'ADMIN.PRODUCTS.ALLERGENS_EN' | translate }}</span>
-            <input name="allergenEn" [(ngModel)]="draft.allergenEn" required />
-          </label>
-          <label>
-            <span>{{ 'ADMIN.PRODUCTS.ALLERGENS_HE' | translate }}</span>
-            <input name="allergenHe" [(ngModel)]="draft.allergenHe" dir="rtl" required />
-          </label>
-        </div>
+        <app-allergen-editor [(settings)]="allergenSettings" />
+        @if (noteError()) {
+          <p class="error" role="alert">{{ 'ADMIN.ALLERGENS.NOTE_PAIR_ERROR' | translate }}</p>
+        }
       </div>
 
       <div class="form-column">
@@ -134,6 +107,7 @@
     [busyId]="busyId()"
     (toggleActive)="toggleActive($event)"
     (remove)="deleteProduct($event)"
+    (saveAllergens)="saveAllergens($event)"
   />
   @if (!products().length && !loadFailed()) {
     <p class="hint">{{ 'ADMIN.PRODUCTS.EMPTY' | translate }}</p>

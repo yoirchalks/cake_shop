@@ -1,0 +1,51 @@
+<fieldset class="allergen-editor">
+  <legend>{{ 'ADMIN.ALLERGENS.TITLE' | translate }}</legend>
+
+  <div class="from-recipe">
+    <span class="caption">{{ 'ADMIN.ALLERGENS.FROM_RECIPE' | translate }}</span>
+    @for (allergen of deduced(); track allergen) {
+      <span class="chip">{{ allergenKey(allergen) | translate }}</span>
+    } @empty {
+      <span class="caption">{{ 'ADMIN.ALLERGENS.NONE_IN_RECIPE' | translate }}</span>
+    }
+  </div>
+
+  <label class="check">
+    <input type="checkbox" [checked]="settings().allergenOverride" (change)="setOverride($event)" />
+    <span>{{ 'ADMIN.ALLERGENS.OVERRIDE' | translate }}</span>
+  </label>
+
+  @if (settings().allergenOverride) {
+    <div class="allergen-grid">
+      @for (allergen of allergens; track allergen) {
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="settings().overrideAllergens.includes(allergen)"
+            (change)="toggleAllergen(allergen, $event)"
+          />
+          <span>{{ allergenKey(allergen) | translate }}</span>
+        </label>
+      }
+    </div>
+  }
+
+  <div class="notes">
+    <label>
+      <span>{{ 'ADMIN.ALLERGENS.NOTE_EN' | translate }}</span>
+      <input
+        [value]="settings().allergenNoteEn ?? ''"
+        [attr.placeholder]="'ADMIN.ALLERGENS.NOTE_PLACEHOLDER' | translate"
+        (input)="setNote('allergenNoteEn', $event)"
+      />
+    </label>
+    <label>
+      <span>{{ 'ADMIN.ALLERGENS.NOTE_HE' | translate }}</span>
+      <input
+        dir="rtl"
+        [value]="settings().allergenNoteHe ?? ''"
+        (input)="setNote('allergenNoteHe', $event)"
+      />
+    </label>
+  </div>
+</fieldset>

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '../../shared/api';
+import { Allergen } from '../allergens';
 
 const API_URL = `${API_BASE_URL}/admin/products`;
 // Uploaded images are served by the API host outside /api.
@@ -17,23 +18,31 @@ export interface AdminProduct {
   slug: string;
   name: BilingualText;
   description: BilingualText;
+  // Built from the recipe by the API.
   ingredients: BilingualText;
-  allergens: BilingualText;
+  allergens: Allergen[];
+  allergenNote: BilingualText | null;
   imageUrl: string;
   fixedSize: string;
   priceNis: number;
   active: boolean;
+  deducedAllergens: Allergen[];
+  allergenOverride: boolean;
+  overrideAllergens: Allergen[];
 }
 
-export interface ProductPayload {
+export interface AllergenSettings {
+  allergenOverride: boolean;
+  overrideAllergens: Allergen[];
+  allergenNoteEn: string | null;
+  allergenNoteHe: string | null;
+}
+
+export interface ProductPayload extends AllergenSettings {
   nameEn: string;
   nameHe: string;
   descriptionEn: string;
   descriptionHe: string;
-  ingredientEn: string;
-  ingredientHe: string;
-  allergenEn: string;
-  allergenHe: string;
   fixedSize: string;
   priceNis: number;
 }
@@ -61,6 +70,14 @@ export class AdminProductsService {
     body.append('payload', JSON.stringify(payload));
     body.append('image', image);
     return this.http.post<AdminProduct>(API_URL, body).pipe(map(withImageHost));
+  }
+
+  update(id: string, changes: Partial<ProductPayload>): Observable<AdminProduct> {
+    const body = new FormData();
+    body.append('payload', JSON.stringify(changes));
+    return this.http
+      .put<AdminProduct>(`${API_URL}/${encodeURIComponent(id)}`, body)
+      .pipe(map(withImageHost));
   }
 
   setActive(id: string, active: boolean): Observable<AdminProduct> {

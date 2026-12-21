@@ -111,18 +111,70 @@
               <p dir="auto">{{ product.description.en }}</p>
               <p dir="auto" lang="he">{{ product.description.he }}</p>
             </dd>
-            <dt>{{ 'ADMIN.PRODUCTS.INGREDIENTS' | translate }}</dt>
+            <dt>
+              {{ 'ADMIN.ALLERGENS.TITLE' | translate }}
+              <span class="source">
+                {{
+                  (product.allergenOverride
+                    ? 'ADMIN.ALLERGENS.OVERRIDDEN'
+                    : 'ADMIN.ALLERGENS.DEDUCED'
+                  ) | translate
+                }}
+              </span>
+            </dt>
             <dd>
-              <p dir="auto">{{ product.ingredients.en }}</p>
-              <p dir="auto" lang="he">{{ product.ingredients.he }}</p>
-            </dd>
-            <dt>{{ 'ADMIN.PRODUCTS.ALLERGENS' | translate }}</dt>
-            <dd>
-              <p dir="auto">{{ product.allergens.en }}</p>
-              <p dir="auto" lang="he">{{ product.allergens.he }}</p>
+              <div class="allergen-chips">
+                @for (allergen of product.allergens; track allergen) {
+                  <span class="tag">{{ allergenKey(allergen) | translate }}</span>
+                } @empty {
+                  <span class="none">{{ 'ADMIN.ALLERGENS.NONE' | translate }}</span>
+                }
+              </div>
+              @if (product.allergenNote; as note) {
+                <p dir="auto">{{ note.en }}</p>
+                <p dir="auto" lang="he">{{ note.he }}</p>
+              }
             </dd>
           </dl>
+          @if (editingId() === product.id) {
+            <div class="allergen-edit">
+              <app-allergen-editor
+                [deduced]="product.deducedAllergens"
+                [(settings)]="allergenDraft"
+              />
+              @if (noteError()) {
+                <p class="error" role="alert">
+                  {{ 'ADMIN.ALLERGENS.NOTE_PAIR_ERROR' | translate }}
+                </p>
+              }
+              <div class="edit-actions">
+                <button type="button" class="secondary-button" (click)="cancelEdit()">
+                  {{ 'ADMIN.ALLERGENS.CANCEL' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="primary-button"
+                  [disabled]="busyId() === product.id"
+                  (click)="saveEdit(product)"
+                >
+                  {{ 'ADMIN.ALLERGENS.SAVE' | translate }}
+                </button>
+              </div>
+            </div>
+          }
           <div class="card-actions">
+            @if (editingId() !== product.id) {
+              <button
+                type="button"
+                class="secondary-button"
+                [attr.aria-label]="
+                  'ADMIN.ALLERGENS.EDIT_LABEL' | translate: { name: product.name.en }
+                "
+                (click)="startEdit(product)"
+              >
+                {{ 'ADMIN.ALLERGENS.EDIT' | translate }}
+              </button>
+            }
             <button
               type="button"
               class="secondary-button"

@@ -15,7 +15,11 @@ const cake: AdminProduct = {
   name: { en: 'Chocolate Cake', he: 'עוגת שוקולד' },
   description: { en: 'Rich', he: 'עשירה' },
   ingredients: { en: 'Flour', he: 'קמח' },
-  allergens: { en: 'Gluten', he: 'גלוטן' },
+  allergens: ['gluten'],
+  allergenNote: null,
+  deducedAllergens: ['gluten'],
+  allergenOverride: false,
+  overrideAllergens: [],
   imageUrl: '/uploads/cake.png',
   fixedSize: '25×11×7 cm',
   priceNis: 150,
@@ -70,10 +74,6 @@ describe('ProductsTab', () => {
       nameHe: 'עוגת פירות',
       descriptionEn: 'Fresh',
       descriptionHe: 'טרייה',
-      ingredientEn: 'Berries',
-      ingredientHe: 'פירות יער',
-      allergenEn: 'Dairy',
-      allergenHe: 'חלב',
       price: 200,
     };
     tab['onImageSelected'](new File(['x'], 'berry.png', { type: 'image/png' }));
@@ -85,6 +85,8 @@ describe('ProductsTab', () => {
     expect(payload.nameEn).toBe('Berry Cake');
     expect(payload.fixedSize).toBe('Ø24×6 cm');
     expect(payload.priceNis).toBe(200);
+    expect(payload.allergenOverride).toBe(false);
+    expect(payload.allergenNoteEn).toBeNull();
     expect((body.get('image') as File).name).toBe('berry.png');
 
     request.flush({ ...cake, id: 'p2', name: { en: 'Berry Cake', he: 'עוגת פירות' } });
@@ -100,16 +102,56 @@ describe('ProductsTab', () => {
       nameHe: 'ללא תמונה',
       descriptionEn: 'a',
       descriptionHe: 'b',
-      ingredientEn: 'c',
-      ingredientHe: 'd',
-      allergenEn: 'e',
-      allergenHe: 'f',
       price: 100,
     };
     tab['addProduct']();
 
     http.expectNone({ url: URL, method: 'POST' });
     expect(tab['imageError']()).toBe(true);
+  });
+
+  it('rejects an allergen note given in only one language', () => {
+    const { fixture } = render();
+    const tab = fixture.componentInstance;
+    tab['draft'] = {
+      nameEn: 'Cake',
+      nameHe: 'עוגה',
+      descriptionEn: 'a',
+      descriptionHe: 'b',
+      price: 100,
+    };
+    tab['onImageSelected'](new File(['x'], 'cake.png', { type: 'image/png' }));
+    tab['allergenSettings'].update((settings) => ({
+      ...settings,
+      allergenNoteEn: 'May contain nuts',
+    }));
+    tab['addProduct']();
+
+    http.expectNone({ url: URL, method: 'POST' });
+    expect(tab['noteError']()).toBe(true);
+  });
+
+  it('saves an allergen override from the featured card', () => {
+    const { fixture, element } = render();
+
+    (element.querySelector('.card-actions .secondary-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const override = element.querySelector(
+      '.allergen-edit input[type="checkbox"]',
+    ) as HTMLInputElement;
+    override.click();
+    fixture.detectChanges();
+    (element.querySelector('.edit-actions .primary-button') as HTMLButtonElement).click();
+
+    const request = http.expectOne({ url: `${URL}/p1`, method: 'PUT' });
+    const payload = JSON.parse((request.request.body as FormData).get('payload') as string);
+    expect(payload).toEqual({
+      allergenOverride: true,
+      overrideAllergens: ['gluten'],
+      allergenNoteEn: null,
+      allergenNoteHe: null,
+    });
+    request.flush({ ...cake, allergenOverride: true, overrideAllergens: ['gluten'] });
   });
 
   it('deletes a product after confirmation', () => {
@@ -136,7 +178,7 @@ describe('ProductsTab', () => {
   it('deactivates a product', () => {
     const { fixture, element } = render();
 
-    (element.querySelector('.card-actions .secondary-button') as HTMLButtonElement).click();
+    (element.querySelectorAll('.card-actions .secondary-button')[1] as HTMLButtonElement).click();
     const request = http.expectOne({ url: `${URL}/p1/active`, method: 'PATCH' });
     expect(request.request.body).toEqual({ active: false });
     request.flush({ ...cake, active: false });

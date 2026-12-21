@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AdminProduct } from '../admin-products.service';
+import { allergenKey } from '../../allergens';
+import { AdminProduct, AllergenSettings } from '../admin-products.service';
+import { AllergenEditor } from '../allergen-editor/allergen-editor';
+import { emptyAllergens, normalizeAllergens } from '../allergen-settings';
 import { PAN_SIZES } from '../pan-sizes';
 
 export interface CatalogProduct extends AdminProduct {
@@ -14,9 +17,9 @@ export const OTHER_SIZE = 'other';
 
 @Component({
   selector: 'app-product-carousel',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, AllergenEditor],
   templateUrl: './product-carousel.html',
-  styleUrl: './product-carousel.css',
+  styleUrls: ['../../admin-panel.css', './product-carousel.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductCarousel {
@@ -25,8 +28,13 @@ export class ProductCarousel {
 
   readonly toggleActive = output<AdminProduct>();
   readonly remove = output<AdminProduct>();
+  readonly saveAllergens = output<{ product: AdminProduct; settings: AllergenSettings }>();
 
   protected readonly otherSize = OTHER_SIZE;
+  protected readonly allergenKey = allergenKey;
+  protected readonly editingId = signal<string | null>(null);
+  protected readonly allergenDraft = signal<AllergenSettings>(emptyAllergens());
+  protected readonly noteError = signal(false);
   protected readonly query = signal('');
   protected readonly status = signal<StatusFilter>('all');
   protected readonly size = signal('');
@@ -87,7 +95,32 @@ export class ProductCarousel {
     this.index.set(0);
   }
 
+  protected startEdit(product: AdminProduct): void {
+    this.allergenDraft.set({
+      allergenOverride: product.allergenOverride,
+      overrideAllergens: product.overrideAllergens,
+      allergenNoteEn: product.allergenNote?.en ?? null,
+      allergenNoteHe: product.allergenNote?.he ?? null,
+    });
+    this.noteError.set(false);
+    this.editingId.set(product.id);
+  }
+
+  protected cancelEdit(): void {
+    this.editingId.set(null);
+  }
+
+  protected saveEdit(product: AdminProduct): void {
+    const settings = normalizeAllergens(this.allergenDraft());
+    this.noteError.set(!settings);
+    if (settings) {
+      this.saveAllergens.emit({ product, settings });
+      this.editingId.set(null);
+    }
+  }
+
   protected go(step: number): void {
+    this.editingId.set(null);
     const count = this.filtered().length;
     if (count) {
       const position = Math.min(this.index(), count - 1);
