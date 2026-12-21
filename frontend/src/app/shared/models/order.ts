@@ -1,0 +1,129 @@
+import { Allergen } from '../allergens';
+
+export type Locale = 'en' | 'he';
+
+export interface BilingualText {
+  en: string;
+  he: string;
+}
+
+export const ORDER_STATUSES = [
+  'awaiting_payment',
+  'confirmed',
+  'preparing',
+  'ready',
+  'out_for_delivery',
+  'completed',
+  'cancelled',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const PAYMENT_STATUSES = ['awaiting_payment', 'approved', 'failed', 'refunded'] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+
+export const FULFILLMENT_METHODS = ['delivery', 'pickup'] as const;
+export type FulfillmentMethod = (typeof FULFILLMENT_METHODS)[number];
+
+export interface FridayDetails {
+  date: string;
+  cutoffAt: string;
+  hebrewDate: BilingualText;
+  parasha: BilingualText;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: BilingualText;
+  description: BilingualText;
+  ingredients: BilingualText;
+  allergens: Allergen[];
+  allergenNote: BilingualText | null;
+  imageUrl: string;
+  fixedSize: string;
+  priceNis: number;
+}
+
+export interface FulfillmentInfo {
+  pickup: { available: boolean; address: BilingualText; hours: BilingualText };
+  delivery: { area: BilingualText; feeNis: number };
+}
+
+export interface DeliveryStreet {
+  id: string;
+  name: BilingualText;
+}
+
+export type FulfillmentInput =
+  | { method: 'pickup' }
+  | { method: 'delivery'; streetId: string; houseNumber: string; apartment?: string; notes?: string };
+
+export interface OrderItem {
+  productId: string | null;
+  name: BilingualText;
+  fixedSize: string;
+  unitPriceNis: number;
+  quantity: number;
+  lineTotalNis: number;
+}
+
+export interface Order {
+  id: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  friday: FridayDetails;
+  fulfillment: {
+    method: FulfillmentMethod;
+    delivery: {
+      street: BilingualText;
+      houseNumber: string;
+      apartment: string | null;
+      notes: string | null;
+    } | null;
+  };
+  contact: { name: string; email: string; phone: string };
+  locale: Locale;
+  isGuest: boolean;
+  items: OrderItem[];
+  subtotalNis: number;
+  deliveryFeeNis: number;
+  totalNis: number;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminOrder extends Order {
+  allowedStatusTransitions: OrderStatus[];
+}
+
+export interface CreateOrderInput {
+  items: { productId: string; quantity: number }[];
+  friday: string;
+  fulfillment: FulfillmentInput;
+  contactName: string;
+  contactPhone: string;
+  guestEmail?: string;
+  locale: Locale;
+}
+
+export interface UpdateOrderInput {
+  friday?: string;
+  fulfillment?: FulfillmentInput;
+}
+
+export function orderStatusKey(status: OrderStatus): string {
+  return `ORDERS.STATUS.${status}`;
+}
+
+export function paymentStatusKey(status: PaymentStatus): string {
+  return `ORDERS.PAYMENT.${status}`;
+}
+
+export function fulfillmentMethodKey(method: FulfillmentMethod): string {
+  return `ORDERS.METHOD.${method}`;
+}
+
+// Orders are identified by long IDs; a short suffix is enough to tell them apart on screen.
+export function shortOrderId(id: string): string {
+  return id.slice(-8).toUpperCase();
+}
