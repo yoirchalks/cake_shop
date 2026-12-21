@@ -27,6 +27,10 @@ export const ML_PER_VOLUME_UNIT: Partial<Record<IngredientUnit, number>> = {
   fl_oz: 29.5735295625,
 };
 
+export const VOLUME_UNITS = INGREDIENT_UNITS.filter(
+  (unit) => ML_PER_VOLUME_UNIT[unit] !== undefined,
+);
+
 export interface Product {
   id: string;
   nameEn: string;
@@ -103,18 +107,24 @@ export class AdminCatalogService {
 
   readonly usedIngredients = computed(() => {
     const densities = this.densities();
-    const byName = new Map<string, CommonIngredient & { recipeCount: number }>();
+    const byName = new Map<
+      string,
+      CommonIngredient & { recipeCount: number; volumeUnit: IngredientUnit | null }
+    >();
     for (const ingredient of Object.values(this.recipes()).flat()) {
       const key = ingredientKey(ingredient.nameEn);
       const existing = byName.get(key);
+      const volumeUnit = ML_PER_VOLUME_UNIT[ingredient.unit] ? ingredient.unit : null;
       if (existing) {
         existing.recipeCount++;
+        existing.volumeUnit ??= volumeUnit;
       } else {
         byName.set(key, {
           nameEn: ingredient.nameEn,
           nameHe: ingredient.nameHe,
           gramsPerCup: densities[key] ?? null,
           recipeCount: 1,
+          volumeUnit,
         });
       }
     }

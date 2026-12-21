@@ -3,17 +3,77 @@
   color: var(--color-text-muted);
 }
 
+table {
+  table-layout: fixed;
+  min-inline-size: 36rem;
+}
+
+.col-name {
+  inline-size: 40%;
+}
+
+.col-usage {
+  inline-size: 20%;
+}
+
+.col-density {
+  inline-size: 40%;
+}
+
+th,
+td {
+  text-align: start;
+  vertical-align: middle;
+}
+
+tbody th {
+  color: var(--color-text);
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+}
+
+.ingredient-en {
+  display: block;
+  font-weight: 700;
+}
+
 .ingredient-he {
   display: block;
   color: var(--color-text-muted);
   font-size: 0.875rem;
+  font-weight: 400;
 }
 
-input {
-  max-inline-size: 9rem;
+.density-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-input:focus-visible {
+.density-field input {
+  inline-size: 6.5rem;
+  flex: none;
+}
+
+.grams-per {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+select {
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.55rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+input:focus-visible,
+select:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

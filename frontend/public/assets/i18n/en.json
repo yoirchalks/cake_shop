@@ -101,14 +101,16 @@
     "INGREDIENTS": {
       "EYEBROW": "Production",
       "TITLE": "Ingredient densities",
-      "HINT": "Grams per cup are used to convert volume amounts to grams in every recipe.",
+      "HINT": "Set grams for any volume measure (tsp, tbsp, cup…); it is used to convert volume amounts to grams in every recipe.",
       "EMPTY": "Add ingredients to a recipe to set their density.",
       "INGREDIENT": "Ingredient",
       "USED_IN": "Used in",
       "RECIPE_COUNT": "{{count}} recipe(s)",
-      "DENSITY": "Grams per cup",
-      "DENSITY_LABEL": "Grams per cup for {{name}}",
-      "NOT_SET": "Not set"
+      "DENSITY": "Weight per measure",
+      "DENSITY_LABEL": "Grams per {{unit}} for {{name}}",
+      "NOT_SET": "Not set",
+      "GRAMS_PER": "g per",
+      "MEASURE_LABEL": "Measure for {{name}}"
     },
     "ACCOUNTING": {
       "EYEBROW": "Financial overview",

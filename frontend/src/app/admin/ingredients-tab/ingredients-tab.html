@@ -1,9 +1,4 @@
-<section
-  class="tab-panel"
-  id="panel-ingredients"
-  role="tabpanel"
-  aria-labelledby="tab-ingredients"
->
+<section class="tab-panel" id="panel-ingredients" role="tabpanel" aria-labelledby="tab-ingredients">
   <div class="section-heading">
     <div>
       <p class="eyebrow">{{ 'ADMIN.INGREDIENTS.EYEBROW' | translate }}</p>
@@ -15,6 +10,11 @@
   @if (ingredients().length) {
     <div class="table-card">
       <table>
+        <colgroup>
+          <col class="col-name" />
+          <col class="col-usage" />
+          <col class="col-density" />
+        </colgroup>
         <thead>
           <tr>
             <th scope="col">{{ 'ADMIN.INGREDIENTS.INGREDIENT' | translate }}</th>
@@ -25,25 +25,51 @@
         <tbody>
           @for (ingredient of ingredients(); track ingredient.nameEn) {
             <tr>
+              <th scope="row">
+                <span class="ingredient-en">{{ ingredient.nameEn }}</span>
+                <span class="ingredient-he" dir="rtl" lang="he">{{ ingredient.nameHe }}</span>
+              </th>
               <td>
-                <strong>{{ ingredient.nameEn }}</strong>
-                <span class="ingredient-he" dir="rtl">{{ ingredient.nameHe }}</span>
+                {{
+                  'ADMIN.INGREDIENTS.RECIPE_COUNT' | translate: { count: ingredient.recipeCount }
+                }}
               </td>
               <td>
-                {{ 'ADMIN.INGREDIENTS.RECIPE_COUNT' | translate: { count: ingredient.recipeCount } }}
-              </td>
-              <td>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  [value]="ingredient.gramsPerCup ?? ''"
-                  [placeholder]="'ADMIN.INGREDIENTS.NOT_SET' | translate"
-                  [attr.aria-label]="
-                    'ADMIN.INGREDIENTS.DENSITY_LABEL' | translate: { name: ingredient.nameEn }
-                  "
-                  (change)="setDensity(ingredient.nameEn, $event)"
-                />
+                <div class="density-field">
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputmode="decimal"
+                    [value]="ingredient.gramsPerMeasure ?? ''"
+                    [placeholder]="'ADMIN.INGREDIENTS.NOT_SET' | translate"
+                    [attr.aria-label]="
+                      'ADMIN.INGREDIENTS.DENSITY_LABEL'
+                        | translate
+                          : {
+                              name: ingredient.nameEn,
+                              unit: unitKey(ingredient.measure) | translate,
+                            }
+                    "
+                    (change)="setDensity(ingredient.nameEn, ingredient.measure, $event)"
+                  />
+                  <span class="grams-per" aria-hidden="true">
+                    {{ 'ADMIN.INGREDIENTS.GRAMS_PER' | translate }}
+                  </span>
+                  <select
+                    [value]="ingredient.measure"
+                    [attr.aria-label]="
+                      'ADMIN.INGREDIENTS.MEASURE_LABEL' | translate: { name: ingredient.nameEn }
+                    "
+                    (change)="setMeasure(ingredient.nameEn, $event)"
+                  >
+                    @for (measure of measures; track measure) {
+                      <option [value]="measure" [selected]="measure === ingredient.measure">
+                        {{ unitKey(measure) | translate }}
+                      </option>
+                    }
+                  </select>
+                </div>
               </td>
             </tr>
           }

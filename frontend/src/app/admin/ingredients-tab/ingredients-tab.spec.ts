@@ -45,6 +45,24 @@ describe('IngredientsTab', () => {
     expect(catalog.usedIngredients()[2].recipeCount).toBe(2);
     expect(densityInput(element, 0).value).toBe('122');
     expect(densityInput(element, 1).value).toBe('');
+    expect(densityInput(element, 2).value).toBe('4.73');
+  });
+
+  it('converts grams for the chosen measure to grams per cup', () => {
+    const { catalog, fixture, element } = createTab();
+    const select = element.querySelectorAll<HTMLSelectElement>('tbody select')[1];
+
+    select.value = 'tbsp';
+    select.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const input = densityInput(element, 1);
+    input.value = '10';
+    input.dispatchEvent(new Event('change'));
+    expect(catalog.densityOf('Dark chocolate')).toBe(160);
+
+    fixture.detectChanges();
+    expect(input.value).toBe('10');
   });
 
   it('sets, clears and rejects invalid densities', () => {
