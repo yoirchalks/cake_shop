@@ -1,74 +1,182 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { Observable } from 'rxjs';
 import { FileSelector } from '../../shared/components/file-selector/file-selector';
-import { AdminCatalogService } from '../admin-catalog.service';
+import { AdminProduct, AdminProductsService } from './admin-products.service';
+import { PanDiagram } from './pan-diagram/pan-diagram';
+import { findPanSize, PAN_SIZES, panSizeLabel } from './pan-sizes';
+
+// Must match the image types the API accepts.
+export const PRODUCT_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/avif';
+
+function emptyDraft() {
+  return {
+    nameEn: '',
+    nameHe: '',
+    descriptionEn: '',
+    descriptionHe: '',
+    ingredientEn: '',
+    ingredientHe: '',
+    allergenEn: '',
+    allergenHe: '',
+    price: null as number | null,
+  };
+}
 
 @Component({
   selector: 'app-products-tab',
-  imports: [FormsModule, TranslatePipe, FileSelector],
+  imports: [FormsModule, TranslatePipe, FileSelector, PanDiagram],
   templateUrl: './products-tab.html',
   styleUrls: ['../admin-panel.css', './products-tab.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductsTab {
+  private readonly api = inject(AdminProductsService);
+  private readonly translate = inject(TranslateService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly fileSelector = viewChild.required(FileSelector);
+
+  protected readonly imageTypes = PRODUCT_IMAGE_TYPES;
+  protected readonly panSizes = PAN_SIZES;
+  protected readonly panId = signal(PAN_SIZES[0].id);
+  protected readonly selectedPan = computed(
+    () => PAN_SIZES.find((pan) => pan.id === this.panId()) ?? PAN_SIZES[0],
+  );
+
+  private readonly productList = signal<AdminProduct[]>([]);
+  protected readonly products = computed(() =>
+    this.productList().map((product) => ({
+      ...product,
+      panKey: this.panKey(product.fixedSize),
+    })),
+  );
+
+  protected readonly loadFailed = signal(false);
   protected readonly imageError = signal(false);
+  protected readonly saving = signal(false);
+  protected readonly saveFailed = signal(false);
+  protected readonly busyId = signal<string | null>(null);
+  protected readonly actionFailed = signal(false);
 
-  private readonly catalog = inject(AdminCatalogService);
+  protected draft = emptyDraft();
+  private image: File | null = null;
 
-  protected readonly products = this.catalog.products.asReadonly();
+  constructor() {
+    this.loadProducts();
+  }
 
-  protected productDraft = {
-    nameEn: '',
-    nameHe: '',
-    imageUrl: '',
-    size: '',
-    price: null as number | null,
-  };
+  protected loadProducts(): void {
+    this.api
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (products) => {
+          this.productList.set(products);
+          this.loadFailed.set(false);
+        },
+        error: () => this.loadFailed.set(true),
+      });
+  }
+
+  protected panLabel(id: string): string {
+    const pan = PAN_SIZES.find((size) => size.id === id);
+    return pan ? panSizeLabel(pan) : '';
+  }
+
+  protected setPan(event: Event): void {
+    this.panId.set((event.target as HTMLSelectElement).value);
+  }
 
   protected onImageSelected(file: File): void {
-    this.imageError.set(false);
-    this.productDraft.imageUrl = '';
-
-    if (!file.type.startsWith('image/')) {
-      this.imageError.set(true);
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        this.productDraft.imageUrl = reader.result;
-      } else {
-        this.imageError.set(true);
-      }
-    };
-    reader.onerror = () => {
-      this.imageError.set(true);
-    };
-    reader.readAsDataURL(file);
+    const valid = PRODUCT_IMAGE_TYPES.split(',').includes(file.type);
+    this.image = valid ? file : null;
+    this.imageError.set(!valid);
   }
 
   protected addProduct(): void {
-    const { nameEn, nameHe, imageUrl, size, price } = this.productDraft;
+    const { price, ...rawFields } = this.draft;
+    const fields = { ...rawFields };
+    for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
+      fields[key] = fields[key].trim();
+    }
+    const image = this.image;
     if (
-      !nameEn.trim() ||
-      !nameHe.trim() ||
-      !imageUrl.trim() ||
-      !size.trim() ||
+      Object.values(fields).some((value) => !value) ||
+      !image ||
       price === null ||
-      price < 0
+      !Number.isInteger(price) ||
+      price <= 0 ||
+      this.saving()
     ) {
+      this.imageError.set(!image);
       return;
     }
 
-    this.catalog.addProduct({
-      nameEn: nameEn.trim(),
-      nameHe: nameHe.trim(),
-      imageUrl: imageUrl.trim(),
-      size: size.trim(),
-      price,
+    this.saving.set(true);
+    this.saveFailed.set(false);
+    this.api
+      .create({ ...fields, fixedSize: panSizeLabel(this.selectedPan()), priceNis: price }, image)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (product) => {
+          this.productList.update((products) => [...products, product]);
+          this.draft = emptyDraft();
+          this.image = null;
+          this.fileSelector().reset();
+          this.saving.set(false);
+        },
+        error: () => {
+          this.saveFailed.set(true);
+          this.saving.set(false);
+        },
+      });
+  }
+
+  protected toggleActive(product: AdminProduct): void {
+    this.runAction(product.id, this.api.setActive(product.id, !product.active), (updated) =>
+      this.productList.update((products) =>
+        products.map((item) => (item.id === updated.id ? updated : item)),
+      ),
+    );
+  }
+
+  protected deleteProduct(product: AdminProduct): void {
+    const question = this.translate.instant('ADMIN.PRODUCTS.DELETE_CONFIRM', {
+      name: product.name.en,
     });
-    this.productDraft = { nameEn: '', nameHe: '', imageUrl: '', size: '', price: null };
+    if (!confirm(question)) {
+      return;
+    }
+    this.runAction(product.id, this.api.remove(product.id), () =>
+      this.productList.update((products) => products.filter((item) => item.id !== product.id)),
+    );
+  }
+
+  private runAction<T>(id: string, request: Observable<T>, onDone: (result: T) => void): void {
+    this.busyId.set(id);
+    this.actionFailed.set(false);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: onDone,
+      error: () => {
+        this.actionFailed.set(true);
+        this.busyId.set(null);
+      },
+      complete: () => this.busyId.set(null),
+    });
+  }
+
+  private panKey(fixedSize: string): string | null {
+    const pan = findPanSize(fixedSize);
+    return pan ? `ADMIN.PRODUCTS.PAN.SIZES.${pan.id}` : null;
   }
 }

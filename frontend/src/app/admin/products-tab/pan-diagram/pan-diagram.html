@@ -1,0 +1,98 @@
+@let panSize = pan();
+@let box = layout();
+<svg
+  class="pan-diagram"
+  role="img"
+  dir="ltr"
+  [attr.viewBox]="'0 0 260 ' + box.viewHeight"
+  [attr.aria-label]="
+    'ADMIN.PRODUCTS.PAN.DIAGRAM_LABEL'
+      | translate
+        : {
+            pan: 'ADMIN.PRODUCTS.PAN.SIZES.' + panSize.id | translate,
+            length: panSize.lengthCm,
+            width: panSize.widthCm,
+            height: panSize.heightCm,
+          }
+  "
+>
+  @if (panSize.shape === 'rect') {
+    <rect
+      class="pan-shape"
+      [attr.x]="originX"
+      [attr.y]="originY"
+      [attr.width]="box.length"
+      [attr.height]="box.width"
+      rx="5"
+    />
+    <line
+      class="dimension"
+      [attr.x1]="originX - 12"
+      [attr.y1]="originY"
+      [attr.x2]="originX - 12"
+      [attr.y2]="originY + box.width"
+    />
+    <text
+      class="dimension-text"
+      [attr.x]="originX - 16"
+      [attr.y]="box.centerY"
+      text-anchor="end"
+      dominant-baseline="middle"
+    >
+      {{ panSize.widthCm }}
+    </text>
+  } @else {
+    <circle
+      class="pan-shape"
+      [attr.cx]="box.centerX"
+      [attr.cy]="box.centerY"
+      [attr.r]="box.radius"
+    />
+    @if (panSize.shape === 'ring') {
+      <circle
+        class="pan-hole"
+        [attr.cx]="box.centerX"
+        [attr.cy]="box.centerY"
+        [attr.r]="box.radius * 0.3"
+      />
+    }
+    <line
+      class="dimension"
+      [attr.x1]="box.centerX - box.radius"
+      [attr.y1]="box.centerY"
+      [attr.x2]="box.centerX + box.radius"
+      [attr.y2]="box.centerY"
+    />
+  }
+
+  <rect
+    class="ruler"
+    [attr.x]="originX"
+    [attr.y]="box.rulerY"
+    [attr.width]="box.length"
+    [attr.height]="rulerHeight"
+  />
+  @for (tick of box.ticks; track tick.x) {
+    <line
+      class="tick"
+      [attr.x1]="tick.x"
+      [attr.y1]="box.rulerY"
+      [attr.x2]="tick.x"
+      [attr.y2]="box.rulerY + (tick.major ? 9 : 5)"
+    />
+    @if (tick.label !== null) {
+      <text class="tick-text" [attr.x]="tick.x" [attr.y]="box.rulerY + 14" text-anchor="middle">
+        {{ tick.label }}
+      </text>
+    }
+  }
+
+  <text class="caption" [attr.x]="originX" [attr.y]="box.rulerY + rulerHeight + 16">
+    @if (panSize.shape === 'rect') {
+      {{ panSize.lengthCm }} × {{ panSize.widthCm }} {{ 'ADMIN.PRODUCTS.PAN.CM' | translate }}
+    } @else {
+      Ø {{ panSize.widthCm }} {{ 'ADMIN.PRODUCTS.PAN.CM' | translate }}
+    }
+    · {{ 'ADMIN.PRODUCTS.PAN.HEIGHT' | translate: { height: panSize.heightCm } }}
+  </text>
+</svg>

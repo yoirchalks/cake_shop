@@ -9,68 +9,177 @@
   <div class="content-grid">
     <form class="form-card" (ngSubmit)="addProduct()">
       <h3>{{ 'ADMIN.PRODUCTS.ADD_TITLE' | translate }}</h3>
-      <label>
-        <span>{{ 'ADMIN.PRODUCTS.NAME_EN' | translate }}</span>
-        <input name="nameEn" [(ngModel)]="productDraft.nameEn" required />
-      </label>
-      <label>
-        <span>{{ 'ADMIN.PRODUCTS.NAME_HE' | translate }}</span>
-        <input name="nameHe" [(ngModel)]="productDraft.nameHe" dir="rtl" required />
-      </label>
+      <div class="field-row">
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.NAME_EN' | translate }}</span>
+          <input name="nameEn" [(ngModel)]="draft.nameEn" required />
+        </label>
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.NAME_HE' | translate }}</span>
+          <input name="nameHe" [(ngModel)]="draft.nameHe" dir="rtl" required />
+        </label>
+      </div>
+      <div class="field-row">
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.DESCRIPTION_EN' | translate }}</span>
+          <textarea
+            name="descriptionEn"
+            rows="3"
+            [(ngModel)]="draft.descriptionEn"
+            required
+          ></textarea>
+        </label>
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.DESCRIPTION_HE' | translate }}</span>
+          <textarea
+            name="descriptionHe"
+            rows="3"
+            dir="rtl"
+            [(ngModel)]="draft.descriptionHe"
+            required
+          ></textarea>
+        </label>
+      </div>
+      <div class="field-row">
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.INGREDIENTS_EN' | translate }}</span>
+          <textarea
+            name="ingredientEn"
+            rows="2"
+            [(ngModel)]="draft.ingredientEn"
+            required
+          ></textarea>
+        </label>
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.INGREDIENTS_HE' | translate }}</span>
+          <textarea
+            name="ingredientHe"
+            rows="2"
+            dir="rtl"
+            [(ngModel)]="draft.ingredientHe"
+            required
+          ></textarea>
+        </label>
+      </div>
+      <div class="field-row">
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.ALLERGENS_EN' | translate }}</span>
+          <input name="allergenEn" [(ngModel)]="draft.allergenEn" required />
+        </label>
+        <label>
+          <span>{{ 'ADMIN.PRODUCTS.ALLERGENS_HE' | translate }}</span>
+          <input name="allergenHe" [(ngModel)]="draft.allergenHe" dir="rtl" required />
+        </label>
+      </div>
       <app-file-selector
         [label]="'ADMIN.PRODUCTS.IMAGE_URL' | translate"
-        name="imageUrl"
-        accept="image/*"
+        name="image"
+        [accept]="imageTypes"
         [required]="true"
         (fileSelected)="onImageSelected($event)"
       />
       @if (imageError()) {
-        <p role="alert">
-          {{ 'ADMIN.PRODUCTS.IMAGE_ERROR' | translate }}
-        </p>
+        <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.IMAGE_ERROR' | translate }}</p>
       }
-      <div class="field-row">
+      <div class="pan-field">
         <label>
           <span>{{ 'ADMIN.PRODUCTS.SIZE' | translate }}</span>
-          <input name="size" [(ngModel)]="productDraft.size" required />
+          <select name="pan" [value]="panId()" (change)="setPan($event)">
+            @for (pan of panSizes; track pan.id) {
+              <option [value]="pan.id" [selected]="pan.id === panId()">
+                {{ 'ADMIN.PRODUCTS.PAN.SIZES.' + pan.id | translate }} · {{ panLabel(pan.id) }}
+              </option>
+            }
+          </select>
         </label>
-        <label>
-          <span>{{ 'ADMIN.PRODUCTS.PRICE' | translate }}</span>
-          <input
-            name="price"
-            type="number"
-            min="0"
-            step="1"
-            [(ngModel)]="productDraft.price"
-            required
-          />
-        </label>
+        <app-pan-diagram [pan]="selectedPan()" />
+        <p class="hint">{{ 'ADMIN.PRODUCTS.PAN.HINT' | translate }}</p>
       </div>
-      <button type="submit" class="primary-button">
+      <label>
+        <span>{{ 'ADMIN.PRODUCTS.PRICE' | translate }}</span>
+        <input name="price" type="number" min="1" step="1" [(ngModel)]="draft.price" required />
+      </label>
+      <button type="submit" class="primary-button" [disabled]="saving()">
         {{ 'ADMIN.PRODUCTS.ADD_BUTTON' | translate }}
       </button>
+      @if (saveFailed()) {
+        <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.SAVE_ERROR' | translate }}</p>
+      }
     </form>
 
     <div class="list-card">
       <h3>{{ 'ADMIN.PRODUCTS.CATALOG' | translate }}</h3>
+      @if (loadFailed()) {
+        <p class="error" role="alert">
+          {{ 'ADMIN.PRODUCTS.LOAD_ERROR' | translate }}
+          <button type="button" class="secondary-button" (click)="loadProducts()">
+            {{ 'ADMIN.PRODUCTS.RETRY' | translate }}
+          </button>
+        </p>
+      }
+      @if (actionFailed()) {
+        <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.ACTION_ERROR' | translate }}</p>
+      }
       @for (product of products(); track product.id) {
-        <article class="list-item">
+        <article class="list-item" [class.inactive]="!product.active">
           <img
             class="product-image"
             [src]="product.imageUrl"
-            [attr.alt]="product.nameEn"
+            [attr.alt]="product.name.en"
             width="72"
             height="72"
           />
-          <div>
-            <strong>{{ product.nameEn }}</strong>
-            <span dir="rtl">{{ product.nameHe }}</span>
+          <div class="product-info">
+            <strong>{{ product.name.en }}</strong>
+            <span lang="he"
+              ><bdi>{{ product.name.he }}</bdi></span
+            >
+            <span>
+              @if (product.panKey) {
+                {{ product.panKey | translate }} ·
+              }
+              <bdi>{{ product.fixedSize }}</bdi>
+            </span>
+            @if (!product.active) {
+              <span class="status">{{ 'ADMIN.PRODUCTS.INACTIVE' | translate }}</span>
+            }
           </div>
           <div class="item-meta">
-            <span>{{ product.size }}</span>
-            <strong>₪{{ product.price }}</strong>
+            <strong>₪{{ product.priceNis }}</strong>
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="busyId() === product.id"
+              [attr.aria-label]="
+                (product.active
+                  ? 'ADMIN.PRODUCTS.DEACTIVATE_LABEL'
+                  : 'ADMIN.PRODUCTS.ACTIVATE_LABEL'
+                ) | translate: { name: product.name.en }
+              "
+              (click)="toggleActive(product)"
+            >
+              {{
+                (product.active ? 'ADMIN.PRODUCTS.DEACTIVATE' : 'ADMIN.PRODUCTS.ACTIVATE')
+                  | translate
+              }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button delete-button"
+              [disabled]="busyId() === product.id"
+              [attr.aria-label]="
+                'ADMIN.PRODUCTS.DELETE_LABEL' | translate: { name: product.name.en }
+              "
+              (click)="deleteProduct(product)"
+            >
+              {{ 'ADMIN.PRODUCTS.DELETE' | translate }}
+            </button>
           </div>
         </article>
+      } @empty {
+        @if (!loadFailed()) {
+          <p class="hint">{{ 'ADMIN.PRODUCTS.EMPTY' | translate }}</p>
+        }
       }
     </div>
   </div>
