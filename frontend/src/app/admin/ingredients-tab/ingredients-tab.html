@@ -10,11 +10,6 @@
   @if (ingredients().length) {
     <div class="table-card">
       <table>
-        <colgroup>
-          <col class="col-name" />
-          <col class="col-usage" />
-          <col class="col-density" />
-        </colgroup>
         <thead>
           <tr>
             <th scope="col">{{ 'ADMIN.INGREDIENTS.INGREDIENT' | translate }}</th>
@@ -27,7 +22,9 @@
             <tr>
               <th scope="row">
                 <span class="ingredient-en">{{ ingredient.nameEn }}</span>
-                <span class="ingredient-he" dir="rtl" lang="he">{{ ingredient.nameHe }}</span>
+                <span class="ingredient-he" lang="he"
+                  ><bdi>{{ ingredient.nameHe }}</bdi></span
+                >
               </th>
               <td>
                 {{

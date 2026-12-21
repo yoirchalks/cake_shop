@@ -9,7 +9,9 @@
     />
     <div class="product-names">
       <h3>{{ product().nameEn }}</h3>
-      <span dir="rtl">{{ product().nameHe }}</span>
+      <span lang="he"
+        ><bdi>{{ product().nameHe }}</bdi></span
+      >
     </div>
     <span class="size">{{ 'ADMIN.RECIPES.PER_CAKE' | translate: { size: product().size } }}</span>
   </header>
@@ -30,7 +32,9 @@
           <tr>
             <td>
               <strong>{{ ingredient.nameEn }}</strong>
-              <span class="ingredient-he" dir="rtl">{{ ingredient.nameHe }}</span>
+              <span class="ingredient-he" lang="he"
+                ><bdi>{{ ingredient.nameHe }}</bdi></span
+              >
             </td>
             <td>
               {{ ingredient.quantity }} {{ unitKey(ingredient.unit) | translate }}

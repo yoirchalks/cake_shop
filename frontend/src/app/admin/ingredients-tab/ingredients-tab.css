@@ -3,27 +3,21 @@
   color: var(--color-text-muted);
 }
 
-table {
-  table-layout: fixed;
-  min-inline-size: 36rem;
-}
-
-.col-name {
-  inline-size: 40%;
-}
-
-.col-usage {
-  inline-size: 20%;
-}
-
-.col-density {
-  inline-size: 40%;
-}
-
 th,
 td {
   text-align: start;
   vertical-align: middle;
+}
+
+th,
+td {
+  inline-size: 1%;
+  white-space: nowrap;
+}
+
+th:last-child,
+td:last-child {
+  inline-size: auto;
 }
 
 tbody th {
@@ -31,7 +25,6 @@ tbody th {
   font-size: 1rem;
   letter-spacing: normal;
   text-transform: none;
-  white-space: normal;
 }
 
 .ingredient-en {
