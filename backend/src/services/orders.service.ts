@@ -1,0 +1,176 @@
+import type { FulfillmentMethod, Prisma } from '@prisma/client';
+import { prisma } from '../lib/prisma.js';
+import { env } from '../config/env.js';
+import { HTTP_BAD_REQUEST, HTTP_CONFLICT, HTTP_NOT_FOUND, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
+import { dbDateToIso, fridayToDbDate, isFridayStillOpen, isOrderableFriday } from '../domain/friday.js';
+import {
+  CUSTOMER_CANCELLABLE_STATUSES,
+  FRIDAY_CHANGEABLE_STATUSES,
+  FULFILLMENT_CHANGEABLE_STATUSES,
+} from '../domain/orderStatus.js';
+import { computeOrderTotals } from '../domain/pricing.js';
+import { ApiError } from '../utils/apiError.js';
+import { ORDER_INCLUDE, toOrder, type OrderWithRelations } from '../utils/orderMappers.js';
+import { ownsOrder, type OrderCaller } from '../utils/orderCaller.js';
+import { isPickupConfigured } from './fulfillment.service.js';
+import type { OrderDto } from '../types/order.js';
+import type { CreateOrderInput, FulfillmentInput, UpdateOrderInput } from '../vals/order.js';
+
+type DeliveryFields = Pick<
+  Prisma.OrderUncheckedCreateInput,
+  'fulfillmentMethod' | 'deliveryStreetId' | 'deliveryStreetEn' | 'deliveryStreetHe' | 'deliveryHouseNo' | 'deliveryApartment' | 'deliveryNotes'
+>;
+
+function notFound(): ApiError {
+  // Same 404 whether missing or someone else's, so order IDs can't be probed.
+  return new ApiError(HTTP_NOT_FOUND, 'NOT_FOUND', 'Order not found');
+}
+
+function fridayUnavailable(): ApiError {
+  return new ApiError(HTTP_CONFLICT, 'FRIDAY_UNAVAILABLE', 'Orders for that Friday are closed or not yet open');
+}
+
+function orderLocked(): ApiError {
+  return new ApiError(HTTP_CONFLICT, 'ORDER_LOCKED', 'This order can no longer be changed');
+}
+
+async function resolveFulfillment(fulfillment: FulfillmentInput): Promise<DeliveryFields> {
+  if (fulfillment.method === 'pickup') {
+    if (!isPickupConfigured()) {
+      throw new ApiError(HTTP_SERVICE_UNAVAILABLE, 'PICKUP_UNAVAILABLE', 'Pickup is not available yet');
+    }
+    return {
+      fulfillmentMethod: 'pickup',
+      deliveryStreetId: null,
+      deliveryStreetEn: null,
+      deliveryStreetHe: null,
+      deliveryHouseNo: null,
+      deliveryApartment: null,
+      deliveryNotes: null,
+    };
+  }
+
+  // Only streets on the admin-managed Gilo list are deliverable.
+  const street = await prisma.deliveryStreet.findFirst({ where: { id: fulfillment.streetId, active: true } });
+  if (!street) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'OUTSIDE_DELIVERY_AREA', 'Delivery is available only in Gilo');
+  }
+  return {
+    fulfillmentMethod: 'delivery',
+    deliveryStreetId: street.id,
+    deliveryStreetEn: street.nameEn,
+    deliveryStreetHe: street.nameHe,
+    deliveryHouseNo: fulfillment.houseNumber,
+    deliveryApartment: fulfillment.apartment || null,
+    deliveryNotes: fulfillment.notes || null,
+  };
+}
+
+function mergeItems(items: CreateOrderInput['items']): Map<string, number> {
+  const quantities = new Map<string, number>();
+  for (const item of items) {
+    quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
+  }
+  return quantities;
+}
+
+async function loadOwned(caller: OrderCaller, orderId: string): Promise<OrderWithRelations> {
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: ORDER_INCLUDE });
+  if (!order || !ownsOrder(order, caller)) throw notFound();
+  return order;
+}
+
+export async function create(caller: OrderCaller, input: CreateOrderInput, now = new Date()): Promise<OrderDto> {
+  if (!isOrderableFriday(input.friday, now)) throw fridayUnavailable();
+
+  const user = caller.userId ? await prisma.user.findUniqueOrThrow({ where: { id: caller.userId } }) : null;
+  const contactName = input.contactName ?? user?.fullName;
+  const contactPhone = input.contactPhone ?? user?.phone;
+  if (!contactName || !contactPhone) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'VALIDATION_ERROR', 'Contact name and phone are required');
+  }
+
+  const quantities = mergeItems(input.items);
+  const products = await prisma.cakeProduct.findMany({ where: { id: { in: [...quantities.keys()] }, active: true } });
+  if (products.length !== quantities.size) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'PRODUCT_NOT_FOUND', 'One or more cakes are unavailable');
+  }
+
+  // Snapshot per line so history is stable if the product later changes.
+  const lines = products.map((product) => ({
+    productId: product.id,
+    nameEn: product.nameEn,
+    nameHe: product.nameHe,
+    fixedSize: product.fixedSize,
+    unitPriceNis: product.priceNis,
+    quantity: quantities.get(product.id) ?? 0,
+  }));
+  const fulfillment = await resolveFulfillment(input.fulfillment);
+  const totals = computeOrderTotals(lines, fulfillment.fulfillmentMethod as FulfillmentMethod, env.DELIVERY_FEE_NIS);
+
+  const order = await prisma.order.create({
+    data: {
+      userId: caller.userId,
+      guestEmail: caller.guestEmail,
+      contactName,
+      contactPhone,
+      preferredLocale: input.locale ?? user?.locale ?? 'en',
+      selectedFriday: fridayToDbDate(input.friday),
+      ...fulfillment,
+      ...totals,
+      items: { create: lines },
+    },
+    include: ORDER_INCLUDE,
+  });
+  return toOrder(order);
+}
+
+export async function listForUser(userId: string): Promise<OrderDto[]> {
+  const orders = await prisma.order.findMany({
+    where: { userId },
+    include: ORDER_INCLUDE,
+    orderBy: { createdAt: 'desc' },
+  });
+  return orders.map(toOrder);
+}
+
+export async function getForCaller(caller: OrderCaller, orderId: string): Promise<OrderDto> {
+  return toOrder(await loadOwned(caller, orderId));
+}
+
+export async function update(caller: OrderCaller, orderId: string, input: UpdateOrderInput, now = new Date()): Promise<OrderDto> {
+  const order = await loadOwned(caller, orderId);
+  // Changes after the current Friday's cutoff are refused, like new orders.
+  if (!isFridayStillOpen(dbDateToIso(order.selectedFriday), now)) throw orderLocked();
+
+  const data: Prisma.OrderUncheckedUpdateManyInput = {};
+  if (input.friday !== undefined) {
+    if (!FRIDAY_CHANGEABLE_STATUSES.includes(order.status)) throw orderLocked();
+    if (!isOrderableFriday(input.friday, now)) throw fridayUnavailable();
+    data.selectedFriday = fridayToDbDate(input.friday);
+  }
+  if (input.fulfillment !== undefined) {
+    // The fee can change the total, which is fixed once payment is made.
+    if (!FULFILLMENT_CHANGEABLE_STATUSES.includes(order.status)) throw orderLocked();
+    const fulfillment = await resolveFulfillment(input.fulfillment);
+    Object.assign(data, fulfillment, computeOrderTotals(order.items, input.fulfillment.method, env.DELIVERY_FEE_NIS));
+  }
+
+  // Conditional on the state we checked, so a concurrent payment can't slip in between.
+  const updated = await prisma.order.updateMany({
+    where: { id: order.id, status: order.status, paymentStatus: order.paymentStatus },
+    data,
+  });
+  if (updated.count !== 1) throw orderLocked();
+  return getForCaller(caller, orderId);
+}
+
+export async function cancel(caller: OrderCaller, orderId: string): Promise<OrderDto> {
+  const order = await loadOwned(caller, orderId);
+  const updated = await prisma.order.updateMany({
+    where: { id: order.id, status: { in: [...CUSTOMER_CANCELLABLE_STATUSES] }, paymentStatus: { not: 'approved' } },
+    data: { status: 'cancelled' },
+  });
+  if (updated.count !== 1) throw orderLocked();
+  return getForCaller(caller, orderId);
+}

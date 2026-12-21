@@ -1,0 +1,52 @@
+import type { Prisma } from '@prisma/client';
+import { prisma } from '../lib/prisma.js';
+import { HTTP_CONFLICT, HTTP_NOT_FOUND } from '../constants/http.js';
+import { fridayToDbDate } from '../domain/friday.js';
+import { canAdminTransition } from '../domain/orderStatus.js';
+import { ApiError } from '../utils/apiError.js';
+import { ORDER_INCLUDE, toAdminOrder } from '../utils/orderMappers.js';
+import type { AdminOrderDto } from '../types/order.js';
+import type { AdminOrderFilter, UpdateOrderStatusInput } from '../vals/order.js';
+
+export async function list(filter: AdminOrderFilter): Promise<AdminOrderDto[]> {
+  const where: Prisma.OrderWhereInput = {
+    selectedFriday: filter.friday ? fridayToDbDate(filter.friday) : undefined,
+    status: filter.status,
+    paymentStatus: filter.paymentStatus,
+    fulfillmentMethod: filter.fulfillmentMethod,
+  };
+  const orders = await prisma.order.findMany({
+    where,
+    include: ORDER_INCLUDE,
+    orderBy: [{ selectedFriday: 'asc' }, { createdAt: 'asc' }],
+  });
+  return orders.map(toAdminOrder);
+}
+
+export async function get(orderId: string): Promise<AdminOrderDto> {
+  const order = await prisma.order.findUnique({ where: { id: orderId }, include: ORDER_INCLUDE });
+  if (!order) throw new ApiError(HTTP_NOT_FOUND, 'NOT_FOUND', 'Order not found');
+  return toAdminOrder(order);
+}
+
+export async function updateStatus(orderId: string, input: UpdateOrderStatusInput): Promise<AdminOrderDto> {
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) throw new ApiError(HTTP_NOT_FOUND, 'NOT_FOUND', 'Order not found');
+  if (!canAdminTransition(order.status, input.status, order.fulfillmentMethod)) {
+    throw new ApiError(
+      HTTP_CONFLICT,
+      'INVALID_STATUS_TRANSITION',
+      `Cannot move an order from ${order.status} to ${input.status}`,
+    );
+  }
+
+  // Conditional on the status we validated, so concurrent updates can't skip a step.
+  const updated = await prisma.order.updateMany({
+    where: { id: orderId, status: order.status },
+    data: { status: input.status },
+  });
+  if (updated.count !== 1) {
+    throw new ApiError(HTTP_CONFLICT, 'ORDER_CHANGED', 'The order changed; reload and try again');
+  }
+  return get(orderId);
+}
