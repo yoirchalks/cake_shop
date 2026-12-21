@@ -24,6 +24,7 @@ router.get('/products', adminController.listProducts);
 router.post('/products', productImageUpload, validateMultipartPayload(productInputSchema), adminController.createProduct);
 router.put('/products/:id', productImageUpload, validateMultipartPayload(productUpdateSchema), adminController.updateProduct);
 router.patch('/products/:id/active', validateBody(productActiveSchema), adminController.setProductActive);
+router.delete('/products/:id', adminController.deleteProduct);
 router.get('/products/:id/recipe', adminController.getRecipe);
 router.put('/products/:id/recipe', validateBody(recipeInputSchema), adminController.replaceRecipe);
 

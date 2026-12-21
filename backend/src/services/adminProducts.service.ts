@@ -71,7 +71,16 @@ export async function update(
   }
 }
 
-// Products are deactivated, never deleted, so order history and recipes stay intact.
 export async function setActive(id: string, active: boolean): Promise<AdminProductDto> {
   return toAdminProduct(await prisma.cakeProduct.update({ where: { id }, data: { active } }));
+}
+
+// Order items keep their name and price snapshot; the recipe is removed with the product.
+export async function remove(id: string): Promise<void> {
+  const existing = await prisma.cakeProduct.findUnique({ where: { id } });
+  if (!existing) {
+    throw new ApiError(HTTP_NOT_FOUND, 'NOT_FOUND', 'Product not found');
+  }
+  await prisma.cakeProduct.delete({ where: { id } });
+  await removeUpload(existing.imageUrl);
 }
