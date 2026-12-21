@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AuthService } from '../shared/services/auth.service';
+import { ADMIN_LOGIN_PATH } from './admin.guard';
 import { AccountingTab } from './accounting-tab/accounting-tab';
 import { IngredientsTab } from './ingredients-tab/ingredients-tab';
 import { OrdersTab } from './orders-tab/orders-tab';
@@ -16,6 +19,9 @@ type AdminTab = 'orders' | 'products' | 'recipes' | 'ingredients' | 'accounting'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Admin {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
   protected readonly activeTab = signal<AdminTab>('orders');
 
   protected readonly tabs: AdminTab[] = [
@@ -28,5 +34,9 @@ export class Admin {
 
   protected selectTab(tab: AdminTab): void {
     this.activeTab.set(tab);
+  }
+
+  protected logout(): void {
+    this.auth.logout().subscribe(() => void this.router.navigateByUrl(ADMIN_LOGIN_PATH));
   }
 }

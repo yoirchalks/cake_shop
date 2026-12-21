@@ -4,7 +4,12 @@
       <p class="eyebrow">{{ 'ADMIN.EYEBROW' | translate }}</p>
       <h1>{{ 'ADMIN.TITLE' | translate }}</h1>
     </div>
-    <p class="admin-date">{{ 'ADMIN.DATE' | translate }}</p>
+    <div class="admin-header-actions">
+      <p class="admin-date">{{ 'ADMIN.DATE' | translate }}</p>
+      <button type="button" class="logout-button" (click)="logout()">
+        {{ 'ADMIN.LOGOUT' | translate }}
+      </button>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist" [attr.aria-label]="'ADMIN.TABS_LABEL' | translate">

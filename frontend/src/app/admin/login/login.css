@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  min-height: calc(100vh - 4.5rem);
+  background: var(--color-background);
+}
+
+.login-page {
+  display: grid;
+  place-items: center;
+  width: min(28rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: clamp(2rem, 8vw, 5rem);
+}
+
+.login-card {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  padding: clamp(1.5rem, 5vw, 2.25rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.1;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.55rem;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--color-primary);
+}
+
+.field-error,
+.form-error {
+  margin: -0.5rem 0 0;
+  color: var(--color-primary-hover);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.form-error {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.55rem;
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.primary-button {
+  min-height: 2.75rem;
+  margin-block-start: 0.5rem;
+  padding-inline: 1.1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.55rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:hover:not(:disabled) {
+  border-color: var(--color-primary-hover);
+  background: var(--color-primary-hover);
+}
+
+.primary-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+input:focus-visible,
+.primary-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

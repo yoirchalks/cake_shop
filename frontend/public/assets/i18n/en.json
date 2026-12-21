@@ -152,10 +152,28 @@
         "DISCARD": "Discard",
         "ADD_TO_ACCOUNTING": "Add selected to accounting"
       }
-    }
+    },
+    "LOGOUT": "Log out"
   },
   "FILE_SELECTOR": {
     "CHOOSE": "Choose file",
     "NO_FILE": "No file chosen"
+  },
+  "LOGIN": {
+    "EYEBROW": "Shop management",
+    "TITLE": "Admin login",
+    "EMAIL": "Email",
+    "PASSWORD": "Password",
+    "SUBMIT": "Log in",
+    "SUBMITTING": "Logging in…",
+    "ERRORS": {
+      "EMAIL_REQUIRED": "Enter your email.",
+      "EMAIL_INVALID": "Enter a valid email address.",
+      "PASSWORD_REQUIRED": "Enter your password.",
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "NOT_ADMIN": "This account does not have admin access.",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
+      "GENERIC": "Could not log in. Please try again."
+    }
   }
 }
