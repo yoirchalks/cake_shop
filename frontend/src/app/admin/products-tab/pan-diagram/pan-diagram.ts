@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { PanSize } from '../pan-sizes';
+import { PanSize } from '../../../shared/pan-sizes';
 
 const DRAW_WIDTH = 180;
 const DRAW_HEIGHT = 110;

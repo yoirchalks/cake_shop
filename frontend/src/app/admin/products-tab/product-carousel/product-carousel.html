@@ -1,16 +1,13 @@
 <section class="catalog" aria-roledescription="carousel" aria-labelledby="catalog-title">
   <div class="catalog-header">
     <h3 id="catalog-title">{{ 'ADMIN.PRODUCTS.CATALOG' | translate }}</h3>
-    <div class="filters">
-      <label class="search">
-        <span class="visually-hidden">{{ 'ADMIN.PRODUCTS.SEARCH' | translate }}</span>
-        <input
-          type="search"
-          [value]="query()"
-          [attr.placeholder]="'ADMIN.PRODUCTS.SEARCH_PLACEHOLDER' | translate"
-          (input)="setQuery($event)"
-        />
-      </label>
+    <app-catalog-filters
+      [products]="products()"
+      [query]="query()"
+      [size]="size()"
+      (queryChange)="setQuery($event)"
+      (sizeChange)="setSize($event)"
+    >
       <label>
         <span class="visually-hidden">{{ 'ADMIN.PRODUCTS.STATUS_FILTER' | translate }}</span>
         <select (change)="setStatus($event)">
@@ -25,23 +22,7 @@
           </option>
         </select>
       </label>
-      <label>
-        <span class="visually-hidden">{{ 'ADMIN.PRODUCTS.SIZE_FILTER' | translate }}</span>
-        <select (change)="setSize($event)">
-          <option value="" [selected]="!size()">{{ 'ADMIN.PRODUCTS.SIZE_ALL' | translate }}</option>
-          @for (panId of sizeOptions().pans; track panId) {
-            <option [value]="panId" [selected]="size() === panId">
-              {{ 'ADMIN.PRODUCTS.PAN.SIZES.' + panId | translate }}
-            </option>
-          }
-          @if (sizeOptions().hasOther) {
-            <option [value]="otherSize" [selected]="size() === otherSize">
-              {{ 'ADMIN.PRODUCTS.SIZE_OTHER' | translate }}
-            </option>
-          }
-        </select>
-      </label>
-    </div>
+    </app-catalog-filters>
   </div>
 
   @if (view(); as slide) {
@@ -97,7 +78,7 @@
           <div class="tags">
             <span class="tag">
               @if (product.panId) {
-                {{ 'ADMIN.PRODUCTS.PAN.SIZES.' + product.panId | translate }} ·
+                {{ 'PAN_SIZES.' + product.panId | translate }} ·
               }
               <bdi>{{ product.fixedSize }}</bdi>
             </span>

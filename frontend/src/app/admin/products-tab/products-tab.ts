@@ -17,7 +17,7 @@ import { AllergenEditor } from './allergen-editor/allergen-editor';
 import { emptyAllergens, normalizeAllergens } from './allergen-settings';
 import { PanDiagram } from './pan-diagram/pan-diagram';
 import { CatalogProduct, ProductCarousel } from './product-carousel/product-carousel';
-import { findPanSize, PAN_SIZES, panSizeLabel } from './pan-sizes';
+import { findPanSize, PAN_SIZES, panSizeLabel } from '../../shared/pan-sizes';
 
 // Must match the image types the API accepts.
 export const PRODUCT_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/avif';

@@ -15,13 +15,6 @@ h3 {
   margin: 0;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-input,
 select {
   min-height: 2.5rem;
   padding-inline: 0.75rem;
@@ -30,11 +23,6 @@ select {
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
-}
-
-.search input {
-  inline-size: 14rem;
-  border-radius: 999px;
 }
 
 .stage {
@@ -290,7 +278,6 @@ button:disabled {
   text-align: center;
 }
 
-input:focus-visible,
 select:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -332,9 +319,5 @@ button:focus-visible {
   .feature-image {
     min-block-size: 0;
     aspect-ratio: 4 / 3;
-  }
-
-  .search input {
-    inline-size: 100%;
   }
 }

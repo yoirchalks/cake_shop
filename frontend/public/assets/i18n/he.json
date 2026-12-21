@@ -99,32 +99,14 @@
         "CM": "ס״מ",
         "HEIGHT": "גובה {{height}} ס״מ",
         "HINT": "מידות התבניות החד־פעמיות משוערות; השרטוט בקנה מידה עם סרגל בסנטימטרים.",
-        "DIAGRAM_LABEL": "{{pan}}: {{length}} על {{width}} ס״מ, גובה {{height}} ס״מ",
-        "SIZES": {
-          "english-cake": "תבנית אינגליש קייק",
-          "small-english-cake": "תבנית אינגליש קייק קטנה",
-          "round-20": "עגולה 20 ס״מ",
-          "round-22": "עגולה 22 ס״מ",
-          "round-24": "עגולה 24 ס״מ",
-          "round-26": "עגולה 26 ס״מ",
-          "round-30": "עגולה 12 אינץ׳ (30 ס״מ)",
-          "kugelhopf": "קוגלהוף",
-          "square-22": "מרובעת",
-          "rect-medium": "מלבנית בינונית",
-          "rect-large": "מלבנית גדולה"
-        }
+        "DIAGRAM_LABEL": "{{pan}}: {{length}} על {{width}} ס״מ, גובה {{height}} ס״מ"
       },
       "PREVIOUS": "המוצרים הקודמים",
       "NEXT": "המוצרים הבאים",
-      "SEARCH": "חיפוש מוצרים",
-      "SEARCH_PLACEHOLDER": "חיפוש לפי שם או גודל…",
       "STATUS_FILTER": "סינון לפי סטטוס",
       "STATUS_ALL": "כל הסטטוסים",
       "STATUS_ACTIVE": "פעילים",
       "STATUS_INACTIVE": "מוסתרים",
-      "SIZE_FILTER": "סינון לפי גודל תבנית",
-      "SIZE_ALL": "כל הגדלים",
-      "SIZE_OTHER": "גדלים אחרים",
       "NO_MATCHES": "אין מוצרים התואמים לחיפוש או לסינון.",
       "POSITION": "{{current}} מתוך {{total}}",
       "SHOW_PRODUCT": "הצגת {{name}}",
@@ -536,5 +518,25 @@
     "IMAGE_FAILED": "לא ניתן לפתוח את התמונה. נסו תמונת JPEG או PNG.",
     "SERVER_UNREACHABLE": "אין חיבור לשרת החנות. ודאו שהשרת פועל ונסו שוב.",
     "NOT_AUTHORIZED": "החיבור כמנהל הסתיים. התחברו מחדש ונסו שוב."
+  },
+  "CATALOG": {
+    "SEARCH": "חיפוש מוצרים",
+    "SEARCH_PLACEHOLDER": "חיפוש לפי שם או גודל…",
+    "SIZE_FILTER": "סינון לפי גודל תבנית",
+    "SIZE_ALL": "כל הגדלים",
+    "SIZE_OTHER": "גדלים אחרים"
+  },
+  "PAN_SIZES": {
+    "english-cake": "תבנית אינגליש קייק",
+    "small-english-cake": "תבנית אינגליש קייק קטנה",
+    "round-20": "עגולה 20 ס״מ",
+    "round-22": "עגולה 22 ס״מ",
+    "round-24": "עגולה 24 ס״מ",
+    "round-26": "עגולה 26 ס״מ",
+    "round-30": "עגולה 12 אינץ׳ (30 ס״מ)",
+    "kugelhopf": "קוגלהוף",
+    "square-22": "מרובעת",
+    "rect-medium": "מלבנית בינונית",
+    "rect-large": "מלבנית גדולה"
   }
 }

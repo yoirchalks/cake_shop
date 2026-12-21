@@ -64,7 +64,7 @@
             <select name="pan" [value]="panId()" (change)="setPan($event)">
               @for (pan of panSizes; track pan.id) {
                 <option [value]="pan.id" [selected]="pan.id === panId()">
-                  {{ 'ADMIN.PRODUCTS.PAN.SIZES.' + pan.id | translate }} · {{ panLabel(pan.id) }}
+                  {{ 'PAN_SIZES.' + pan.id | translate }} · {{ panLabel(pan.id) }}
                 </option>
               }
             </select>

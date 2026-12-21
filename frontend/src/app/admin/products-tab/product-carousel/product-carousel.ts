@@ -4,7 +4,8 @@ import { allergenKey } from '../../../shared/allergens';
 import { AdminProduct, AllergenSettings } from '../admin-products.service';
 import { AllergenEditor } from '../allergen-editor/allergen-editor';
 import { emptyAllergens, normalizeAllergens } from '../allergen-settings';
-import { PAN_SIZES } from '../pan-sizes';
+import { matchesCatalogFilters } from '../../../shared/catalog-filter';
+import { CatalogFilters } from '../../../shared/components/catalog-filters/catalog-filters';
 
 export interface CatalogProduct extends AdminProduct {
   panId: string | null;
@@ -12,12 +13,9 @@ export interface CatalogProduct extends AdminProduct {
 
 export type StatusFilter = 'all' | 'active' | 'inactive';
 
-// Size filter value for products whose size is not one of the known pans.
-export const OTHER_SIZE = 'other';
-
 @Component({
   selector: 'app-product-carousel',
-  imports: [TranslatePipe, AllergenEditor],
+  imports: [TranslatePipe, AllergenEditor, CatalogFilters],
   templateUrl: './product-carousel.html',
   styleUrls: ['../../admin-panel.css', './product-carousel.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +28,6 @@ export class ProductCarousel {
   readonly remove = output<AdminProduct>();
   readonly saveAllergens = output<{ product: AdminProduct; settings: AllergenSettings }>();
 
-  protected readonly otherSize = OTHER_SIZE;
   protected readonly allergenKey = allergenKey;
   protected readonly editingId = signal<string | null>(null);
   protected readonly allergenDraft = signal<AllergenSettings>(emptyAllergens());
@@ -40,26 +37,13 @@ export class ProductCarousel {
   protected readonly size = signal('');
   private readonly index = signal(0);
 
-  protected readonly sizeOptions = computed(() => {
-    const used = new Set(this.products().map((product) => product.panId));
-    return {
-      pans: PAN_SIZES.filter((pan) => used.has(pan.id)).map((pan) => pan.id),
-      hasOther: used.has(null),
-    };
-  });
-
   protected readonly filtered = computed(() => {
-    const query = this.query().trim().toLocaleLowerCase();
     const status = this.status();
-    const size = this.size();
+    const filters = { query: this.query(), size: this.size() };
     return this.products().filter(
       (product) =>
         (status === 'all' || product.active === (status === 'active')) &&
-        (!size || (product.panId ?? OTHER_SIZE) === size) &&
-        (!query ||
-          [product.name.en, product.name.he, product.fixedSize].some((text) =>
-            text.toLocaleLowerCase().includes(query),
-          )),
+        matchesCatalogFilters(product, filters),
     );
   });
 
@@ -80,8 +64,8 @@ export class ProductCarousel {
     };
   });
 
-  protected setQuery(event: Event): void {
-    this.query.set((event.target as HTMLInputElement).value);
+  protected setQuery(query: string): void {
+    this.query.set(query);
     this.index.set(0);
   }
 
@@ -90,8 +74,8 @@ export class ProductCarousel {
     this.index.set(0);
   }
 
-  protected setSize(event: Event): void {
-    this.size.set((event.target as HTMLSelectElement).value);
+  protected setSize(size: string): void {
+    this.size.set(size);
     this.index.set(0);
   }
 

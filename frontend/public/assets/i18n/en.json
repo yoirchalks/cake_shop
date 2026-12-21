@@ -99,32 +99,14 @@
         "CM": "cm",
         "HEIGHT": "height {{height}} cm",
         "HINT": "Disposable pan sizes are approximate; the diagram is to scale with a centimetre ruler.",
-        "DIAGRAM_LABEL": "{{pan}}: {{length}} by {{width}} cm, {{height}} cm high",
-        "SIZES": {
-          "english-cake": "English cake pan",
-          "small-english-cake": "Small English cake pan",
-          "round-20": "Round 20 cm",
-          "round-22": "Round 22 cm",
-          "round-24": "Round 24 cm",
-          "round-26": "Round 26 cm",
-          "round-30": "Round 12\" (30 cm)",
-          "kugelhopf": "Kugelhopf (bundt)",
-          "square-22": "Square",
-          "rect-medium": "Rectangular, medium",
-          "rect-large": "Rectangular, large"
-        }
+        "DIAGRAM_LABEL": "{{pan}}: {{length}} by {{width}} cm, {{height}} cm high"
       },
       "PREVIOUS": "Previous products",
       "NEXT": "Next products",
-      "SEARCH": "Search products",
-      "SEARCH_PLACEHOLDER": "Search by name or size…",
       "STATUS_FILTER": "Filter by status",
       "STATUS_ALL": "All statuses",
       "STATUS_ACTIVE": "Active",
       "STATUS_INACTIVE": "Hidden",
-      "SIZE_FILTER": "Filter by pan size",
-      "SIZE_ALL": "All sizes",
-      "SIZE_OTHER": "Other sizes",
       "NO_MATCHES": "No products match the search or filters.",
       "POSITION": "{{current}} of {{total}}",
       "SHOW_PRODUCT": "Show {{name}}",
@@ -536,5 +518,25 @@
     "IMAGE_FAILED": "This image could not be opened. Try a JPEG or PNG photo.",
     "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
     "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
+  },
+  "CATALOG": {
+    "SEARCH": "Search products",
+    "SEARCH_PLACEHOLDER": "Search by name or size…",
+    "SIZE_FILTER": "Filter by pan size",
+    "SIZE_ALL": "All sizes",
+    "SIZE_OTHER": "Other sizes"
+  },
+  "PAN_SIZES": {
+    "english-cake": "English cake pan",
+    "small-english-cake": "Small English cake pan",
+    "round-20": "Round 20 cm",
+    "round-22": "Round 22 cm",
+    "round-24": "Round 24 cm",
+    "round-26": "Round 26 cm",
+    "round-30": "Round 12\" (30 cm)",
+    "kugelhopf": "Kugelhopf (bundt)",
+    "square-22": "Square",
+    "rect-medium": "Rectangular, medium",
+    "rect-large": "Rectangular, large"
   }
 }

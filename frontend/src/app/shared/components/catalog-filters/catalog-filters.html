@@ -1,0 +1,28 @@
+<div class="filters">
+  <label class="search">
+    <span class="visually-hidden">{{ 'CATALOG.SEARCH' | translate }}</span>
+    <input
+      type="search"
+      [value]="query()"
+      [attr.placeholder]="'CATALOG.SEARCH_PLACEHOLDER' | translate"
+      (input)="setQuery($event)"
+    />
+  </label>
+  <ng-content />
+  <label>
+    <span class="visually-hidden">{{ 'CATALOG.SIZE_FILTER' | translate }}</span>
+    <select (change)="setSize($event)">
+      <option value="" [selected]="!size()">{{ 'CATALOG.SIZE_ALL' | translate }}</option>
+      @for (panId of sizeOptions().pans; track panId) {
+        <option [value]="panId" [selected]="size() === panId">
+          {{ 'PAN_SIZES.' + panId | translate }}
+        </option>
+      }
+      @if (sizeOptions().hasOther) {
+        <option [value]="otherSize" [selected]="size() === otherSize">
+          {{ 'CATALOG.SIZE_OTHER' | translate }}
+        </option>
+      }
+    </select>
+  </label>
+</div>
