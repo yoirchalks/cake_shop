@@ -5,7 +5,7 @@ import { env } from '../config/env.js';
 import { HTTP_BAD_REQUEST, HTTP_NOT_FOUND } from '../constants/http.js';
 import { UPLOADS_URL_PATH } from '../constants/upload.js';
 import { ApiError } from '../utils/apiError.js';
-import { toAdminProduct } from '../utils/catalogMappers.js';
+import { PRODUCT_INCLUDE, toAdminProduct } from '../utils/catalogMappers.js';
 import { slugify } from '../utils/slug.js';
 import type { AdminProductDto } from '../types/catalog.js';
 import type { ProductInput, ProductUpdateInput } from '../vals/catalog.js';
@@ -30,7 +30,7 @@ async function uniqueSlug(nameEn: string): Promise<string> {
 }
 
 export async function listAll(): Promise<AdminProductDto[]> {
-  const products = await prisma.cakeProduct.findMany({ orderBy: { createdAt: 'asc' } });
+  const products = await prisma.cakeProduct.findMany({ include: PRODUCT_INCLUDE, orderBy: { createdAt: 'asc' } });
   return products.map(toAdminProduct);
 }
 
@@ -42,6 +42,7 @@ export async function create(input: ProductInput, file: Express.Multer.File | un
   try {
     const product = await prisma.cakeProduct.create({
       data: { ...input, slug: await uniqueSlug(input.nameEn), imageUrl },
+      include: PRODUCT_INCLUDE,
     });
     return toAdminProduct(product);
   } catch (error) {
@@ -62,7 +63,11 @@ export async function update(
   }
   const imageUrl = file ? imagePath(file) : undefined;
   try {
-    const product = await prisma.cakeProduct.update({ where: { id }, data: { ...input, imageUrl } });
+    const product = await prisma.cakeProduct.update({
+      where: { id },
+      data: { ...input, imageUrl },
+      include: PRODUCT_INCLUDE,
+    });
     if (imageUrl) await removeUpload(existing.imageUrl);
     return toAdminProduct(product);
   } catch (error) {
@@ -72,7 +77,7 @@ export async function update(
 }
 
 export async function setActive(id: string, active: boolean): Promise<AdminProductDto> {
-  return toAdminProduct(await prisma.cakeProduct.update({ where: { id }, data: { active } }));
+  return toAdminProduct(await prisma.cakeProduct.update({ where: { id }, data: { active }, include: PRODUCT_INCLUDE }));
 }
 
 // Order items keep their name and price snapshot; the recipe is removed with the product.

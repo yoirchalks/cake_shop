@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Unit } from '@prisma/client';
+import { Allergen, Unit } from '@prisma/client';
 
 const MAX_SHORT_TEXT = 120;
 const MAX_LONG_TEXT = 4000;
@@ -9,16 +9,23 @@ const MAX_GRAMS_PER_CUP = 2000;
 
 const shortText = z.string().trim().min(1).max(MAX_SHORT_TEXT);
 const longText = z.string().trim().min(1).max(MAX_LONG_TEXT);
+const optionalNote = z
+  .string()
+  .trim()
+  .max(MAX_LONG_TEXT)
+  .nullable()
+  .transform((value) => value || null);
+const allergenList = z.array(z.enum(Allergen)).transform((list) => [...new Set(list)]);
 
 export const productInputSchema = z.object({
   nameEn: shortText,
   nameHe: shortText,
   descriptionEn: longText,
   descriptionHe: longText,
-  ingredientEn: longText,
-  ingredientHe: longText,
-  allergenEn: longText,
-  allergenHe: longText,
+  allergenOverride: z.boolean().default(false),
+  overrideAllergens: allergenList.default([]),
+  allergenNoteEn: optionalNote.default(null),
+  allergenNoteHe: optionalNote.default(null),
   fixedSize: shortText,
   priceNis: z.number().int().positive().max(MAX_PRICE_NIS),
   active: z.boolean().default(true),
@@ -32,6 +39,8 @@ export const ingredientInputSchema = z.object({
   nameEn: shortText,
   nameHe: shortText,
   gramsPerCup: z.number().positive().max(MAX_GRAMS_PER_CUP).nullable().default(null),
+  // Omitted on create: suggested from the ingredient's name.
+  allergens: allergenList.optional(),
 });
 
 export const ingredientUpdateSchema = ingredientInputSchema.partial();

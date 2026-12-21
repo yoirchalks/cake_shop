@@ -1,4 +1,4 @@
-import type { Unit } from '@prisma/client';
+import type { Allergen, Unit } from '@prisma/client';
 import type { BilingualText } from './common.js';
 
 export interface ProductDto {
@@ -6,8 +6,10 @@ export interface ProductDto {
   slug: string;
   name: BilingualText;
   description: BilingualText;
+  // Built from the recipe's ingredient names.
   ingredients: BilingualText;
-  allergens: BilingualText;
+  allergens: Allergen[];
+  allergenNote: BilingualText | null;
   imageUrl: string;
   fixedSize: string;
   priceNis: number;
@@ -15,6 +17,9 @@ export interface ProductDto {
 
 export interface AdminProductDto extends ProductDto {
   active: boolean;
+  deducedAllergens: Allergen[];
+  allergenOverride: boolean;
+  overrideAllergens: Allergen[];
   createdAt: string;
   updatedAt: string;
 }
@@ -23,6 +28,7 @@ export interface IngredientDto {
   id: string;
   name: BilingualText;
   gramsPerCup: number | null;
+  allergens: Allergen[];
   recipeCount: number;
 }
 

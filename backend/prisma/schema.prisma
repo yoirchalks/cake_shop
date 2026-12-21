@@ -44,6 +44,24 @@ enum FulfillmentMethod {
   pickup
 }
 
+// Major food allergens (Israeli and EU labelling lists).
+enum Allergen {
+  gluten
+  eggs
+  milk
+  peanuts
+  tree_nuts
+  soy
+  sesame
+  fish
+  crustaceans
+  molluscs
+  mustard
+  celery
+  lupin
+  sulphites
+}
+
 enum Unit {
   g
   kg
@@ -111,24 +129,25 @@ model DeliveryStreet {
 }
 
 model CakeProduct {
-  id            String             @id @default(cuid())
-  slug          String             @unique
-  nameEn        String
-  nameHe        String
-  descriptionEn String
-  descriptionHe String
-  ingredientEn  String
-  ingredientHe  String
-  allergenEn    String
-  allergenHe    String
-  imageUrl      String
-  fixedSize     String
-  priceNis      Int
-  active        Boolean            @default(true)
-  recipe        RecipeIngredient[]
-  orderItems    OrderItem[]
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
+  id                String             @id @default(cuid())
+  slug              String             @unique
+  nameEn            String
+  nameHe            String
+  descriptionEn     String
+  descriptionHe     String
+  // When allergenOverride is set, overrideAllergens replaces the list deduced from the recipe.
+  allergenOverride  Boolean            @default(false)
+  overrideAllergens Allergen[]         @default([])
+  allergenNoteEn    String?
+  allergenNoteHe    String?
+  imageUrl          String
+  fixedSize         String
+  priceNis          Int
+  active            Boolean            @default(true)
+  recipe            RecipeIngredient[]
+  orderItems        OrderItem[]
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model Ingredient {
@@ -136,6 +155,7 @@ model Ingredient {
   nameEn      String             @unique
   nameHe      String
   gramsPerCup Decimal?
+  allergens   Allergen[]         @default([])
   recipes     RecipeIngredient[]
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
