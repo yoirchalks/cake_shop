@@ -76,6 +76,11 @@
       "REMOVE_LABEL": "הסרת {{name}}",
       "EMPTY": "עדיין אין רכיבים.",
       "DUPLICATE": "רכיב זה כבר קיים במתכון.",
+      "DENSITY": "צפיפות",
+      "DENSITY_INPUT": "גרם לכוס (לא חובה)",
+      "DENSITY_VALUE": "{{grams}} גרם/כוס",
+      "NO_DENSITY": "לא הוגדר",
+      "GRAMS_EQUIVALENT": "≈ {{grams}} גרם",
       "UNITS": {
         "g": "גרם",
         "kg": "ק״ג",

@@ -76,6 +76,11 @@
       "REMOVE_LABEL": "Remove {{name}}",
       "EMPTY": "No ingredients yet.",
       "DUPLICATE": "This ingredient is already in the recipe.",
+      "DENSITY": "Density",
+      "DENSITY_INPUT": "Grams per cup (optional)",
+      "DENSITY_VALUE": "{{grams}} g/cup",
+      "NO_DENSITY": "Not set",
+      "GRAMS_EQUIVALENT": "≈ {{grams}} g",
       "UNITS": {
         "g": "g",
         "kg": "kg",

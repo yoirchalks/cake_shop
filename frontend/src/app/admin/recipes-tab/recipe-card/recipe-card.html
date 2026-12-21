@@ -20,6 +20,7 @@
         <tr>
           <th scope="col">{{ 'ADMIN.RECIPES.INGREDIENT' | translate }}</th>
           <th scope="col">{{ 'ADMIN.RECIPES.QUANTITY' | translate }}</th>
+          <th scope="col">{{ 'ADMIN.RECIPES.DENSITY' | translate }}</th>
           <th scope="col">
             <span class="visually-hidden">{{ 'ADMIN.RECIPES.ACTIONS' | translate }}</span>
           </th>
@@ -32,7 +33,21 @@
               <strong>{{ ingredient.nameEn }}</strong>
               <span class="ingredient-he" dir="rtl">{{ ingredient.nameHe }}</span>
             </td>
-            <td>{{ ingredient.quantity }} {{ unitKey(ingredient.unit) | translate }}</td>
+            <td>
+              {{ ingredient.quantity }} {{ unitKey(ingredient.unit) | translate }}
+              @if (ingredient.grams !== null) {
+                <span class="grams">
+                  {{ 'ADMIN.RECIPES.GRAMS_EQUIVALENT' | translate: { grams: ingredient.grams } }}
+                </span>
+              }
+            </td>
+            <td>
+              @if (ingredient.gramsPerCup) {
+                {{ 'ADMIN.RECIPES.DENSITY_VALUE' | translate: { grams: ingredient.gramsPerCup } }}
+              } @else {
+                <span class="muted">{{ 'ADMIN.RECIPES.NO_DENSITY' | translate }}</span>
+              }
+            </td>
             <td class="actions">
               <button
                 type="button"
@@ -56,8 +71,19 @@
   <form class="ingredient-form" [formGroup]="form" (ngSubmit)="addIngredient()">
     <label>
       <span>{{ 'ADMIN.RECIPES.INGREDIENT_EN' | translate }}</span>
-      <input formControlName="nameEn" required />
+      <input
+        formControlName="nameEn"
+        required
+        autocomplete="off"
+        [attr.list]="datalistId()"
+        (change)="fillKnownIngredient()"
+      />
     </label>
+    <datalist [id]="datalistId()">
+      @for (ingredient of commonIngredients; track ingredient.nameEn) {
+        <option [value]="ingredient.nameEn"></option>
+      }
+    </datalist>
     <label>
       <span>{{ 'ADMIN.RECIPES.INGREDIENT_HE' | translate }}</span>
       <input formControlName="nameHe" dir="rtl" required />
@@ -73,6 +99,10 @@
           <option [value]="unit">{{ unitKey(unit) | translate }}</option>
         }
       </select>
+    </label>
+    <label>
+      <span>{{ 'ADMIN.RECIPES.DENSITY_INPUT' | translate }}</span>
+      <input formControlName="gramsPerCup" type="number" min="0" step="any" />
     </label>
     <button type="submit" class="primary-button">
       {{ 'ADMIN.RECIPES.ADD_BUTTON' | translate }}

@@ -16,6 +16,17 @@ export const INGREDIENT_UNITS = [
 
 export type IngredientUnit = (typeof INGREDIENT_UNITS)[number];
 
+export const CUP_ML = 240;
+
+export const ML_PER_VOLUME_UNIT: Partial<Record<IngredientUnit, number>> = {
+  ml: 1,
+  l: 1000,
+  tsp: 5,
+  tbsp: 15,
+  cup: CUP_ML,
+  fl_oz: 29.5735295625,
+};
+
 export interface Product {
   id: string;
   nameEn: string;
@@ -25,9 +36,13 @@ export interface Product {
   price: number;
 }
 
-export interface RecipeIngredient {
+export interface CommonIngredient {
   nameEn: string;
   nameHe: string;
+  gramsPerCup: number | null;
+}
+
+export interface RecipeIngredient extends CommonIngredient {
   quantity: number;
   unit: IngredientUnit;
 }
@@ -57,9 +72,27 @@ export class AdminCatalogService {
 
   readonly recipes = signal<Record<string, RecipeIngredient[]>>({
     'chocolate-celebration': [
-      { nameEn: 'Flour', nameHe: 'קמח', quantity: 2, unit: 'cup' },
-      { nameEn: 'Dark chocolate', nameHe: 'שוקולד מריר', quantity: 240, unit: 'g' },
-      { nameEn: 'Vanilla extract', nameHe: 'תמצית וניל', quantity: 1, unit: 'tsp' },
+      {
+        nameEn: 'All-purpose flour',
+        nameHe: 'קמח לבן',
+        gramsPerCup: 122,
+        quantity: 2,
+        unit: 'cup',
+      },
+      {
+        nameEn: 'Dark chocolate',
+        nameHe: 'שוקולד מריר',
+        gramsPerCup: null,
+        quantity: 240,
+        unit: 'g',
+      },
+      {
+        nameEn: 'Vanilla extract',
+        nameHe: 'תמצית וניל',
+        gramsPerCup: 227,
+        quantity: 1,
+        unit: 'tsp',
+      },
     ],
   });
 
@@ -76,6 +109,13 @@ export class AdminCatalogService {
 
     this.recipes.update((recipes) => ({ ...recipes, [productId]: [...current, ingredient] }));
     return true;
+  }
+
+  findIngredient(nameEn: string): CommonIngredient | undefined {
+    const name = nameEn.trim().toLocaleLowerCase();
+    return Object.values(this.recipes())
+      .flat()
+      .find((ingredient) => ingredient.nameEn.toLocaleLowerCase() === name);
   }
 
   removeIngredient(productId: string, nameEn: string): void {
