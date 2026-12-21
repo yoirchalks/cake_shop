@@ -6,6 +6,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { accountingRouter } from './accounting/accountingRouter.js';
+import { recipesRouter } from './recipes/recipesRouter.js';
 import { env } from './config/env.js';
 import { UPLOADS_URL_PATH } from './constants/upload.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
@@ -24,6 +25,7 @@ if (env.isProduction) {
 app.use(helmet());
 app.use(cors({ origin: env.corsOrigins, credentials: true }));
 app.use('/api/accounting', accountingRouter);
+app.use('/api/recipes', recipesRouter);
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.use(cookieParser());
 
