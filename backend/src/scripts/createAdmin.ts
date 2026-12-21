@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { prisma } from '../lib/prisma.js';
 import { hashPassword } from '../utils/password.js';
 import { passwordSchema } from '../vals/auth.js';
