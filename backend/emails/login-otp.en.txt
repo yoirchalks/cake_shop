@@ -1,0 +1,5 @@
+Subject: Your Cake Shop sign-in code
+
+Your sign-in code is {{code}}.
+
+It expires in {{expiresInMinutes}} minutes. If you did not ask for this code, you can ignore this email.

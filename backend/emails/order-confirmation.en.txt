@@ -1,0 +1,12 @@
+Subject: Your cake order is confirmed
+
+Hi {{name}},
+
+Thank you! Your payment was approved and order {{orderId}} is confirmed.
+
+Friday: {{friday}} ({{hebrewDate}}, {{parasha}})
+{{fulfillment}}
+
+{{items}}
+
+Total: ₪{{total}}
