@@ -1,0 +1,59 @@
+<main class="page narrow">
+  <div class="page-heading">
+    <p class="eyebrow">{{ 'LOOKUP.EYEBROW' | translate }}</p>
+    <h1>{{ 'LOOKUP.TITLE' | translate }}</h1>
+  </div>
+
+  @if (auth.user()) {
+    <p class="notice">
+      {{ 'LOOKUP.SIGNED_IN' | translate }}
+      <a routerLink="/orders">{{ 'APP.MY_ORDERS' | translate }}</a>
+    </p>
+  } @else {
+    <form class="panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <p class="muted">{{ 'LOOKUP.HINT' | translate }}</p>
+
+      @let orderIdError = fieldErrorKey('orderId');
+      <label>
+        {{ 'LOOKUP.ORDER_ID' | translate }}
+        <input
+          type="text"
+          formControlName="orderId"
+          dir="ltr"
+          autocomplete="off"
+          [attr.aria-invalid]="orderIdError !== null"
+          [attr.aria-describedby]="orderIdError ? 'lookup-id-error' : null"
+        />
+      </label>
+      @if (orderIdError) {
+        <p id="lookup-id-error" class="field-error">{{ orderIdError | translate }}</p>
+      }
+
+      @let emailError = fieldErrorKey('email');
+      <label>
+        {{ 'CHECKOUT.EMAIL' | translate }}
+        <input
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          dir="ltr"
+          [attr.aria-invalid]="emailError !== null"
+          [attr.aria-describedby]="emailError ? 'lookup-email-error' : null"
+        />
+      </label>
+      @if (emailError) {
+        <p id="lookup-email-error" class="field-error">{{ emailError | translate }}</p>
+      }
+
+      @if (errorKey(); as key) {
+        <p class="form-error" role="alert">{{ key | translate }}</p>
+      }
+
+      <div class="actions">
+        <button type="submit" class="primary-button" [disabled]="submitting()">
+          {{ (submitting() ? 'LOOKUP.SUBMITTING' : 'LOOKUP.SUBMIT') | translate }}
+        </button>
+      </div>
+    </form>
+  }
+</main>

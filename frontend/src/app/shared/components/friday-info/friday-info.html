@@ -1,0 +1,20 @@
+<dl class="friday">
+  <div>
+    <dt>{{ 'FRIDAY.DATE' | translate }}</dt>
+    <dd>{{ friday().date | localDate: locale() }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'FRIDAY.HEBREW_DATE' | translate }}</dt>
+    <dd>{{ friday().hebrewDate | bilingual: locale() }}</dd>
+  </div>
+  <div>
+    <dt>{{ 'FRIDAY.PARASHA' | translate }}</dt>
+    <dd>{{ friday().parasha | bilingual: locale() }}</dd>
+  </div>
+  @if (showCutoff()) {
+    <div>
+      <dt>{{ 'FRIDAY.CUTOFF' | translate }}</dt>
+      <dd>{{ friday().cutoffAt | localDate: locale() : true }}</dd>
+    </div>
+  }
+</dl>

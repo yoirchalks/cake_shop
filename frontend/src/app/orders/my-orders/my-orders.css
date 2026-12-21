@@ -1,0 +1,41 @@
+.order-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.order-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+}
+
+.order-card:hover {
+  border-color: var(--color-primary);
+}
+
+.order-main {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.total {
+  min-width: 4rem;
+  text-align: end;
+}
+
+@media (max-width: 600px) {
+  .order-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}

@@ -4,4 +4,36 @@
     <h1>{{ 'APP.HEADING' | translate }}</h1>
     <p>{{ 'APP.SUBHEADING' | translate }}</p>
   </section>
+
+  <section class="catalog" aria-labelledby="catalog-title">
+    <div class="catalog-heading">
+      <h2 id="catalog-title">{{ 'SHOP.TITLE' | translate }}</h2>
+      @if (cart.count() > 0) {
+        <a class="checkout-link" routerLink="/checkout">
+          {{ 'SHOP.GO_TO_CHECKOUT' | translate: { count: cart.count(), total: cart.subtotalNis() } }}
+        </a>
+      }
+    </div>
+
+    @switch (state()) {
+      @case ('loading') {
+        <p class="status-message" role="status">{{ 'SHOP.LOADING' | translate }}</p>
+      }
+      @case ('error') {
+        <div class="status-message" role="alert">
+          <p>{{ 'SHOP.LOAD_ERROR' | translate }}</p>
+          <button type="button" class="retry" (click)="load()">{{ 'SHOP.RETRY' | translate }}</button>
+        </div>
+      }
+      @default {
+        <div class="grid">
+          @for (product of products(); track product.id; let first = $first) {
+            <app-product-card [product]="product" [priority]="first" />
+          } @empty {
+            <p class="status-message">{{ 'SHOP.EMPTY' | translate }}</p>
+          }
+        </div>
+      }
+    }
+  </section>
 </main>

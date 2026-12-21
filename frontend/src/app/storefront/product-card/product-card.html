@@ -1,0 +1,59 @@
+<article class="card">
+  <img
+    [ngSrc]="product().imageUrl"
+    width="480"
+    height="360"
+    [priority]="priority()"
+    [alt]="'SHOP.IMAGE_ALT' | translate: { name: name() }"
+  />
+  <div class="body">
+    <header>
+      <h3>{{ name() }}</h3>
+      <p class="price">₪{{ product().priceNis }}</p>
+    </header>
+    <p class="size">
+      {{ 'SHOP.SIZE' | translate }} <span dir="ltr">{{ product().fixedSize }}</span>
+    </p>
+    <p class="description">{{ product().description | bilingual: locale() }}</p>
+
+    <details>
+      <summary>{{ 'SHOP.INGREDIENTS_AND_ALLERGENS' | translate }}</summary>
+      @if (product().ingredients.en) {
+        <p>
+          <strong>{{ 'SHOP.INGREDIENTS' | translate }}:</strong>
+          {{ product().ingredients | bilingual: locale() }}
+        </p>
+      }
+      <p>
+        <strong>{{ 'SHOP.ALLERGENS' | translate }}:</strong>
+        @for (allergen of product().allergens; track allergen; let last = $last) {
+          {{ allergenKey(allergen) | translate }}{{ last ? '' : ', ' }}
+        } @empty {
+          {{ 'SHOP.NO_ALLERGENS' | translate }}
+        }
+      </p>
+      @if (product().allergenNote; as note) {
+        <p>{{ note | bilingual: locale() }}</p>
+      }
+    </details>
+
+    <div class="actions">
+      @if (quantity() > 0) {
+        <app-quantity-stepper
+          [quantity]="quantity()"
+          [itemName]="name()"
+          (quantityChange)="setQuantity($event)"
+        />
+      } @else {
+        <button
+          type="button"
+          class="add"
+          [attr.aria-label]="'SHOP.ADD_LABEL' | translate: { name: name() }"
+          (click)="add()"
+        >
+          {{ 'SHOP.ADD' | translate }}
+        </button>
+      }
+    </div>
+  </div>
+</article>

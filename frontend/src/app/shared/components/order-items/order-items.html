@@ -1,0 +1,36 @@
+<table>
+  <thead>
+    <tr>
+      <th scope="col">{{ 'ORDERS.ITEM' | translate }}</th>
+      <th scope="col">{{ 'ORDERS.SIZE' | translate }}</th>
+      <th scope="col" class="number">{{ 'ORDERS.UNIT_PRICE' | translate }}</th>
+      <th scope="col" class="number">{{ 'ORDERS.QUANTITY' | translate }}</th>
+      <th scope="col" class="number">{{ 'ORDERS.LINE_TOTAL' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of order().items; track $index) {
+      <tr>
+        <td>{{ item.name | bilingual: locale() }}</td>
+        <td dir="ltr" class="size">{{ item.fixedSize }}</td>
+        <td class="number">₪{{ item.unitPriceNis }}</td>
+        <td class="number">{{ item.quantity }}</td>
+        <td class="number">₪{{ item.lineTotalNis }}</td>
+      </tr>
+    }
+  </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row" colspan="4">{{ 'ORDERS.SUBTOTAL' | translate }}</th>
+      <td class="number">₪{{ order().subtotalNis }}</td>
+    </tr>
+    <tr>
+      <th scope="row" colspan="4">{{ 'ORDERS.DELIVERY_FEE' | translate }}</th>
+      <td class="number">₪{{ order().deliveryFeeNis }}</td>
+    </tr>
+    <tr class="total">
+      <th scope="row" colspan="4">{{ 'ORDERS.TOTAL' | translate }}</th>
+      <td class="number">₪{{ order().totalNis }}</td>
+    </tr>
+  </tfoot>
+</table>

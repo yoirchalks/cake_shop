@@ -1,7 +1,7 @@
 main {
   width: min(72rem, calc(100% - 2rem));
   margin-inline: auto;
-  padding-block: clamp(4rem, 10vw, 8rem);
+  padding-block: clamp(3rem, 8vw, 6rem);
 }
 
 .hero {
@@ -63,4 +63,54 @@ h1 {
   margin-block: 0.5rem 1rem;
   font-size: clamp(2.5rem, 8vw, 5.5rem);
   line-height: 0.95;
+}
+
+.catalog {
+  margin-block-start: clamp(3rem, 8vw, 5rem);
+}
+
+.catalog-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.catalog-heading h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.checkout-link,
+.retry {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.checkout-link:focus-visible,
+.retry:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1.5rem;
+}
+
+.status-message {
+  color: var(--color-text-muted);
 }

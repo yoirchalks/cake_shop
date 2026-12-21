@@ -12,7 +12,11 @@
     "LOGIN": "כניסה",
     "LOGOUT": "התנתקות",
     "ADMIN": "ניהול",
-    "SIGNUP": "הרשמה"
+    "SIGNUP": "הרשמה",
+    "CART": "עגלה",
+    "CART_LABEL": "עגלה, {{count}} עוגות",
+    "MY_ORDERS": "ההזמנות שלי",
+    "FIND_ORDER": "איתור הזמנה"
   },
   "ADMIN": {
     "EYEBROW": "ניהול החנות",
@@ -29,28 +33,40 @@
     "ORDERS": {
       "EYEBROW": "סקירת יום שישי",
       "TITLE": "הזמנות וסיכום",
-      "FILTER": "סינון הזמנות",
-      "TODAY": "הזמנות היום",
-      "TODAY_CHANGE": "3 יותר מאתמול",
-      "PENDING": "ממתינות למימוש",
-      "PENDING_DETAIL": "דורשות תשומת לב",
-      "REVENUE": "הכנסות מאושרות",
-      "REVENUE_DETAIL": "ליום שישי הקרוב",
+      "REFRESH": "רענון",
+      "FILTERS": "סינון הזמנות",
+      "FRIDAY": "יום שישי",
+      "ALL_FRIDAYS": "כל ימי השישי",
+      "STATUS": "סטטוס",
+      "ALL": "הכול",
+      "PAYMENT": "תשלום",
+      "METHOD": "משלוח או איסוף",
+      "SHOWN": "הזמנות מוצגות",
+      "SHOWN_DETAIL": "{{count}} להכנה",
+      "PENDING": "ממתינות לתשלום",
+      "PENDING_DETAIL": "לא נספרות ברשימת הרכיבים",
+      "REVENUE": "הכנסות ששולמו",
+      "REVENUE_DETAIL": "הזמנות ששולמו ולא בוטלו",
+      "LOADING": "טוען…",
+      "LOAD_ERROR": "לא ניתן היה לטעון את ההזמנות.",
       "ORDER": "הזמנה",
       "CUSTOMER": "לקוח",
-      "FRIDAY": "יום שישי",
-      "PAYMENT": "תשלום",
-      "STATUS": "סטטוס",
-      "TOTAL": "סה״כ"
-    },
-    "PAYMENT": {
-      "APPROVED": "מאושר",
-      "AWAITING": "ממתין"
-    },
-    "STATUS": {
-      "PREPARING": "בהכנה",
-      "CONFIRMED": "מאושר",
-      "AWAITING_PAYMENT": "ממתין לתשלום"
+      "TOTAL": "סה״כ",
+      "TOGGLE_LABEL": "הצגת פרטי הזמנה {{id}}",
+      "EMPTY": "אין הזמנות התואמות לסינון.",
+      "CANCEL_CONFIRM": "לבטל את הזמנה #{{id}}?",
+      "CONTACT": "לקוח",
+      "GUEST": "אורח",
+      "ACCOUNT": "לקוח רשום",
+      "LOCALE_en": "אנגלית",
+      "LOCALE_he": "עברית",
+      "PICKUP_DETAIL": "הלקוח אוסף מנקודת האיסוף.",
+      "TIMES": "ציר זמן",
+      "CREATED_AT": "בוצעה {{date}}",
+      "PAID_AT": "שולמה {{date}}",
+      "MOVE_TO": "סימון כ{{status}}",
+      "NO_TRANSITIONS": "אין שינויי סטטוס נוספים.",
+      "AWAITING_PAYMENT_HINT": "תאושר אוטומטית לאחר שהלקוח ישלם."
     },
     "PRODUCTS": {
       "EYEBROW": "קטלוג",
@@ -254,6 +270,19 @@
         "lupin": "תורמוס",
         "sulphites": "סולפיטים"
       }
+    },
+    "PRODUCTION": {
+      "TITLE": "רשימת רכיבים",
+      "PRINT": "הדפסה",
+      "EXPORT": "ייצוא CSV",
+      "LOAD_ERROR": "לא ניתן היה לטעון את רשימת הרכיבים.",
+      "COUNTED": "על סמך {{count}} הזמנות ששולמו ולא בוטלו.",
+      "EXPORT_ERROR": "לא ניתן היה להוריד את קובץ ה־CSV.",
+      "CAKES": "עוגות לאפייה",
+      "INGREDIENTS": "רכיבים",
+      "MISSING_RECIPES": "עדיין ללא מתכון, לא נכללו למעלה:",
+      "EMPTY": "עדיין אין הזמנות ששולמו ליום שישי זה.",
+      "CHOOSE_FRIDAY": "בחרו יום שישי כדי לראות את רשימת הרכיבים שלו."
     }
   },
   "FILE_SELECTOR": {
@@ -302,6 +331,183 @@
       "EMAIL_TAKEN": "כבר קיים חשבון עם אימייל זה.",
       "INVALID_DETAILS": "חלק מהפרטים אינם תקינים. יש לבדוק ולנסות שוב.",
       "GENERIC": "לא ניתן ליצור את החשבון. יש לנסות שוב."
+    }
+  },
+  "SHOP": {
+    "TITLE": "העוגות שלנו",
+    "GO_TO_CHECKOUT": "לתשלום · {{count}} עוגות · ₪{{total}}",
+    "LOADING": "טוען עוגות…",
+    "LOAD_ERROR": "לא ניתן היה לטעון את העוגות.",
+    "RETRY": "נסו שוב",
+    "EMPTY": "אין עוגות זמינות כרגע.",
+    "IMAGE_ALT": "{{name}}",
+    "SIZE": "גודל:",
+    "INGREDIENTS_AND_ALLERGENS": "רכיבים ואלרגנים",
+    "INGREDIENTS": "רכיבים",
+    "ALLERGENS": "אלרגנים",
+    "NO_ALLERGENS": "לא צוינו",
+    "ADD": "הוספה לעגלה",
+    "ADD_LABEL": "הוספת {{name}} לעגלה"
+  },
+  "CART": {
+    "QUANTITY_FOR": "כמות של {{name}}",
+    "DECREASE": "{{name}} אחת פחות",
+    "INCREASE": "{{name}} אחת נוספת",
+    "REMOVE": "הסרה",
+    "REMOVE_LABEL": "הסרת {{name}} מהעגלה"
+  },
+  "FRIDAY": {
+    "DATE": "יום שישי",
+    "HEBREW_DATE": "תאריך עברי",
+    "PARASHA": "פרשת השבוע",
+    "CUTOFF": "להזמין עד"
+  },
+  "FULFILLMENT": {
+    "TITLE": "משלוח או איסוף",
+    "DELIVERY": "משלוח",
+    "DELIVERY_AREA": "ב{{area}} בלבד",
+    "DELIVERY_FEE": "דמי משלוח ₪{{fee}}",
+    "DELIVERY_FREE": "משלוח חינם",
+    "PICKUP": "איסוף עצמי",
+    "PICKUP_UNAVAILABLE": "עדיין לא זמין",
+    "STREET": "רחוב בגילה",
+    "STREET_PLACEHOLDER": "בחירת רחוב",
+    "NO_STREETS": "עדיין לא הוגדרו רחובות למשלוח.",
+    "HOUSE_NUMBER": "מספר בית",
+    "APARTMENT": "דירה",
+    "OPTIONAL": "(לא חובה)",
+    "NOTES": "הערות למשלוח",
+    "ERRORS": {
+      "STREET_REQUIRED": "נא לבחור רחוב.",
+      "HOUSE_NUMBER_REQUIRED": "נא להזין מספר בית."
+    }
+  },
+  "CHECKOUT": {
+    "EYEBROW": "כמעט סיימנו",
+    "TITLE": "השלמת הזמנה",
+    "EMPTY": "העגלה ריקה.",
+    "BROWSE": "לעוגות",
+    "CART": "העגלה שלך",
+    "ADD_MORE": "הוספת עוגות",
+    "OPTIONS_ERROR": "לא ניתן היה לטעון את מועדי האספקה.",
+    "FRIDAY": "יום שישי",
+    "FRIDAY_HINT": "העוגות מוכנות ביום שישי. ההזמנות נסגרות ביום רביעי ב־23:59 לפי שעון ישראל.",
+    "NO_FRIDAYS": "אין כרגע ימי שישי פתוחים להזמנה.",
+    "LOADING": "טוען אפשרויות אספקה…",
+    "CONTACT": "פרטי קשר",
+    "GUEST_HINT": "אפשר להזמין כאורח, או",
+    "NAME": "שם מלא",
+    "PHONE": "טלפון",
+    "EMAIL": "אימייל",
+    "EMAIL_HINT": "האישור יישלח לכתובת זו; היא נדרשת גם לאיתור ההזמנה.",
+    "SUMMARY": "סיכום הזמנה",
+    "PRICE_NOTE": "המחיר הסופי מחושב על ידי החנות בעת ביצוע ההזמנה. התשלום מתבצע בעמוד הבא.",
+    "SUBMIT": "ביצוע הזמנה",
+    "SUBMITTING": "שולח הזמנה…",
+    "ERRORS": {
+      "NAME_REQUIRED": "נא להזין שם.",
+      "NAME_INVALID": "השם יכול להכיל עד 80 תווים.",
+      "PHONE_REQUIRED": "נא להזין מספר טלפון.",
+      "PHONE_INVALID": "נא להזין מספר טלפון תקין.",
+      "EMAIL_REQUIRED": "נא להזין אימייל.",
+      "EMAIL_INVALID": "נא להזין כתובת אימייל תקינה.",
+      "FIX_FIELDS": "נא לתקן את השדות המסומנים."
+    }
+  },
+  "ORDERS": {
+    "STATUS": {
+      "awaiting_payment": "ממתינה לתשלום",
+      "confirmed": "אושרה",
+      "preparing": "בהכנה",
+      "ready": "מוכנה",
+      "out_for_delivery": "במשלוח",
+      "completed": "הושלמה",
+      "cancelled": "בוטלה"
+    },
+    "PAYMENT": {
+      "awaiting_payment": "תשלום ממתין",
+      "approved": "שולם",
+      "failed": "התשלום נכשל",
+      "refunded": "הוחזר"
+    },
+    "METHOD": {
+      "delivery": "משלוח",
+      "pickup": "איסוף עצמי"
+    },
+    "STATUS_LABEL": "סטטוס הזמנה",
+    "PAYMENT_LABEL": "תשלום",
+    "ITEM": "עוגה",
+    "SIZE": "גודל",
+    "UNIT_PRICE": "מחיר",
+    "QUANTITY": "כמות",
+    "LINE_TOTAL": "סה״כ",
+    "SUBTOTAL": "סכום ביניים",
+    "DELIVERY_FEE": "דמי משלוח",
+    "TOTAL": "סה״כ לתשלום",
+    "ERRORS": {
+      "CUTOFF_PASSED": "מועד ההזמנה ליום שישי זה עבר.",
+      "FRIDAY_UNAVAILABLE": "ההזמנות ליום שישי זה נסגרו. נא לבחור יום שישי אחר.",
+      "INVALID_STATUS_TRANSITION": "שינוי סטטוס זה אינו מותר.",
+      "NOT_FOUND": "ההזמנה לא נמצאה.",
+      "ORDER_CHANGED": "ההזמנה שונתה על ידי מישהו אחר. יש לרענן ולנסות שוב.",
+      "ORDER_LOCKED": "לא ניתן עוד לשנות הזמנה זו.",
+      "ORDER_NOT_PAYABLE": "הזמנה זו אינה ממתינה לתשלום.",
+      "OUTSIDE_DELIVERY_AREA": "אנו מבצעים משלוחים רק בגילה. נא לבחור רחוב מהרשימה.",
+      "PAYMENTS_UNAVAILABLE": "תשלום מקוון עדיין אינו זמין.",
+      "PICKUP_UNAVAILABLE": "איסוף עצמי עדיין אינו זמין.",
+      "PRODUCT_NOT_FOUND": "עוגה אחת או יותר בעגלה כבר אינן זמינות.",
+      "RATE_LIMITED": "יותר מדי ניסיונות. נא להמתין מספר דקות ולנסות שוב.",
+      "VALIDATION_ERROR": "חלק מהפרטים אינם תקינים. נא לבדוק ולנסות שוב.",
+      "SERVER_UNREACHABLE": "אין חיבור לשרת החנות. נא לנסות שוב בעוד רגע.",
+      "GENERIC": "משהו השתבש. נא לנסות שוב."
+    }
+  },
+  "ORDER": {
+    "EYEBROW": "ההזמנה שלך",
+    "TITLE": "הזמנה #{{id}}",
+    "PLACED": "בוצעה {{date}}",
+    "THANK_YOU": "תודה! התשלום התקבל וההזמנה אושרה.",
+    "CANCELLED": "הזמנה זו בוטלה.",
+    "CUTOFF_PASSED_UNPAID": "מועד ההזמנה עבר לפני ששולמה ההזמנה, ולכן לא ניתן עוד לשלם עליה.",
+    "PAYMENT_TITLE": "תשלום",
+    "MOCK_NOTICE": "תשלום ניסיון: לא נאספים פרטי כרטיס ולא מתבצע חיוב. בחרו תוצאה להדמיה.",
+    "PAYMENT_FAILED": "התשלום לא עבר. אפשר לנסות שוב.",
+    "AMOUNT_DUE": "לתשלום: ₪{{total}}",
+    "PAYING": "מעבד…",
+    "PAY_SUCCESS": "הדמיית תשלום מוצלח",
+    "PAY_FAILURE": "הדמיית תשלום שנכשל",
+    "FRIDAY": "יום שישי",
+    "CHANGE": "שינוי",
+    "NEW_FRIDAY": "יום שישי חדש",
+    "SAVE": "שמירה",
+    "CANCEL_EDIT": "ביטול",
+    "APARTMENT": "דירה {{apartment}}",
+    "ITEMS": "עוגות",
+    "CONTACT": "פרטי קשר",
+    "REFERENCE": "מספר הזמנה",
+    "GUEST_REFERENCE_HINT": "שמרו את מספר ההזמנה ואת האימייל כדי לאתר את ההזמנה שוב.",
+    "CANCEL": "ביטול ההזמנה",
+    "CANCELLING": "מבטל…",
+    "CANCEL_CONFIRM": "לבטל את ההזמנה?",
+    "LOADING": "טוען הזמנה…",
+    "LOOKUP_AGAIN": "איתור הזמנה"
+  },
+  "MY_ORDERS": {
+    "EYEBROW": "חשבון",
+    "TITLE": "ההזמנות שלי",
+    "EMPTY": "עדיין אין לך הזמנות."
+  },
+  "LOOKUP": {
+    "EYEBROW": "הזמנות אורח",
+    "TITLE": "איתור הזמנה",
+    "SIGNED_IN": "את/ה מחובר/ת, ולכן ההזמנות שלך מופיעות תחת",
+    "HINT": "הזינו את מספר ההזמנה מהאישור ואת האימייל שבו השתמשתם בהזמנה.",
+    "ORDER_ID": "מספר הזמנה",
+    "SUBMIT": "איתור",
+    "SUBMITTING": "מחפש…",
+    "ERRORS": {
+      "ORDER_ID_REQUIRED": "נא להזין מספר הזמנה.",
+      "NO_MATCH": "לא נמצאה הזמנה התואמת למספר ולאימייל."
     }
   }
 }

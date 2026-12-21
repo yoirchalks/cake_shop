@@ -12,7 +12,11 @@
     "LOGIN": "Log in",
     "LOGOUT": "Log out",
     "ADMIN": "Admin",
-    "SIGNUP": "Sign up"
+    "SIGNUP": "Sign up",
+    "CART": "Cart",
+    "CART_LABEL": "Cart, {{count}} cakes",
+    "MY_ORDERS": "My orders",
+    "FIND_ORDER": "Find my order"
   },
   "ADMIN": {
     "EYEBROW": "Store management",
@@ -29,28 +33,40 @@
     "ORDERS": {
       "EYEBROW": "Friday overview",
       "TITLE": "Orders and summary",
-      "FILTER": "Filter orders",
-      "TODAY": "Orders today",
-      "TODAY_CHANGE": "3 more than yesterday",
-      "PENDING": "Pending fulfillment",
-      "PENDING_DETAIL": "Needs attention",
-      "REVENUE": "Approved revenue",
-      "REVENUE_DETAIL": "For the next Friday",
+      "REFRESH": "Refresh",
+      "FILTERS": "Filter orders",
+      "FRIDAY": "Friday",
+      "ALL_FRIDAYS": "All Fridays",
+      "STATUS": "Status",
+      "ALL": "All",
+      "PAYMENT": "Payment",
+      "METHOD": "Delivery or pickup",
+      "SHOWN": "Orders shown",
+      "SHOWN_DETAIL": "{{count}} to prepare",
+      "PENDING": "Awaiting payment",
+      "PENDING_DETAIL": "Not counted in ingredients",
+      "REVENUE": "Paid revenue",
+      "REVENUE_DETAIL": "Paid orders that are not cancelled",
+      "LOADING": "Loading…",
+      "LOAD_ERROR": "Orders could not be loaded.",
       "ORDER": "Order",
       "CUSTOMER": "Customer",
-      "FRIDAY": "Friday",
-      "PAYMENT": "Payment",
-      "STATUS": "Status",
-      "TOTAL": "Total"
-    },
-    "PAYMENT": {
-      "APPROVED": "Approved",
-      "AWAITING": "Awaiting"
-    },
-    "STATUS": {
-      "PREPARING": "Preparing",
-      "CONFIRMED": "Confirmed",
-      "AWAITING_PAYMENT": "Awaiting payment"
+      "TOTAL": "Total",
+      "TOGGLE_LABEL": "Show details of order {{id}}",
+      "EMPTY": "No orders match the filters.",
+      "CANCEL_CONFIRM": "Cancel order #{{id}}?",
+      "CONTACT": "Customer",
+      "GUEST": "Guest",
+      "ACCOUNT": "Registered customer",
+      "LOCALE_en": "English",
+      "LOCALE_he": "Hebrew",
+      "PICKUP_DETAIL": "Customer collects from the pickup location.",
+      "TIMES": "Timeline",
+      "CREATED_AT": "Placed {{date}}",
+      "PAID_AT": "Paid {{date}}",
+      "MOVE_TO": "Mark as {{status}}",
+      "NO_TRANSITIONS": "No further status changes.",
+      "AWAITING_PAYMENT_HINT": "Confirmed automatically once the customer pays."
     },
     "PRODUCTS": {
       "EYEBROW": "Catalog",
@@ -254,6 +270,19 @@
         "lupin": "Lupin",
         "sulphites": "Sulphites"
       }
+    },
+    "PRODUCTION": {
+      "TITLE": "Ingredient list",
+      "PRINT": "Print",
+      "EXPORT": "Export CSV",
+      "LOAD_ERROR": "The ingredient list could not be loaded.",
+      "COUNTED": "Based on {{count}} paid, non-cancelled orders.",
+      "EXPORT_ERROR": "The CSV could not be downloaded.",
+      "CAKES": "Cakes to bake",
+      "INGREDIENTS": "Ingredients",
+      "MISSING_RECIPES": "No recipe yet, not included above:",
+      "EMPTY": "No paid orders for this Friday yet.",
+      "CHOOSE_FRIDAY": "Choose a Friday to see its ingredient list."
     }
   },
   "FILE_SELECTOR": {
@@ -302,6 +331,183 @@
       "EMAIL_TAKEN": "An account with this email already exists.",
       "INVALID_DETAILS": "Some details are not valid. Please check and try again.",
       "GENERIC": "Could not create your account. Please try again."
+    }
+  },
+  "SHOP": {
+    "TITLE": "Our cakes",
+    "GO_TO_CHECKOUT": "Checkout · {{count}} cakes · ₪{{total}}",
+    "LOADING": "Loading cakes…",
+    "LOAD_ERROR": "The cakes could not be loaded.",
+    "RETRY": "Try again",
+    "EMPTY": "No cakes are available right now.",
+    "IMAGE_ALT": "{{name}}",
+    "SIZE": "Size:",
+    "INGREDIENTS_AND_ALLERGENS": "Ingredients and allergens",
+    "INGREDIENTS": "Ingredients",
+    "ALLERGENS": "Allergens",
+    "NO_ALLERGENS": "None listed",
+    "ADD": "Add to cart",
+    "ADD_LABEL": "Add {{name}} to cart"
+  },
+  "CART": {
+    "QUANTITY_FOR": "Quantity of {{name}}",
+    "DECREASE": "One less {{name}}",
+    "INCREASE": "One more {{name}}",
+    "REMOVE": "Remove",
+    "REMOVE_LABEL": "Remove {{name}} from cart"
+  },
+  "FRIDAY": {
+    "DATE": "Friday",
+    "HEBREW_DATE": "Hebrew date",
+    "PARASHA": "Parasha",
+    "CUTOFF": "Order by"
+  },
+  "FULFILLMENT": {
+    "TITLE": "Delivery or pickup",
+    "DELIVERY": "Delivery",
+    "DELIVERY_AREA": "{{area}} only",
+    "DELIVERY_FEE": "₪{{fee}} delivery fee",
+    "DELIVERY_FREE": "Free delivery",
+    "PICKUP": "Pickup",
+    "PICKUP_UNAVAILABLE": "Not available yet",
+    "STREET": "Street in Gilo",
+    "STREET_PLACEHOLDER": "Choose a street",
+    "NO_STREETS": "No delivery streets are set up yet.",
+    "HOUSE_NUMBER": "House number",
+    "APARTMENT": "Apartment",
+    "OPTIONAL": "(optional)",
+    "NOTES": "Delivery notes",
+    "ERRORS": {
+      "STREET_REQUIRED": "Choose your street.",
+      "HOUSE_NUMBER_REQUIRED": "Enter your house number."
+    }
+  },
+  "CHECKOUT": {
+    "EYEBROW": "Almost there",
+    "TITLE": "Checkout",
+    "EMPTY": "Your cart is empty.",
+    "BROWSE": "Browse cakes",
+    "CART": "Your cart",
+    "ADD_MORE": "Add more cakes",
+    "OPTIONS_ERROR": "Delivery dates could not be loaded.",
+    "FRIDAY": "Friday",
+    "FRIDAY_HINT": "Cakes are ready on Friday. Orders close on Wednesday at 23:59 Israel time.",
+    "NO_FRIDAYS": "No Fridays are open for ordering right now.",
+    "LOADING": "Loading delivery options…",
+    "CONTACT": "Contact details",
+    "GUEST_HINT": "You can order as a guest, or",
+    "NAME": "Full name",
+    "PHONE": "Phone",
+    "EMAIL": "Email",
+    "EMAIL_HINT": "Your confirmation is sent here; you also need it to look up your order.",
+    "SUMMARY": "Order summary",
+    "PRICE_NOTE": "The final price is calculated by the shop when you place the order. You pay on the next page.",
+    "SUBMIT": "Place order",
+    "SUBMITTING": "Placing order…",
+    "ERRORS": {
+      "NAME_REQUIRED": "Enter your name.",
+      "NAME_INVALID": "Name must be 80 characters or fewer.",
+      "PHONE_REQUIRED": "Enter your phone number.",
+      "PHONE_INVALID": "Enter a valid phone number.",
+      "EMAIL_REQUIRED": "Enter your email.",
+      "EMAIL_INVALID": "Enter a valid email address.",
+      "FIX_FIELDS": "Please fix the highlighted fields."
+    }
+  },
+  "ORDERS": {
+    "STATUS": {
+      "awaiting_payment": "Awaiting payment",
+      "confirmed": "Confirmed",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "out_for_delivery": "Out for delivery",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "PAYMENT": {
+      "awaiting_payment": "Payment pending",
+      "approved": "Paid",
+      "failed": "Payment failed",
+      "refunded": "Refunded"
+    },
+    "METHOD": {
+      "delivery": "Delivery",
+      "pickup": "Pickup"
+    },
+    "STATUS_LABEL": "Order status",
+    "PAYMENT_LABEL": "Payment",
+    "ITEM": "Cake",
+    "SIZE": "Size",
+    "UNIT_PRICE": "Price",
+    "QUANTITY": "Qty",
+    "LINE_TOTAL": "Total",
+    "SUBTOTAL": "Subtotal",
+    "DELIVERY_FEE": "Delivery fee",
+    "TOTAL": "Total",
+    "ERRORS": {
+      "CUTOFF_PASSED": "The ordering deadline for this Friday has passed.",
+      "FRIDAY_UNAVAILABLE": "Orders for that Friday are closed. Please choose another Friday.",
+      "INVALID_STATUS_TRANSITION": "That status change is not allowed.",
+      "NOT_FOUND": "Order not found.",
+      "ORDER_CHANGED": "The order was changed by someone else. Refresh and try again.",
+      "ORDER_LOCKED": "This order can no longer be changed.",
+      "ORDER_NOT_PAYABLE": "This order is not awaiting payment.",
+      "OUTSIDE_DELIVERY_AREA": "We deliver only in Gilo. Please choose a street from the list.",
+      "PAYMENTS_UNAVAILABLE": "Online payment is not available yet.",
+      "PICKUP_UNAVAILABLE": "Pickup is not available yet.",
+      "PRODUCT_NOT_FOUND": "One or more cakes in your cart are no longer available.",
+      "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
+      "VALIDATION_ERROR": "Some details are not valid. Please check and try again.",
+      "SERVER_UNREACHABLE": "The shop server is not reachable. Please try again shortly.",
+      "GENERIC": "Something went wrong. Please try again."
+    }
+  },
+  "ORDER": {
+    "EYEBROW": "Your order",
+    "TITLE": "Order #{{id}}",
+    "PLACED": "Placed {{date}}",
+    "THANK_YOU": "Thank you! Your payment was received and your order is confirmed.",
+    "CANCELLED": "This order was cancelled.",
+    "CUTOFF_PASSED_UNPAID": "The ordering deadline passed before this order was paid, so it can no longer be paid.",
+    "PAYMENT_TITLE": "Payment",
+    "MOCK_NOTICE": "Test payment: no card details are collected and no money is charged. Choose a result to simulate.",
+    "PAYMENT_FAILED": "The payment did not go through. You can try again.",
+    "AMOUNT_DUE": "Amount due: ₪{{total}}",
+    "PAYING": "Processing…",
+    "PAY_SUCCESS": "Simulate successful payment",
+    "PAY_FAILURE": "Simulate failed payment",
+    "FRIDAY": "Friday",
+    "CHANGE": "Change",
+    "NEW_FRIDAY": "New Friday",
+    "SAVE": "Save",
+    "CANCEL_EDIT": "Cancel",
+    "APARTMENT": "Apt. {{apartment}}",
+    "ITEMS": "Cakes",
+    "CONTACT": "Contact details",
+    "REFERENCE": "Order reference",
+    "GUEST_REFERENCE_HINT": "Keep this reference and your email to find your order again.",
+    "CANCEL": "Cancel order",
+    "CANCELLING": "Cancelling…",
+    "CANCEL_CONFIRM": "Cancel this order?",
+    "LOADING": "Loading order…",
+    "LOOKUP_AGAIN": "Look up an order"
+  },
+  "MY_ORDERS": {
+    "EYEBROW": "Account",
+    "TITLE": "My orders",
+    "EMPTY": "You have no orders yet."
+  },
+  "LOOKUP": {
+    "EYEBROW": "Guest orders",
+    "TITLE": "Find my order",
+    "SIGNED_IN": "You are signed in, so your orders are listed under",
+    "HINT": "Enter the order reference from your confirmation and the email you used at checkout.",
+    "ORDER_ID": "Order reference",
+    "SUBMIT": "Find order",
+    "SUBMITTING": "Searching…",
+    "ERRORS": {
+      "ORDER_ID_REQUIRED": "Enter your order reference.",
+      "NO_MATCH": "No order matches that reference and email."
     }
   }
 }

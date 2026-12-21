@@ -1,0 +1,193 @@
+<main class="page">
+  <div class="page-heading">
+    <p class="eyebrow">{{ 'CHECKOUT.EYEBROW' | translate }}</p>
+    <h1>{{ 'CHECKOUT.TITLE' | translate }}</h1>
+  </div>
+
+  @if (!cart.count()) {
+    <section class="panel">
+      <p class="muted">{{ 'CHECKOUT.EMPTY' | translate }}</p>
+      <div class="actions">
+        <a class="primary-button" routerLink="/">{{ 'CHECKOUT.BROWSE' | translate }}</a>
+      </div>
+    </section>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <section class="panel" aria-labelledby="cart-title">
+        <h2 id="cart-title">{{ 'CHECKOUT.CART' | translate }}</h2>
+        <ul class="cart-lines">
+          @for (line of cart.items(); track line.productId) {
+            <li>
+              <div class="line-info">
+                <strong>{{ line.name | bilingual: locale() }}</strong>
+                <span class="muted">
+                  <span dir="ltr">{{ line.fixedSize }}</span> · ₪{{ line.unitPriceNis }}
+                </span>
+              </div>
+              <app-quantity-stepper
+                [quantity]="line.quantity"
+                [itemName]="lineName(line)"
+                (quantityChange)="setQuantity(line, $event)"
+              />
+              <strong class="line-total">₪{{ line.unitPriceNis * line.quantity }}</strong>
+              <button
+                type="button"
+                class="link-button"
+                [attr.aria-label]="'CART.REMOVE_LABEL' | translate: { name: lineName(line) }"
+                (click)="remove(line)"
+              >
+                {{ 'CART.REMOVE' | translate }}
+              </button>
+            </li>
+          }
+        </ul>
+        <a routerLink="/">{{ 'CHECKOUT.ADD_MORE' | translate }}</a>
+      </section>
+
+      @if (loadFailed()) {
+        <section class="panel" role="alert">
+          <p class="form-error">{{ 'CHECKOUT.OPTIONS_ERROR' | translate }}</p>
+          <div class="actions">
+            <button type="button" class="secondary-button" (click)="loadOptions()">
+              {{ 'SHOP.RETRY' | translate }}
+            </button>
+          </div>
+        </section>
+      } @else if (options(); as options) {
+        <section class="panel" aria-labelledby="friday-title">
+          <fieldset class="fridays">
+            <legend id="friday-title">{{ 'CHECKOUT.FRIDAY' | translate }}</legend>
+            <p class="muted">{{ 'CHECKOUT.FRIDAY_HINT' | translate }}</p>
+            <div class="friday-options">
+              @for (friday of options.fridays; track friday.date) {
+                <label class="friday-option">
+                  <input type="radio" formControlName="friday" [value]="friday.date" />
+                  <span>
+                    <strong>{{ friday.date | localDate: locale() }}</strong>
+                    <small>
+                      {{ friday.hebrewDate | bilingual: locale() }} ·
+                      {{ friday.parasha | bilingual: locale() }}
+                    </small>
+                  </span>
+                </label>
+              } @empty {
+                <p class="muted">{{ 'CHECKOUT.NO_FRIDAYS' | translate }}</p>
+              }
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="panel">
+          <app-fulfillment-fields
+            [group]="fulfillment"
+            [info]="options.fulfillment"
+            [streets]="options.streets"
+            [showErrors]="submitted()"
+            idPrefix="checkout"
+          />
+        </section>
+      } @else {
+        <p class="muted" role="status">{{ 'CHECKOUT.LOADING' | translate }}</p>
+      }
+
+      <section class="panel" aria-labelledby="contact-title">
+        <h2 id="contact-title">{{ 'CHECKOUT.CONTACT' | translate }}</h2>
+        @if (!auth.user()) {
+          <p class="muted">
+            {{ 'CHECKOUT.GUEST_HINT' | translate }}
+            <a routerLink="/login">{{ 'APP.LOGIN' | translate }}</a>
+          </p>
+        }
+        <div class="field-row">
+          @let nameError = fieldErrorKey('name');
+          <div class="field">
+            <label>
+              {{ 'CHECKOUT.NAME' | translate }}
+              <input
+                type="text"
+                formControlName="name"
+                autocomplete="name"
+                [attr.aria-invalid]="nameError !== null"
+                [attr.aria-describedby]="nameError ? 'checkout-name-error' : null"
+              />
+            </label>
+            @if (nameError) {
+              <p id="checkout-name-error" class="field-error">{{ nameError | translate }}</p>
+            }
+          </div>
+          @let phoneError = fieldErrorKey('phone');
+          <div class="field">
+            <label>
+              {{ 'CHECKOUT.PHONE' | translate }}
+              <input
+                type="tel"
+                formControlName="phone"
+                autocomplete="tel"
+                dir="ltr"
+                [attr.aria-invalid]="phoneError !== null"
+                [attr.aria-describedby]="phoneError ? 'checkout-phone-error' : null"
+              />
+            </label>
+            @if (phoneError) {
+              <p id="checkout-phone-error" class="field-error">{{ phoneError | translate }}</p>
+            }
+          </div>
+        </div>
+        @let emailError = fieldErrorKey('email');
+        <div class="field">
+          <label>
+            {{ 'CHECKOUT.EMAIL' | translate }}
+            <input
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              dir="ltr"
+              [attr.aria-invalid]="emailError !== null"
+              [attr.aria-describedby]="emailError ? 'checkout-email-error' : 'checkout-email-hint'"
+            />
+          </label>
+          @if (emailError) {
+            <p id="checkout-email-error" class="field-error">{{ emailError | translate }}</p>
+          } @else {
+            <p id="checkout-email-hint" class="muted small">{{ 'CHECKOUT.EMAIL_HINT' | translate }}</p>
+          }
+        </div>
+      </section>
+
+      <section class="panel summary" aria-labelledby="summary-title">
+        <h2 id="summary-title">{{ 'CHECKOUT.SUMMARY' | translate }}</h2>
+        @if (selectedFriday(); as friday) {
+          <app-friday-info [friday]="friday" />
+        }
+        <dl class="totals">
+          <div>
+            <dt>{{ 'ORDERS.SUBTOTAL' | translate }}</dt>
+            <dd>₪{{ cart.subtotalNis() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'ORDERS.DELIVERY_FEE' | translate }}</dt>
+            <dd>₪{{ deliveryFeeNis() }}</dd>
+          </div>
+          <div class="grand-total">
+            <dt>{{ 'ORDERS.TOTAL' | translate }}</dt>
+            <dd>₪{{ estimatedTotalNis() }}</dd>
+          </div>
+        </dl>
+        <p class="muted small">{{ 'CHECKOUT.PRICE_NOTE' | translate }}</p>
+
+        @if (errorKey(); as key) {
+          <p class="form-error" role="alert">{{ key | translate }}</p>
+        }
+        @if (submitted() && (form.invalid || fulfillment.invalid)) {
+          <p class="form-error" role="alert">{{ 'CHECKOUT.ERRORS.FIX_FIELDS' | translate }}</p>
+        }
+
+        <div class="actions">
+          <button type="submit" class="primary-button" [disabled]="submitting() || !options()">
+            {{ (submitting() ? 'CHECKOUT.SUBMITTING' : 'CHECKOUT.SUBMIT') | translate }}
+          </button>
+        </div>
+      </section>
+    </form>
+  }
+</main>

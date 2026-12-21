@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './admin/admin.guard';
+import { authGuard } from './orders/auth.guard';
 
 export const routes: Routes = [
   {
@@ -13,6 +14,25 @@ export const routes: Routes = [
   {
     path: 'signup',
     loadComponent: () => import('./auth/signup/signup').then((module) => module.Signup),
+  },
+  {
+    path: 'checkout',
+    loadComponent: () => import('./checkout/checkout').then((module) => module.Checkout),
+  },
+  {
+    path: 'orders',
+    canActivate: [authGuard],
+    loadComponent: () => import('./orders/my-orders/my-orders').then((module) => module.MyOrders),
+  },
+  {
+    path: 'orders/lookup',
+    loadComponent: () =>
+      import('./orders/order-lookup/order-lookup').then((module) => module.OrderLookup),
+  },
+  {
+    path: 'orders/:id',
+    loadComponent: () =>
+      import('./orders/order-detail/order-detail').then((module) => module.OrderDetail),
   },
   {
     path: 'admin',

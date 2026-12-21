@@ -1,0 +1,44 @@
+<main class="page">
+  <div class="page-heading">
+    <p class="eyebrow">{{ 'MY_ORDERS.EYEBROW' | translate }}</p>
+    <h1>{{ 'MY_ORDERS.TITLE' | translate }}</h1>
+  </div>
+
+  @if (errorKey(); as key) {
+    <section class="panel" role="alert">
+      <p class="form-error">{{ key | translate }}</p>
+      <div class="actions">
+        <button type="button" class="secondary-button" (click)="load()">
+          {{ 'SHOP.RETRY' | translate }}
+        </button>
+      </div>
+    </section>
+  } @else if (orders(); as orders) {
+    <ul class="order-list">
+      @for (order of orders; track order.id) {
+        <li>
+          <a class="order-card" [routerLink]="['/orders', order.id]">
+            <span class="order-main">
+              <strong>{{ 'ORDER.TITLE' | translate: { id: shortOrderId(order.id) } }}</strong>
+              <span class="muted">
+                {{ order.friday.date | localDate: locale() }} ·
+                {{ order.friday.parasha | bilingual: locale() }}
+              </span>
+            </span>
+            <app-order-badges [status]="order.status" [paymentStatus]="order.paymentStatus" />
+            <strong class="total">₪{{ order.totalNis }}</strong>
+          </a>
+        </li>
+      } @empty {
+        <li class="panel">
+          <p class="muted">{{ 'MY_ORDERS.EMPTY' | translate }}</p>
+          <div class="actions">
+            <a class="primary-button" routerLink="/">{{ 'CHECKOUT.BROWSE' | translate }}</a>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="muted" role="status">{{ 'ORDER.LOADING' | translate }}</p>
+  }
+</main>

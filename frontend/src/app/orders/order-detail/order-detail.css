@@ -1,0 +1,67 @@
+.heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.heading-row .muted {
+  margin-block-start: 0.35rem;
+}
+
+.spaced {
+  margin-block-end: 1.25rem;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.panel-heading h2 {
+  margin: 0;
+}
+
+.payment {
+  border-color: var(--color-primary);
+}
+
+.amount {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem 1.25rem;
+  margin: 0;
+}
+
+.contact div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.contact dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.contact dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: start;
+}
+
+.reference {
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}

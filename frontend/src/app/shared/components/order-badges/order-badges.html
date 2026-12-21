@@ -1,0 +1,14 @@
+<span class="badges">
+  <span class="badge" [class.done]="status() === 'completed'" [class.muted]="status() === 'cancelled'">
+    <span class="visually-hidden">{{ 'ORDERS.STATUS_LABEL' | translate }}:</span>
+    {{ statusKey() | translate }}
+  </span>
+  <span
+    class="badge"
+    [class.done]="paymentStatus() === 'approved'"
+    [class.alert]="paymentStatus() === 'failed'"
+  >
+    <span class="visually-hidden">{{ 'ORDERS.PAYMENT_LABEL' | translate }}:</span>
+    {{ paymentKey() | translate }}
+  </span>
+</span>

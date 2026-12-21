@@ -1,0 +1,195 @@
+<main class="page">
+  @if (loadErrorKey(); as key) {
+    <section class="panel" role="alert">
+      <p class="form-error">{{ key | translate }}</p>
+      <div class="actions">
+        <a class="secondary-button" routerLink="/orders/lookup">{{ 'ORDER.LOOKUP_AGAIN' | translate }}</a>
+      </div>
+    </section>
+  } @else if (order(); as order) {
+    <div class="page-heading heading-row">
+      <div>
+        <p class="eyebrow">{{ 'ORDER.EYEBROW' | translate }}</p>
+        <h1>{{ 'ORDER.TITLE' | translate: { id: shortId() } }}</h1>
+        <p class="muted">{{ 'ORDER.PLACED' | translate: { date: (order.createdAt | localDate: locale() : true) } }}</p>
+      </div>
+      <app-order-badges [status]="order.status" [paymentStatus]="order.paymentStatus" />
+    </div>
+
+    @if (errorKey(); as key) {
+      <p class="form-error spaced" role="alert">{{ key | translate }}</p>
+    }
+
+    @if (order.paymentStatus === 'approved' && order.status !== 'cancelled') {
+      <p class="notice spaced" role="status">{{ 'ORDER.THANK_YOU' | translate }}</p>
+    }
+    @if (order.status === 'cancelled') {
+      <p class="notice spaced">{{ 'ORDER.CANCELLED' | translate }}</p>
+    }
+    @if (cutoffPassedUnpaid()) {
+      <p class="form-error spaced">{{ 'ORDER.CUTOFF_PASSED_UNPAID' | translate }}</p>
+    }
+
+    @if (canPay()) {
+      <section class="panel payment" aria-labelledby="payment-title">
+        <h2 id="payment-title">{{ 'ORDER.PAYMENT_TITLE' | translate }}</h2>
+        <p class="notice">{{ 'ORDER.MOCK_NOTICE' | translate }}</p>
+        @if (paymentFailed() || order.paymentStatus === 'failed') {
+          <p class="form-error" role="alert">{{ 'ORDER.PAYMENT_FAILED' | translate }}</p>
+        }
+        <p class="amount">{{ 'ORDER.AMOUNT_DUE' | translate: { total: order.totalNis } }}</p>
+        <div class="actions">
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="busy() !== null"
+            (click)="pay('success')"
+          >
+            {{ (busy() === 'pay' ? 'ORDER.PAYING' : 'ORDER.PAY_SUCCESS') | translate }}
+          </button>
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="busy() !== null"
+            (click)="pay('failure')"
+          >
+            {{ 'ORDER.PAY_FAILURE' | translate }}
+          </button>
+        </div>
+      </section>
+    }
+
+    <section class="panel" aria-labelledby="friday-title">
+      <div class="panel-heading">
+        <h2 id="friday-title">{{ 'ORDER.FRIDAY' | translate }}</h2>
+        @if (canChangeFriday() && editing() !== 'friday' && options()) {
+          <button type="button" class="secondary-button" (click)="startEdit('friday')">
+            {{ 'ORDER.CHANGE' | translate }}
+          </button>
+        }
+      </div>
+      @if (editing() === 'friday' && options(); as options) {
+        <label>
+          {{ 'ORDER.NEW_FRIDAY' | translate }}
+          <select [formControl]="fridayControl">
+            @for (friday of options.fridays; track friday.date) {
+              <option [value]="friday.date">
+                {{ friday.date | localDate: locale() }} · {{ friday.parasha | bilingual: locale() }}
+              </option>
+            }
+          </select>
+        </label>
+        <div class="actions">
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="busy() !== null"
+            (click)="saveFriday()"
+          >
+            {{ 'ORDER.SAVE' | translate }}
+          </button>
+          <button type="button" class="secondary-button" (click)="cancelEdit()">
+            {{ 'ORDER.CANCEL_EDIT' | translate }}
+          </button>
+        </div>
+      } @else {
+        <app-friday-info [friday]="order.friday" />
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="fulfillment-title">
+      <div class="panel-heading">
+        <h2 id="fulfillment-title">{{ methodKey() | translate }}</h2>
+        @if (canChangeFulfillment() && editing() !== 'fulfillment' && options()) {
+          <button type="button" class="secondary-button" (click)="startEdit('fulfillment')">
+            {{ 'ORDER.CHANGE' | translate }}
+          </button>
+        }
+      </div>
+      @if (editing() === 'fulfillment' && options(); as options) {
+        <app-fulfillment-fields
+          [group]="fulfillment"
+          [info]="options.fulfillment"
+          [streets]="options.streets"
+          [showErrors]="showFulfillmentErrors()"
+          idPrefix="order"
+        />
+        <div class="actions">
+          <button
+            type="button"
+            class="primary-button"
+            [disabled]="busy() !== null"
+            (click)="saveFulfillment()"
+          >
+            {{ 'ORDER.SAVE' | translate }}
+          </button>
+          <button type="button" class="secondary-button" (click)="cancelEdit()">
+            {{ 'ORDER.CANCEL_EDIT' | translate }}
+          </button>
+        </div>
+      } @else if (order.fulfillment.delivery; as delivery) {
+        <p class="muted">
+          {{ delivery.street | bilingual: locale() }} {{ delivery.houseNumber }}
+          @if (delivery.apartment) {
+            · {{ 'ORDER.APARTMENT' | translate: { apartment: delivery.apartment } }}
+          }
+        </p>
+        @if (delivery.notes) {
+          <p class="muted">{{ delivery.notes }}</p>
+        }
+      } @else if (options(); as options) {
+        <p class="muted">
+          {{ options.fulfillment.pickup.address | bilingual: locale() }}
+          @if (options.fulfillment.pickup.hours.en) {
+            · {{ options.fulfillment.pickup.hours | bilingual: locale() }}
+          }
+        </p>
+      }
+    </section>
+
+    <section class="panel" aria-labelledby="items-title">
+      <h2 id="items-title">{{ 'ORDER.ITEMS' | translate }}</h2>
+      <app-order-items [order]="order" />
+    </section>
+
+    <section class="panel" aria-labelledby="contact-title">
+      <h2 id="contact-title">{{ 'ORDER.CONTACT' | translate }}</h2>
+      <dl class="contact">
+        <div>
+          <dt>{{ 'CHECKOUT.NAME' | translate }}</dt>
+          <dd>{{ order.contact.name }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'CHECKOUT.PHONE' | translate }}</dt>
+          <dd dir="ltr">{{ order.contact.phone }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'CHECKOUT.EMAIL' | translate }}</dt>
+          <dd dir="ltr">{{ order.contact.email }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'ORDER.REFERENCE' | translate }}</dt>
+          <dd dir="ltr" class="reference">{{ order.id }}</dd>
+        </div>
+      </dl>
+      @if (order.isGuest) {
+        <p class="muted">{{ 'ORDER.GUEST_REFERENCE_HINT' | translate }}</p>
+      }
+    </section>
+
+    @if (canCancel()) {
+      <div class="actions">
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="busy() !== null"
+          (click)="cancel()"
+        >
+          {{ (busy() === 'cancel' ? 'ORDER.CANCELLING' : 'ORDER.CANCEL') | translate }}
+        </button>
+      </div>
+    }
+  } @else {
+    <p class="muted" role="status">{{ 'ORDER.LOADING' | translate }}</p>
+  }
+</main>

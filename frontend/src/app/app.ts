@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthService } from './shared/services/auth.service';
+import { CartService } from './shared/services/cart.service';
 import { DarkModeService } from './shared/services/dark-mode.service';
 
 @Component({
@@ -15,6 +16,7 @@ export class App {
   private readonly router = inject(Router);
   protected readonly darkModeService = inject(DarkModeService);
   protected readonly auth = inject(AuthService);
+  protected readonly cart = inject(CartService);
 
   constructor() {
     const saved = localStorage.getItem('cake-shop-locale');

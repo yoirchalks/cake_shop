@@ -1,0 +1,101 @@
+<fieldset class="fulfillment" [formGroup]="group()">
+  <legend>{{ 'FULFILLMENT.TITLE' | translate }}</legend>
+
+  <div class="choices">
+    <label class="choice">
+      <input type="radio" formControlName="method" value="delivery" />
+      <span>
+        <strong>{{ 'FULFILLMENT.DELIVERY' | translate }}</strong>
+        <small>
+          {{ 'FULFILLMENT.DELIVERY_AREA' | translate: { area: (info().delivery.area | bilingual: locale()) } }}
+          ·
+          @if (info().delivery.feeNis > 0) {
+            {{ 'FULFILLMENT.DELIVERY_FEE' | translate: { fee: info().delivery.feeNis } }}
+          } @else {
+            {{ 'FULFILLMENT.DELIVERY_FREE' | translate }}
+          }
+        </small>
+      </span>
+    </label>
+
+    <label class="choice" [class.unavailable]="!pickupAvailable()">
+      <input
+        type="radio"
+        formControlName="method"
+        value="pickup"
+        [attr.disabled]="pickupAvailable() ? null : true"
+      />
+      <span>
+        <strong>{{ 'FULFILLMENT.PICKUP' | translate }}</strong>
+        <small>
+          @if (pickupAvailable()) {
+            {{ info().pickup.address | bilingual: locale() }}
+            @if (info().pickup.hours.en) {
+              · {{ info().pickup.hours | bilingual: locale() }}
+            }
+          } @else {
+            {{ 'FULFILLMENT.PICKUP_UNAVAILABLE' | translate }}
+          }
+        </small>
+      </span>
+    </label>
+  </div>
+
+  @if (isDelivery()) {
+    <div class="address">
+      <label>
+        {{ 'FULFILLMENT.STREET' | translate }}
+        <select
+          formControlName="streetId"
+          [attr.aria-invalid]="hasError('streetRequired')"
+          [attr.aria-describedby]="hasError('streetRequired') ? idPrefix() + '-street-error' : null"
+        >
+          <option value="">{{ 'FULFILLMENT.STREET_PLACEHOLDER' | translate }}</option>
+          @for (street of streets(); track street.id) {
+            <option [value]="street.id">{{ street.name | bilingual: locale() }}</option>
+          }
+        </select>
+      </label>
+      @if (hasError('streetRequired')) {
+        <p class="field-error" [id]="idPrefix() + '-street-error'">
+          {{ 'FULFILLMENT.ERRORS.STREET_REQUIRED' | translate }}
+        </p>
+      }
+      @if (!streets().length) {
+        <p class="hint">{{ 'FULFILLMENT.NO_STREETS' | translate }}</p>
+      }
+
+      <div class="row">
+        <label>
+          {{ 'FULFILLMENT.HOUSE_NUMBER' | translate }}
+          <input
+            type="text"
+            formControlName="houseNumber"
+            autocomplete="address-line2"
+            [maxLength]="houseNumberMax"
+            [attr.aria-invalid]="hasError('houseNumberRequired')"
+            [attr.aria-describedby]="
+              hasError('houseNumberRequired') ? idPrefix() + '-house-error' : null
+            "
+          />
+        </label>
+        <label>
+          {{ 'FULFILLMENT.APARTMENT' | translate }}
+          <span class="optional">{{ 'FULFILLMENT.OPTIONAL' | translate }}</span>
+          <input type="text" formControlName="apartment" [maxLength]="apartmentMax" />
+        </label>
+      </div>
+      @if (hasError('houseNumberRequired')) {
+        <p class="field-error" [id]="idPrefix() + '-house-error'">
+          {{ 'FULFILLMENT.ERRORS.HOUSE_NUMBER_REQUIRED' | translate }}
+        </p>
+      }
+
+      <label>
+        {{ 'FULFILLMENT.NOTES' | translate }}
+        <span class="optional">{{ 'FULFILLMENT.OPTIONAL' | translate }}</span>
+        <textarea formControlName="notes" rows="2" [maxLength]="notesMax"></textarea>
+      </label>
+    </div>
+  }
+</fieldset>

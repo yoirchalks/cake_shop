@@ -22,7 +22,18 @@
     </button>
   </nav>
   <nav class="account-nav" aria-label="{{ 'APP.ACCOUNT' | translate }}">
+    <a
+      class="header-link secondary"
+      routerLink="/checkout"
+      [attr.aria-label]="'APP.CART_LABEL' | translate: { count: cart.count() }"
+    >
+      {{ 'APP.CART' | translate }}
+      @if (cart.count() > 0) {
+        <span class="cart-count" aria-hidden="true">{{ cart.count() }}</span>
+      }
+    </a>
     @if (auth.user()) {
+      <a class="header-link secondary" routerLink="/orders">{{ 'APP.MY_ORDERS' | translate }}</a>
       @if (auth.isAdmin()) {
         <a class="header-link" routerLink="/admin">{{ 'APP.ADMIN' | translate }}</a>
       }
@@ -30,6 +41,7 @@
         {{ 'APP.LOGOUT' | translate }}
       </button>
     } @else {
+      <a class="header-link secondary" routerLink="/orders/lookup">{{ 'APP.FIND_ORDER' | translate }}</a>
       <span class="header-link auth-links">
         <a routerLink="/login">{{ 'APP.LOGIN' | translate }}</a>
         <span aria-hidden="true">|</span>
