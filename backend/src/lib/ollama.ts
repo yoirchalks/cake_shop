@@ -8,12 +8,16 @@ export async function readImageWithOllama<T>(
 ): Promise<T> {
   const baseUrl = process.env.OLLAMA_URL ?? 'http://localhost:11434';
   const model = process.env.OLLAMA_VISION_MODEL ?? 'qwen2.5vl:7b';
+  const apiKey = process.env.OLLAMA_API_KEY;
 
   let response: Response;
   try {
     response = await fetch(`${baseUrl}/api/chat`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+      },
       body: JSON.stringify({
         model,
         stream: false,
