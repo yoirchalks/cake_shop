@@ -78,7 +78,9 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 - [ ] Serve the API under `/api` on the frontend's domain, or change the production `apiBaseUrl`
 - [ ] Set up an end-to-end test suite (none exists yet)
 - [ ] Deployment setup for frontend, backend, and Postgres (only local `docker-compose.yml` today)
-- [ ] Persistent storage for uploaded product images
+- [x] Product images stored in Cloudinary (local disk only when Cloudinary is unset); production requires it
+- [ ] Set `CLOUD_NAME`, `CLOUD_API_KEY`, `CLOUD_API_SECRET` for the cake shop's Cloudinary account
+- [ ] Re-upload any product images created locally before Cloudinary was set
 - [ ] Database backups
 - [ ] Error reporting/monitoring
 - [ ] Ollama availability in production, or disable scanning features

@@ -42,6 +42,10 @@ const envSchema = z.object({
   SMTP_PASS: z.string().default(''),
   MAIL_FROM: z.string().default('Cake Shop <no-reply@localhost>'),
   UPLOAD_DIR: z.string().default('uploads'),
+  // Unset, product images are stored in UPLOAD_DIR; production refuses to start without them.
+  CLOUD_NAME: z.string().default(''),
+  CLOUD_API_KEY: z.string().default(''),
+  CLOUD_API_SECRET: z.string().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -55,6 +59,9 @@ const isProduction = parsed.data.NODE_ENV === 'production';
 
 if (isProduction && !parsed.data.COOKIE_SECURE) {
   throw new Error('COOKIE_SECURE must be "true" when NODE_ENV=production');
+}
+if (isProduction && (!parsed.data.CLOUD_NAME || !parsed.data.CLOUD_API_KEY || !parsed.data.CLOUD_API_SECRET)) {
+  throw new Error('CLOUD_NAME, CLOUD_API_KEY and CLOUD_API_SECRET are required when NODE_ENV=production');
 }
 if (isProduction && (!parsed.data.PAYPAL_CLIENT_ID || !parsed.data.PAYPAL_CLIENT_SECRET)) {
   throw new Error('PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET are required when NODE_ENV=production');
