@@ -29,6 +29,16 @@
   border-color: var(--color-primary);
 }
 
+app-paypal-buttons {
+  display: block;
+  max-inline-size: 28rem;
+}
+
+app-paypal-buttons.paying {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
 .amount {
   margin: 0;
   font-size: 1.2rem;

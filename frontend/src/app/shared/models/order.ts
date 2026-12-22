@@ -44,6 +44,16 @@ export interface Product {
   priceNis: number;
 }
 
+export interface PaypalConfig {
+  clientId: string;
+  currency: string;
+}
+
+// paypal is null until the server has PayPal credentials.
+export interface PaymentConfig {
+  paypal: PaypalConfig | null;
+}
+
 export interface FulfillmentInfo {
   pickup: { available: boolean; address: BilingualText; hours: BilingualText };
   delivery: { area: BilingualText; feeNis: number };

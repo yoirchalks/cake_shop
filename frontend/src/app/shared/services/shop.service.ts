@@ -3,7 +3,13 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '../api';
 import { withApiHost } from '../image-url';
-import { DeliveryStreet, FridayDetails, FulfillmentInfo, Product } from '../models/order';
+import {
+  DeliveryStreet,
+  FridayDetails,
+  FulfillmentInfo,
+  PaymentConfig,
+  Product,
+} from '../models/order';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +33,10 @@ export class ShopService {
 
   fulfillment(): Observable<FulfillmentInfo> {
     return this.http.get<FulfillmentInfo>(`${API_BASE_URL}/fulfillment`);
+  }
+
+  paymentConfig(): Observable<PaymentConfig> {
+    return this.http.get<PaymentConfig>(`${API_BASE_URL}/payment-config`);
   }
 
   deliveryStreets(): Observable<DeliveryStreet[]> {

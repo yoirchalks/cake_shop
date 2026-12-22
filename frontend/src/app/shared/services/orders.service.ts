@@ -6,8 +6,6 @@ import { CreateOrderInput, Order, UpdateOrderInput } from '../models/order';
 
 const API_URL = `${API_BASE_URL}/orders`;
 
-export type MockPaymentOutcome = 'success' | 'failure';
-
 // guestEmail is required by the API for callers that are not signed in.
 function guestBody(guestEmail: string | null): { guestEmail?: string } {
   return guestEmail ? { guestEmail } : {};
@@ -43,11 +41,22 @@ export class OrdersService {
     return this.http.post<Order>(`${API_URL}/${encodeURIComponent(id)}/cancel`, guestBody(guestEmail));
   }
 
-  // Simulated payment only: no card details are sent anywhere.
-  mockPay(id: string, outcome: MockPaymentOutcome, guestEmail: string | null): Observable<Order> {
-    return this.http.post<Order>(`${API_URL}/${encodeURIComponent(id)}/mock-payment`, {
-      outcome,
-      ...guestBody(guestEmail),
-    });
+  // The total shown lets the API refuse a payment for an order changed elsewhere.
+  createPaypalOrder(
+    id: string,
+    expectedTotalNis: number,
+    guestEmail: string | null,
+  ): Observable<{ paypalOrderId: string }> {
+    return this.http.post<{ paypalOrderId: string }>(
+      `${API_URL}/${encodeURIComponent(id)}/paypal-order`,
+      { expectedTotalNis, ...guestBody(guestEmail) },
+    );
+  }
+
+  capturePaypalOrder(id: string, guestEmail: string | null): Observable<Order> {
+    return this.http.post<Order>(
+      `${API_URL}/${encodeURIComponent(id)}/paypal-capture`,
+      guestBody(guestEmail),
+    );
   }
 }

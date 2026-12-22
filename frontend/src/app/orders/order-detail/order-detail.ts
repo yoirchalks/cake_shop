@@ -10,8 +10,18 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, finalize, forkJoin, map, Observable, of, switchMap } from 'rxjs';
-import { orderErrorKey } from '../../shared/api-error';
+import {
+  catchError,
+  EMPTY,
+  finalize,
+  firstValueFrom,
+  forkJoin,
+  map,
+  Observable,
+  of,
+  switchMap,
+} from 'rxjs';
+import { apiErrorCode, orderErrorKey } from '../../shared/api-error';
 import { FridayInfo } from '../../shared/components/friday-info/friday-info';
 import { FulfillmentFields } from '../../shared/components/fulfillment-fields/fulfillment-fields';
 import {
@@ -27,14 +37,16 @@ import {
   fulfillmentMethodKey,
   FulfillmentInfo,
   Order,
+  PaymentConfig,
   shortOrderId,
 } from '../../shared/models/order';
 import { BilingualPipe } from '../../shared/pipes/bilingual';
 import { LocalDatePipe } from '../../shared/pipes/local-date';
 import { AuthService } from '../../shared/services/auth.service';
 import { GuestOrdersService } from '../../shared/services/guest-orders.service';
-import { MockPaymentOutcome, OrdersService } from '../../shared/services/orders.service';
+import { OrdersService } from '../../shared/services/orders.service';
 import { ShopService } from '../../shared/services/shop.service';
+import { PaypalButtons } from './paypal-buttons/paypal-buttons';
 
 interface ShopOptions {
   fridays: FridayDetails[];
@@ -44,6 +56,9 @@ interface ShopOptions {
 
 type Editing = 'friday' | 'fulfillment' | null;
 type Busy = 'pay' | 'cancel' | 'save' | null;
+
+// The API has changed the order, so the page must show its latest state.
+const RELOAD_ON_PAYMENT_ERRORS = new Set(['ORDER_CHANGED', 'ORDER_NOT_PAYABLE', 'PAYMENT_REFUNDED']);
 
 @Component({
   selector: 'app-order-detail',
@@ -57,6 +72,7 @@ type Busy = 'pay' | 'cancel' | 'save' | null;
     FulfillmentFields,
     OrderBadges,
     OrderItems,
+    PaypalButtons,
   ],
   templateUrl: './order-detail.html',
   styleUrls: ['../../shared/styles/page.css', './order-detail.css'],
@@ -80,6 +96,8 @@ export class OrderDetail {
   protected readonly loadErrorKey = signal<string | null>(null);
   protected readonly errorKey = signal<string | null>(null);
   protected readonly paymentFailed = signal(false);
+  protected readonly paymentConfig = signal<PaymentConfig | null>(null);
+  protected readonly paymentLoadFailed = signal(false);
   protected readonly editing = signal<Editing>(null);
   protected readonly busy = signal<Busy>(null);
   protected readonly showFulfillmentErrors = signal(false);
@@ -139,6 +157,14 @@ export class OrderDetail {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((options) => this.options.set(options));
+
+    this.shop
+      .paymentConfig()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (config) => this.paymentConfig.set(config),
+        error: () => this.paymentLoadFailed.set(true),
+      });
   }
 
   private loadOrder(id: string): Observable<Order> {
@@ -177,13 +203,54 @@ export class OrderDetail {
       });
   }
 
-  protected pay(outcome: MockPaymentOutcome): void {
+  // Arrow properties so the PayPal buttons can call them without losing `this`.
+  protected readonly startPaypal = async (): Promise<string> => {
+    const order = this.order();
+    if (!order) throw new Error('Order not loaded');
+    this.errorKey.set(null);
+    this.paymentFailed.set(false);
+    try {
+      const created = await firstValueFrom(
+        this.ordersService.createPaypalOrder(order.id, order.totalNis, this.guestEmail),
+      );
+      return created.paypalOrderId;
+    } catch (error) {
+      this.onPaymentError(order.id, error);
+      throw error;
+    }
+  };
+
+  protected readonly approvePaypal = async (): Promise<void> => {
     const order = this.order();
     if (!order) return;
-    this.paymentFailed.set(false);
-    this.run('pay', this.ordersService.mockPay(order.id, outcome, this.guestEmail), (paid) =>
-      this.paymentFailed.set(paid.paymentStatus === 'failed'),
-    );
+    this.busy.set('pay');
+    try {
+      const paid = await firstValueFrom(
+        this.ordersService.capturePaypalOrder(order.id, this.guestEmail),
+      );
+      this.order.set(paid);
+      this.paymentFailed.set(paid.paymentStatus === 'failed');
+    } catch (error) {
+      this.onPaymentError(order.id, error);
+    } finally {
+      this.busy.set(null);
+    }
+  };
+
+  protected onPaypalError(): void {
+    // A failed API call has already set a more specific message.
+    if (!this.errorKey()) this.errorKey.set('ORDERS.ERRORS.PAYMENT_ERROR');
+  }
+
+  private onPaymentError(orderId: string, error: unknown): void {
+    this.errorKey.set(orderErrorKey(error));
+    const code = apiErrorCode(error);
+    if (code && RELOAD_ON_PAYMENT_ERRORS.has(code)) {
+      this.ordersService
+        .get(orderId, this.guestEmail)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: (order) => this.order.set(order), error: () => undefined });
+    }
   }
 
   protected cancel(): void {

@@ -33,29 +33,31 @@
     @if (canPay()) {
       <section class="panel payment" aria-labelledby="payment-title">
         <h2 id="payment-title">{{ 'ORDER.PAYMENT_TITLE' | translate }}</h2>
-        <p class="notice">{{ 'ORDER.MOCK_NOTICE' | translate }}</p>
         @if (paymentFailed() || order.paymentStatus === 'failed') {
           <p class="form-error" role="alert">{{ 'ORDER.PAYMENT_FAILED' | translate }}</p>
         }
         <p class="amount">{{ 'ORDER.AMOUNT_DUE' | translate: { total: order.totalNis } }}</p>
-        <div class="actions">
-          <button
-            type="button"
-            class="primary-button"
-            [disabled]="busy() !== null"
-            (click)="pay('success')"
-          >
-            {{ (busy() === 'pay' ? 'ORDER.PAYING' : 'ORDER.PAY_SUCCESS') | translate }}
-          </button>
-          <button
-            type="button"
-            class="secondary-button"
-            [disabled]="busy() !== null"
-            (click)="pay('failure')"
-          >
-            {{ 'ORDER.PAY_FAILURE' | translate }}
-          </button>
-        </div>
+        @if (paymentLoadFailed()) {
+          <p class="form-error" role="alert">{{ 'ORDER.PAYMENT_LOAD_FAILED' | translate }}</p>
+        } @else if (paymentConfig(); as config) {
+          @if (config.paypal; as paypal) {
+            <p class="muted">{{ 'ORDER.PAYMENT_NOTICE' | translate }}</p>
+            @if (busy() === 'pay') {
+              <p class="muted" role="status">{{ 'ORDER.PAYING' | translate }}</p>
+            }
+            <app-paypal-buttons
+              [class.paying]="busy() === 'pay'"
+              [config]="paypal"
+              [locale]="locale()"
+              [createOrder]="startPaypal"
+              [approve]="approvePaypal"
+              (loadFailed)="paymentLoadFailed.set(true)"
+              (paymentError)="onPaypalError()"
+            />
+          } @else {
+            <p class="notice">{{ 'ORDERS.ERRORS.PAYMENTS_UNAVAILABLE' | translate }}</p>
+          }
+        }
       </section>
     }
 
