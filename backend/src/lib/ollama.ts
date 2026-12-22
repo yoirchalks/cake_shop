@@ -7,7 +7,7 @@ export async function readImageWithOllama<T>(
   parse: (content: string) => T,
 ): Promise<T> {
   const baseUrl = process.env.OLLAMA_URL ?? 'http://localhost:11434';
-  const model = process.env.OLLAMA_VISION_MODEL ?? 'qwen2.5vl:7b';
+  const model = process.env.OLLAMA_VISION_MODEL ?? 'qwen3-vl:8b-instruct';
   const apiKey = process.env.OLLAMA_API_KEY;
 
   let response: Response;
@@ -21,6 +21,7 @@ export async function readImageWithOllama<T>(
       body: JSON.stringify({
         model,
         stream: false,
+        think: false,
         format: jsonSchema,
         options: { temperature: 0 },
         messages: [{ role: 'user', content: prompt, images: [imageBase64] }],
