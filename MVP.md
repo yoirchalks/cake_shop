@@ -5,7 +5,7 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 ## Decisions (blocking launch)
 
 - [ ] Pickup address and hours (set `PICKUP_ADDRESS_*` / `PICKUP_HOURS_*`; they default to empty)
-- [ ] Real payment provider to replace the mock flow
+- [x] Payment provider: PayPal
 - [ ] Hosting, domain, and outbound email provider
 
 ## Domain
@@ -41,9 +41,12 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 
 ## Payments
 
-- [x] Mock payment (success, failure, retry) with no card data
-- [x] Mock payments refused when `NODE_ENV=production`
-- [ ] Integrate the real provider (server-confirmed payment, e.g. webhook), then enable production checkout
+- [x] PayPal checkout: server-side create and capture, retry after a decline, refund if the order changed mid-payment
+- [x] Production refuses to start without PayPal credentials
+- [ ] Create PayPal sandbox and live REST apps; set `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_ENVIRONMENT`
+- [ ] Confirm the PayPal business account can receive ILS payments live in Israel
+- [ ] End-to-end payment test in the PayPal sandbox
+- [ ] Decide whether to add a PayPal webhook for captures left pending review (logged only for now)
 
 ## Admin
 

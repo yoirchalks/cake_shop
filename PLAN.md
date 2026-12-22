@@ -21,7 +21,7 @@ Reference guides: [UI.md](https://github.com/yoirchalks/online_decals_shop_monor
 - Each cake product has one fixed size; record its size and define one recipe per product, with ingredient quantities for one cake.
 - Offer delivery only in Gilo and pickup at a separately configured location. Validate delivery addresses against the Gilo service area.
 - Use NIS for prices.
-- Start with a clearly labeled mock payment flow in development/staging that simulates success or failure without collecting card details or moving money. Do not enable production checkout until a real payment provider is configured.
+- Take payment through PayPal: the server creates a PayPal order for the stored total and captures it after the buyer approves. Use a PayPal sandbox app outside production; production requires live PayPal credentials.
 - Calculate prices and validate payment and fulfillment state on the server.
 
 ## 2. Build the Storefront
@@ -57,13 +57,13 @@ Reference guides: [UI.md](https://github.com/yoirchalks/online_decals_shop_monor
 - Show each order's items and options, customer contact details, selected Friday, Hebrew date/parasha, payment state, and fulfillment status.
 - Support filtering by Friday and status, and allow only valid status transitions.
 - Allow the ingredient list to be printed or exported.
-- Use separate payment and order statuses. Suggested order flow: `awaiting_payment` → `confirmed` → `preparing` → `ready` → `completed`; delivery orders pass through `out_for_delivery` after `ready`. Allow cancellation where appropriate. Mock payment success approves an order; a failed mock payment remains retryable.
+- Use separate payment and order statuses. Suggested order flow: `awaiting_payment` → `confirmed` → `preparing` → `ready` → `completed`; delivery orders pass through `out_for_delivery` after `ready`. Allow cancellation where appropriate. A completed PayPal capture approves an order; a declined payment remains retryable.
 
 ## 6. Verify and Launch
 
 - Test that English and Hebrew translation keys stay in sync and that Hebrew pages set RTL correctly.
 - Test ordering just before and after the Wednesday cutoff, including Israel timezone behavior and rejection of late orders.
-- Test mock payment success, retry after failure, and that no real payment data or charge is involved.
+- Test PayPal payment success, retry after a decline, the cutoff, and refunds when an order changes during payment, using the PayPal sandbox.
 - Test ingredient totals across products, ordered cake quantities, unit conversions, unpaid orders, and cancelled orders.
 - Test the full order/payment flow, customer access controls, and admin role restrictions.
 - Run the frontend build, lint/i18n checks, and backend lint/tests using the reference repo's established patterns.
@@ -72,4 +72,4 @@ Reference guides: [UI.md](https://github.com/yoirchalks/online_decals_shop_monor
 ## Decisions to Settle Before Implementation
 
 - What pickup address and pickup hours should customers see?
-- Which real payment provider should replace the mock flow later?
+- Payment provider: PayPal (decided 2026-12-22).

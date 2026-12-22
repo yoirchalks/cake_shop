@@ -18,7 +18,7 @@
 - Follow existing project conventions once they exist. Do not invent patterns when a relevant convention already exists in the reference or repository.
 - Report uncertainty or missing decisions explicitly; do not silently choose a requirement with a major implementation effect.
 - Preserve server-authoritative prices, totals, payment state, fulfillment state, and cutoff rules.
-- Never collect or process real payment data in the mock checkout flow.
+- Payments go through PayPal (Orders v2): the server creates and captures each PayPal order for the stored total. Never collect card data in this app; PayPal's buttons and windows handle it.
 - Commit changes in small, logical steps: one coherent change per commit.
 - Commit completed, verified changes without asking for confirmation.
 - Never circumvent tests or hooks (e.g. `--no-verify`, skipping or weakening tests, disabling checks) without explicit permission.
@@ -82,4 +82,3 @@ Apply these to new and changed code. Do not refactor existing code to match them
 ## Current Decisions Still Needed
 
 - Pickup address and pickup hours.
-- Real payment provider to replace the mock flow.
