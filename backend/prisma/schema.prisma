@@ -194,6 +194,9 @@ model Order {
   deliveryFeeNis    Int               @default(0)
   totalNis          Int
   paidAt            DateTime?
+  // Set when checkout starts a PayPal payment; cleared when a change could alter the total.
+  paypalOrderId     String?           @unique
+  paypalCaptureId   String?           @unique
   items             OrderItem[]
   user              User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
   deliveryStreet    DeliveryStreet?   @relation(fields: [deliveryStreetId], references: [id], onDelete: SetNull)

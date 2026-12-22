@@ -31,8 +31,10 @@ const envSchema = z.object({
   PICKUP_HOURS_EN: z.string().default(''),
   PICKUP_HOURS_HE: z.string().default(''),
   DELIVERY_FEE_NIS: z.coerce.number().int().min(0).default(0),
-  // The mock flow never touches card data; it must stay off in production.
-  MOCK_PAYMENTS_ENABLED: booleanString('true'),
+  // Unset, the PayPal endpoints answer PAYMENTS_UNAVAILABLE; production refuses to start without them.
+  PAYPAL_CLIENT_ID: z.string().default(''),
+  PAYPAL_CLIENT_SECRET: z.string().default(''),
+  PAYPAL_ENVIRONMENT: z.enum(['sandbox', 'live']).default('sandbox'),
   // Unconfigured, emails (including OTP codes) are logged instead of sent.
   SMTP_HOST: z.string().default(''),
   SMTP_PORT: z.coerce.number().int().positive().default(DEFAULT_SMTP_PORT),
@@ -54,8 +56,8 @@ const isProduction = parsed.data.NODE_ENV === 'production';
 if (isProduction && !parsed.data.COOKIE_SECURE) {
   throw new Error('COOKIE_SECURE must be "true" when NODE_ENV=production');
 }
-if (isProduction && parsed.data.MOCK_PAYMENTS_ENABLED) {
-  throw new Error('MOCK_PAYMENTS_ENABLED must be "false" when NODE_ENV=production');
+if (isProduction && (!parsed.data.PAYPAL_CLIENT_ID || !parsed.data.PAYPAL_CLIENT_SECRET)) {
+  throw new Error('PAYPAL_CLIENT_ID and PAYPAL_CLIENT_SECRET are required when NODE_ENV=production');
 }
 
 export const env = {

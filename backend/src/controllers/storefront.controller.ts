@@ -3,6 +3,7 @@ import { HTTP_OK } from '../constants/http.js';
 import { upcomingFridays } from '../domain/friday.js';
 import * as deliveryStreetsService from '../services/deliveryStreets.service.js';
 import { getFulfillmentInfo } from '../services/fulfillment.service.js';
+import { getPaymentConfig as readPaymentConfig } from '../services/payments.service.js';
 import * as productsService from '../services/products.service.js';
 
 export async function listProducts(_request: Request, response: Response): Promise<void> {
@@ -23,4 +24,8 @@ export function getFulfillment(_request: Request, response: Response): void {
 
 export async function listDeliveryStreets(_request: Request, response: Response): Promise<void> {
   response.status(HTTP_OK).json(await deliveryStreetsService.list(false));
+}
+
+export function getPaymentConfig(_request: Request, response: Response): void {
+  response.status(HTTP_OK).json(readPaymentConfig());
 }

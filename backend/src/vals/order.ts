@@ -47,7 +47,7 @@ export const updateOrderSchema = z
 
 export const guestEmailBodySchema = z.object({ guestEmail: emailSchema.optional() });
 
-export const mockPaymentSchema = guestEmailBodySchema.extend({ outcome: z.enum(['success', 'failure']) });
+export const createPaypalOrderSchema = guestEmailBodySchema.extend({ expectedTotalNis: z.number().int().min(0) });
 
 export const adminOrderFilterSchema = z.object({
   friday: isoDate.optional(),
@@ -63,6 +63,6 @@ export const productionQuerySchema = z.object({ friday: isoDate });
 export type FulfillmentInput = z.infer<typeof fulfillmentSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type UpdateOrderInput = z.infer<typeof updateOrderSchema>;
-export type MockPaymentInput = z.infer<typeof mockPaymentSchema>;
+export type CreatePaypalOrderInput = z.infer<typeof createPaypalOrderSchema>;
 export type AdminOrderFilter = z.infer<typeof adminOrderFilterSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;

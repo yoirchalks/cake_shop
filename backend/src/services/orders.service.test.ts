@@ -79,6 +79,29 @@ describe('order creation', () => {
   });
 });
 
+describe('customer order changes', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('drops an open PayPal payment when the fulfillment change could alter the total', async () => {
+    prismaMock.order.findUnique.mockResolvedValue({
+      id: 'o1',
+      userId: null,
+      guestEmail: 'dana@example.com',
+      status: 'awaiting_payment',
+      paymentStatus: 'awaiting_payment',
+      selectedFriday: new Date('2026-12-25T00:00:00Z'),
+      items: [{ unitPriceNis: 185, quantity: 1 }],
+    });
+    prismaMock.order.updateMany.mockResolvedValue({ count: 0 });
+    await expect(ordersService.update(guest, 'o1', { fulfillment: { method: 'pickup' } }, now)).rejects.toMatchObject({
+      code: 'ORDER_LOCKED',
+    });
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ totalNis: 185, paypalOrderId: null }) }),
+    );
+  });
+});
+
 describe('customer cancellation', () => {
   beforeEach(() => vi.clearAllMocks());
 

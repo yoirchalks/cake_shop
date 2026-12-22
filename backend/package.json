@@ -17,6 +17,7 @@
   "type": "module",
   "dependencies": {
     "@hebcal/core": "^6.17.1",
+    "@paypal/paypal-server-sdk": "^2.5.0",
     "@prisma/client": "^6.19.3",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",

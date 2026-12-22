@@ -154,6 +154,8 @@ export async function update(caller: OrderCaller, orderId: string, input: Update
     if (!FULFILLMENT_CHANGEABLE_STATUSES.includes(order.status)) throw orderLocked();
     const fulfillment = await resolveFulfillment(input.fulfillment);
     Object.assign(data, fulfillment, computeOrderTotals(order.items, input.fulfillment.method, env.DELIVERY_FEE_NIS));
+    // A PayPal order opened for the old total must not be capturable for this one.
+    data.paypalOrderId = null;
   }
 
   // Conditional on the state we checked, so a concurrent payment can't slip in between.
