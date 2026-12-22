@@ -18,8 +18,8 @@ const units = [
 export const scannedRecipeSchema = z.object({
   ingredients: z.array(
     z.object({
-      nameEn: z.string(),
       nameHe: z.string(),
+      nameEn: z.string(),
       quantity: z.number().nullable(),
       unit: z.enum(units).nullable(),
     }),
