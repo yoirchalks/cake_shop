@@ -8,6 +8,7 @@
     "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "railway": "^3.26.0"
   }
 }
