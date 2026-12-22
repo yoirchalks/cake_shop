@@ -74,7 +74,9 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 ## Launch
 
 - [ ] Production config (`NODE_ENV=production`, `COOKIE_SECURE=true`, secrets, CORS origin, live PayPal credentials)
-- [ ] Make the frontend API URL configurable (`API_BASE_URL` is hardcoded to `http://localhost:3000/api`)
+- [x] Frontend API URL set per build in `frontend/src/environments/` (production: same-origin `/api`)
+- [ ] Serve the API under `/api` on the frontend's domain, or change the production `apiBaseUrl`
+- [ ] Set up an end-to-end test suite (none exists yet)
 - [ ] Deployment setup for frontend, backend, and Postgres (only local `docker-compose.yml` today)
 - [ ] Persistent storage for uploaded product images
 - [ ] Database backups
