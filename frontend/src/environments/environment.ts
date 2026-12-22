@@ -1,4 +1,4 @@
-// Production build: the API is served from the same origin under /api. Change this if it is hosted elsewhere.
+// Production build: the API is the Railway backend service.
 export const environment = {
-  apiBaseUrl: '/api',
+  apiBaseUrl: 'https://backend-production-207ff4ca.up.railway.app/api',
 };
