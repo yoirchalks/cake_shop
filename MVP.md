@@ -64,16 +64,17 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 
 ## Verification
 
-- [ ] Backend `npm run check` passes (lint + tests)
-- [ ] Frontend `npm run check`, `lint:i18n`, `lint:colors`, and `build` pass
+- [x] Backend `npm run check` passes (lint + tests)
+- [x] Frontend `npm run check`, `lint:i18n`, `lint:colors`, and `build` pass (landing CSS is over its 4 kB budget: warning only)
 - [ ] Manual check just before and after the Wednesday cutoff
-- [ ] Manual end-to-end: guest order, signed-in order, failed then retried payment, cancellation
+- [ ] Manual end-to-end in the PayPal sandbox: guest order, signed-in order, declined then retried payment, cancellation
 - [ ] Access control: customers cannot see others' orders; non-admins blocked from admin API
 - [ ] Ingredient totals across products, quantities, unit conversions, unpaid and cancelled orders
 
 ## Launch
 
-- [ ] Production config (`NODE_ENV=production`, `COOKIE_SECURE=true`, secrets, CORS origin)
+- [ ] Production config (`NODE_ENV=production`, `COOKIE_SECURE=true`, secrets, CORS origin, live PayPal credentials)
+- [ ] Make the frontend API URL configurable (`API_BASE_URL` is hardcoded to `http://localhost:3000/api`)
 - [ ] Deployment setup for frontend, backend, and Postgres (only local `docker-compose.yml` today)
 - [ ] Persistent storage for uploaded product images
 - [ ] Database backups
