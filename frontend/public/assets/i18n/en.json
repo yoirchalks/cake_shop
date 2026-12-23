@@ -275,7 +275,8 @@
       "EDIT": "Edit category and tags",
       "EDIT_LABEL": "Edit category and tags of {{name}}",
       "SAVE": "Save",
-      "CANCEL": "Cancel"
+      "CANCEL": "Cancel",
+      "NAMES_REQUIRED": "Enter the name in both English and Hebrew."
     },
     "PRODUCTION": {
       "TITLE": "Ingredient list",

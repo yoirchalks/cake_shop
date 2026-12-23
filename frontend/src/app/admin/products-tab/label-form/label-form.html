@@ -12,6 +12,9 @@
     {{ 'ADMIN.LABELS.ADD_BUTTON' | translate }}
   </button>
   @switch (error()) {
+    @case ('missing') {
+      <p class="error" role="alert">{{ 'ADMIN.LABELS.NAMES_REQUIRED' | translate }}</p>
+    }
     @case ('duplicate') {
       <p class="error" role="alert">{{ keys().duplicate | translate }}</p>
     }

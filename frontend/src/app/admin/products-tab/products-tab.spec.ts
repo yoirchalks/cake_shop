@@ -223,6 +223,21 @@ describe('ProductsTab', () => {
     expect(fixture.componentInstance['categories']().map((item) => item.id)).toContain('desserts');
   });
 
+  it('explains why a category with a blank name is not added', () => {
+    const { fixture, element } = render();
+    const form = element.querySelector('app-label-form form') as HTMLFormElement;
+    const [nameEn, nameHe] = Array.from(form.querySelectorAll('input'));
+    nameEn.value = 'Desserts';
+    nameEn.dispatchEvent(new Event('input'));
+    nameHe.value = '   ';
+    nameHe.dispatchEvent(new Event('input'));
+    form.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    http.expectNone({ url: CATEGORIES_URL, method: 'POST' });
+    expect(form.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
   it('deletes a product after confirmation', () => {
     const { fixture, element } = render();
     spyOn(window, 'confirm').and.returnValue(true);

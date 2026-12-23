@@ -35,7 +35,7 @@ export class LabelForm {
   protected readonly nameEn = signal('');
   protected readonly nameHe = signal('');
   protected readonly saving = signal(false);
-  protected readonly error = signal<'duplicate' | 'failed' | null>(null);
+  protected readonly error = signal<'missing' | 'duplicate' | 'failed' | null>(null);
 
   protected setName(field: 'en' | 'he', event: Event): void {
     const value = (event.target as HTMLInputElement).value;
@@ -45,7 +45,11 @@ export class LabelForm {
   protected submit(event: Event): void {
     event.preventDefault();
     const name = { en: this.nameEn().trim(), he: this.nameHe().trim() };
-    if (!name.en || !name.he || this.saving()) {
+    if (this.saving()) {
+      return;
+    }
+    if (!name.en || !name.he) {
+      this.error.set('missing');
       return;
     }
     this.saving.set(true);
