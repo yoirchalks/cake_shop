@@ -13,7 +13,6 @@ router.use(optionalAuth);
 router.post('/', validateBody(createOrderSchema), ordersController.create);
 router.get('/:id', orderLookupRateLimiter, ordersController.getOne);
 router.patch('/:id', orderLookupRateLimiter, validateBody(updateOrderSchema), ordersController.update);
-router.post('/:id/cancel', orderLookupRateLimiter, validateBody(guestEmailBodySchema), ordersController.cancel);
 router.post('/:id/paypal-order', paymentRateLimiter, validateBody(createPaypalOrderSchema), ordersController.createPaypalOrder);
 router.post('/:id/paypal-capture', paymentRateLimiter, validateBody(guestEmailBodySchema), ordersController.capturePaypalOrder);
 

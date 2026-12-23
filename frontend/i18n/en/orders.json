@@ -46,6 +46,7 @@
     "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
     "VALIDATION_ERROR": "Some details are not valid. Please check and try again.",
     "SERVER_UNREACHABLE": "The shop server is not reachable. Please try again shortly.",
-    "GENERIC": "Something went wrong. Please try again."
+    "GENERIC": "Something went wrong. Please try again.",
+    "REFUND_FAILED": "The refund did not go through, so the order was not cancelled. Try again or check PayPal."
   }
 }

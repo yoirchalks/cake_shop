@@ -3,6 +3,7 @@ import {
   CheckoutPaymentIntent,
   CustomError,
   OrderStatus as PaypalOrderStatus,
+  RefundStatus,
   type Order as PaypalOrder,
 } from '@paypal/paypal-server-sdk';
 import type { Order } from '@prisma/client';
@@ -215,10 +216,25 @@ async function settleCaptured(order: Order, paypalOrderId: string, paypalOrder: 
   await sendOrderConfirmation(result).catch((error: unknown) => console.error('Order confirmation email failed', error));
 }
 
-async function refundCapture(orderId: string, captureId: string): Promise<void> {
+// Returns only once PayPal has accepted the refund (or had already refunded the capture).
+export async function refundPayment(captureId: string): Promise<void> {
+  let status: RefundStatus | undefined;
   try {
     // The request id makes a retried refund for the same capture idempotent.
-    await paypalPayments.refundCapturedPayment({ captureId, paypalRequestId: `refund-${captureId}` });
+    const { result } = await paypalPayments.refundCapturedPayment({ captureId, paypalRequestId: `refund-${captureId}` });
+    status = result.status;
+  } catch (error) {
+    if (errorIssues(error).includes('CAPTURE_FULLY_REFUNDED')) return;
+    throw error;
+  }
+  if (status !== RefundStatus.Completed && status !== RefundStatus.Pending) {
+    throw new Error(`PayPal refund ended as ${status}`);
+  }
+}
+
+async function refundCapture(orderId: string, captureId: string): Promise<void> {
+  try {
+    await refundPayment(captureId);
   } catch (error) {
     console.error('PayPal refund failed; refund it manually', { orderId, captureId, error });
   }

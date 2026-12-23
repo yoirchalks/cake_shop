@@ -1,10 +1,11 @@
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
-import { HTTP_CONFLICT, HTTP_NOT_FOUND } from '../constants/http.js';
+import { HTTP_BAD_GATEWAY, HTTP_CONFLICT, HTTP_NOT_FOUND } from '../constants/http.js';
 import { fridayToDbDate } from '../domain/friday.js';
 import { canAdminTransition } from '../domain/orderStatus.js';
 import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toAdminOrder } from '../utils/orderMappers.js';
+import { refundPayment } from './payments.service.js';
 import type { AdminOrderDto } from '../types/order.js';
 import type { AdminOrderFilter, UpdateOrderStatusInput } from '../vals/order.js';
 
@@ -40,6 +41,11 @@ export async function updateStatus(orderId: string, input: UpdateOrderStatusInpu
     );
   }
 
+  if (input.status === 'cancelled' && order.paymentStatus === 'approved') {
+    await refundAndCancel(order.id, order.paypalCaptureId);
+    return get(orderId);
+  }
+
   // Conditional on the status we validated, so concurrent updates can't skip a step.
   const updated = await prisma.order.updateMany({
     where: { id: orderId, status: order.status },
@@ -49,4 +55,21 @@ export async function updateStatus(orderId: string, input: UpdateOrderStatusInpu
     throw new ApiError(HTTP_CONFLICT, 'ORDER_CHANGED', 'The order changed; reload and try again');
   }
   return get(orderId);
+}
+
+// Money first: if PayPal refuses, the order stays as it was so the admin can retry.
+async function refundAndCancel(orderId: string, captureId: string | null): Promise<void> {
+  const failed = new ApiError(HTTP_BAD_GATEWAY, 'REFUND_FAILED', 'The refund failed, so the order was not cancelled');
+  if (!captureId) throw failed;
+  try {
+    await refundPayment(captureId);
+  } catch (error) {
+    console.error('PayPal refund failed', { orderId, captureId, error });
+    throw failed;
+  }
+  // Not conditional on the order status: the money is already back, so the order must not go ahead.
+  await prisma.order.updateMany({
+    where: { id: orderId, paymentStatus: 'approved' },
+    data: { status: 'cancelled', paymentStatus: 'refunded' },
+  });
 }

@@ -5,6 +5,7 @@ const prismaMock = vi.hoisted(() => ({
   user: { findUnique: vi.fn(), update: vi.fn() },
   otpCode: { findFirst: vi.fn(), update: vi.fn(), updateMany: vi.fn() },
   refreshToken: { deleteMany: vi.fn() },
+  order: { updateMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
@@ -46,5 +47,10 @@ describe('password reset with a code', () => {
     await resetPasswordWithCode({ email: USER.email, code: CODE, newPassword: 'Sprinkle-77' });
     expect(prismaMock.otpCode.updateMany).toHaveBeenCalled();
     expect(prismaMock.$transaction).toHaveBeenCalled();
+    // Ownership of the email is proven, so its guest orders join the account.
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({
+      where: { userId: null, guestEmail: USER.email },
+      data: { userId: USER.id },
+    });
   });
 });

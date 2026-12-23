@@ -55,7 +55,7 @@ interface ShopOptions {
 }
 
 type Editing = 'friday' | 'fulfillment' | null;
-type Busy = 'pay' | 'cancel' | 'save' | null;
+type Busy = 'pay' | 'save' | null;
 
 // The API has changed the order, so the page must show its latest state.
 const RELOAD_ON_PAYMENT_ERRORS = new Set(['ORDER_CHANGED', 'ORDER_NOT_PAYABLE', 'PAYMENT_REFUNDED']);
@@ -122,10 +122,6 @@ export class OrderDetail {
       order.paymentStatus !== 'refunded' &&
       this.beforeCutoff()
     );
-  });
-  protected readonly canCancel = computed(() => {
-    const order = this.order();
-    return order?.status === 'awaiting_payment' && order.paymentStatus !== 'approved';
   });
   protected readonly canChangeFriday = computed(() => {
     const status = this.order()?.status;
@@ -251,12 +247,6 @@ export class OrderDetail {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({ next: (order) => this.order.set(order), error: () => undefined });
     }
-  }
-
-  protected cancel(): void {
-    const order = this.order();
-    if (!order || !confirm(this.translate.instant('ORDER.CANCEL_CONFIRM'))) return;
-    this.run('cancel', this.ordersService.cancel(order.id, this.guestEmail));
   }
 
   protected startEdit(editing: Exclude<Editing, null>): void {

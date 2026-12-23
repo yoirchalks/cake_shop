@@ -25,9 +25,6 @@ export function canAdminTransition(status: OrderStatus, next: OrderStatus, metho
   return allowedAdminTransitions(status, method).includes(next);
 }
 
-// Customers may only cancel before any money is taken.
-export const CUSTOMER_CANCELLABLE_STATUSES: readonly OrderStatus[] = ['awaiting_payment'];
-
 // The Friday can move while the cakes aren't being made yet; the price never changes after payment.
 export const FRIDAY_CHANGEABLE_STATUSES: readonly OrderStatus[] = ['awaiting_payment', 'confirmed'];
 export const FULFILLMENT_CHANGEABLE_STATUSES: readonly OrderStatus[] = ['awaiting_payment'];
