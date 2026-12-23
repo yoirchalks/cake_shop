@@ -14,7 +14,9 @@
     "CART": "Cart",
     "CART_LABEL": "Cart, {{count}} cakes",
     "MY_ORDERS": "My orders",
-    "FIND_ORDER": "Find my order"
+    "FIND_ORDER": "Find my order",
+    "KASHRUT_LABEL": "Kashrut",
+    "KASHRUT": "Unless otherwise stated, all ingredients are under the hechsher of the Badatz Eidah HaChareidis, and fruit is from Beit HaPeirot with terumos and ma'asros separated according to halacha."
   },
   "LANDING": {
     "NOW_TAKING": "Now taking orders for Shabbat {{parasha}}",
