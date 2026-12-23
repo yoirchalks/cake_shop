@@ -46,7 +46,7 @@
                 @if (ingredient.recipeCount === 0) {
                   <button
                     type="button"
-                    class="link-button"
+                    class="link-button delete-button"
                     [disabled]="busyId() === ingredient.id"
                     [attr.aria-label]="
                       'ADMIN.INGREDIENTS.DELETE_LABEL' | translate: { name: ingredient.name.en }

@@ -119,7 +119,7 @@ describe('IngredientsTab', () => {
     const { fixture, element } = createTab();
     spyOn(window, 'confirm').and.returnValue(true);
 
-    (element.querySelector('td .link-button') as HTMLButtonElement).click();
+    (element.querySelector('.delete-button') as HTMLButtonElement).click();
     http.expectOne({ url: `${URL}/i2`, method: 'DELETE' }).flush(null);
     fixture.detectChanges();
 

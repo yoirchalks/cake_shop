@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { PAN_SIZES, panSizeLabel } from '../../../shared/pan-sizes';
 import { CatalogProduct, ProductCarousel } from './product-carousel';
 
 function product(
@@ -12,6 +13,7 @@ function product(
   category = { id: 'other', name: { en: 'Other', he: 'אחר' } },
   tags: CatalogProduct['tags'] = [],
 ): CatalogProduct {
+  const pan = PAN_SIZES.find((size) => size.id === panId);
   return {
     id,
     slug: id,
@@ -24,7 +26,7 @@ function product(
     allergenOverride: false,
     overrideAllergens: [],
     imageUrl: `/img/${id}.png`,
-    fixedSize: panId ?? '18 cm',
+    fixedSize: pan ? panSizeLabel(pan) : '18 cm',
     priceNis,
     category,
     tags,
