@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { Locale } from '@prisma/client';
 import { env } from '../config/env.js';
-import { mailTransporter } from '../config/mail.js';
 
 export type EmailKind = 'login-otp' | 'password-reset-otp' | 'order-confirmation';
 
@@ -15,6 +14,7 @@ export interface EmailJob {
 // Resolves to backend/emails from both src/ (tsx) and dist/ (node).
 const TEMPLATE_DIR = new URL('../../emails/', import.meta.url);
 const SUBJECT_PREFIX = 'Subject: ';
+const BREVO_SEND_URL = 'https://api.brevo.com/v3/smtp/email';
 
 export async function renderEmail(job: EmailJob): Promise<{ subject: string; text: string }> {
   const template = await readFile(new URL(`${job.kind}.${job.locale}.txt`, TEMPLATE_DIR), 'utf8');
@@ -25,9 +25,21 @@ export async function renderEmail(job: EmailJob): Promise<{ subject: string; tex
 
 export async function sendEmail(job: EmailJob): Promise<void> {
   const { subject, text } = await renderEmail(job);
-  if (!mailTransporter) {
-    console.warn(`SMTP not configured; email "${subject}" to ${job.to}:\n${text}`);
+  if (!env.BREVO_API_KEY) {
+    console.warn(`Email sending not configured; email "${subject}" to ${job.to}:\n${text}`);
     return;
   }
-  await mailTransporter.sendMail({ from: env.MAIL_FROM, to: job.to, subject, text });
+  const response = await fetch(BREVO_SEND_URL, {
+    method: 'POST',
+    headers: { 'api-key': env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      sender: { name: env.MAIL_FROM_NAME, email: env.MAIL_FROM_EMAIL },
+      to: [{ email: job.to }],
+      subject,
+      textContent: text,
+    }),
+  });
+  if (!response.ok) {
+    throw new Error(`Brevo returned ${response.status}: ${await response.text()}`);
+  }
 }

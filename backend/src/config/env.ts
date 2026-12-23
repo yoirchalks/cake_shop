@@ -6,7 +6,6 @@ const DEFAULT_CORS_ORIGIN = 'http://localhost:4200';
 // Kept short; long-lived sessions use the separate httpOnly refresh cookie.
 const DEFAULT_JWT_EXPIRES_IN = '15m';
 const DEFAULT_REFRESH_TOKEN_TTL_DAYS = 30;
-const DEFAULT_SMTP_PORT = 587;
 
 const booleanString = (fallback: 'true' | 'false') =>
   z
@@ -35,12 +34,11 @@ const envSchema = z.object({
   PAYPAL_CLIENT_ID: z.string().default(''),
   PAYPAL_CLIENT_SECRET: z.string().default(''),
   PAYPAL_ENVIRONMENT: z.enum(['sandbox', 'live']).default('sandbox'),
-  // Unconfigured, emails (including OTP codes) are logged instead of sent.
-  SMTP_HOST: z.string().default(''),
-  SMTP_PORT: z.coerce.number().int().positive().default(DEFAULT_SMTP_PORT),
-  SMTP_USER: z.string().default(''),
-  SMTP_PASS: z.string().default(''),
-  MAIL_FROM: z.string().default('Cake Shop <no-reply@localhost>'),
+  // Unset, emails (including OTP codes) are logged instead of sent.
+  BREVO_API_KEY: z.string().default(''),
+  // Must be a sender or domain verified in Brevo.
+  MAIL_FROM_EMAIL: z.string().default('no-reply@localhost'),
+  MAIL_FROM_NAME: z.string().default('Cake Shop'),
   UPLOAD_DIR: z.string().default('uploads'),
   // Unset, product images are stored in UPLOAD_DIR; production refuses to start without them.
   CLOUD_NAME: z.string().default(''),
