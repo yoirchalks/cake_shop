@@ -85,8 +85,8 @@ h1 {
   min-height: 3.5rem;
   padding-inline: 2rem;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
-  color: var(--color-surface);
+  background: linear-gradient(135deg, var(--color-feature), var(--color-feature-hover));
+  color: var(--color-on-feature);
   font-size: 1.15rem;
   font-weight: 700;
   text-decoration: none;
@@ -332,8 +332,8 @@ h2 {
   border-radius: 2rem;
   background:
     radial-gradient(circle at 15% 20%, var(--color-gold-highlight), transparent 40%),
-    linear-gradient(135deg, var(--color-brand), var(--color-primary));
-  color: var(--color-surface);
+    linear-gradient(135deg, var(--color-feature-deep), var(--color-feature));
+  color: var(--color-on-feature);
   text-align: center;
   box-shadow: 0 1.25rem 3rem var(--color-shadow);
 }

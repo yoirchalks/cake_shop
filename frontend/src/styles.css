@@ -22,6 +22,10 @@
   --color-success: #2e7442;
   --color-danger: #b3261e;
   --color-shadow: rgb(116 82 61 / 18%);
+  --color-feature: #b85f3b;
+  --color-feature-hover: #94462e;
+  --color-feature-deep: #7d4632;
+  --color-on-feature: #fffaf3;
 }
 
 :root.dark {
@@ -44,6 +48,10 @@
   --color-success: #9bdcab;
   --color-danger: #ffb4a8;
   --color-shadow: rgb(28 17 13 / 40%);
+  --color-feature: #9a4f2e;
+  --color-feature-hover: #84422a;
+  --color-feature-deep: #5e3328;
+  --color-on-feature: #fff1dc;
 }
 
 html,
