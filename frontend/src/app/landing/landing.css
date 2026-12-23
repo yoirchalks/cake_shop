@@ -331,7 +331,7 @@ h2 {
   padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 3rem);
   border-radius: 2rem;
   background:
-    radial-gradient(circle at 15% 20%, var(--color-gold-highlight), transparent 40%),
+    radial-gradient(circle at 15% 20%, var(--color-feature-glow), transparent 40%),
     linear-gradient(135deg, var(--color-feature-deep), var(--color-feature));
   color: var(--color-on-feature);
   text-align: center;

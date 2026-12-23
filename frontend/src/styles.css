@@ -26,6 +26,7 @@
   --color-feature-hover: #94462e;
   --color-feature-deep: #7d4632;
   --color-on-feature: #fffaf3;
+  --color-feature-glow: #f2cf78;
 }
 
 :root.dark {
@@ -52,6 +53,7 @@
   --color-feature-hover: #5a2f20;
   --color-feature-deep: #3a231d;
   --color-on-feature: #fff1dc;
+  --color-feature-glow: rgb(212 163 63 / 35%);
 }
 
 html,
