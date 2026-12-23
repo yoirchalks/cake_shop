@@ -9,6 +9,9 @@ export const OTHER_CATEGORY_ID = 'other';
 export const CATALOG_SORTS = ['default', 'name', 'price-asc', 'price-desc', 'category'] as const;
 export type CatalogSort = (typeof CATALOG_SORTS)[number];
 
+export const TAG_MATCHES = ['all', 'any'] as const;
+export type TagMatch = (typeof TAG_MATCHES)[number];
+
 export interface FilterableProduct {
   name: BilingualText;
   fixedSize: string;
@@ -21,8 +24,9 @@ export interface CatalogFilterValues {
   query: string;
   size: string;
   category: string;
-  // A product must have every selected tag.
   tags: readonly string[];
+  // Whether a product needs every selected tag or at least one.
+  tagMatch: TagMatch;
 }
 
 export interface SizeOptions {
@@ -77,14 +81,15 @@ export function catalogLabelOptions(
 
 export function matchesCatalogFilters(
   product: FilterableProduct,
-  { query, size, category, tags }: CatalogFilterValues,
+  { query, size, category, tags, tagMatch }: CatalogFilterValues,
 ): boolean {
   const text = query.trim().toLocaleLowerCase();
+  const hasTag = (id: string) => product.tags.some((item) => item.id === id);
   const searchable = [product.name, product.category.name, ...product.tags.map((tag) => tag.name)];
   return (
     (!size || sizeFilterValue(product.fixedSize) === size) &&
     (!category || product.category.id === category) &&
-    tags.every((id) => product.tags.some((item) => item.id === id)) &&
+    (!tags.length || (tagMatch === 'all' ? tags.every(hasTag) : tags.some(hasTag))) &&
     (!text ||
       [...searchable.flatMap((name) => [name.en, name.he]), product.fixedSize].some((value) =>
         value.toLocaleLowerCase().includes(text),

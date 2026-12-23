@@ -7,6 +7,8 @@ import {
   CatalogSort,
   FilterableProduct,
   OTHER_SIZE,
+  TAG_MATCHES,
+  TagMatch,
 } from '../../catalog-filter';
 import { injectLocale } from '../../locale';
 import { BilingualPipe } from '../../pipes/bilingual';
@@ -24,11 +26,13 @@ export class CatalogFilters {
   readonly size = model('');
   readonly category = model('');
   readonly tags = model<readonly string[]>([]);
+  readonly tagMatch = model<TagMatch>('all');
   readonly sort = model<CatalogSort>('default');
 
   protected readonly locale = injectLocale();
   protected readonly otherSize = OTHER_SIZE;
   protected readonly sorts = CATALOG_SORTS;
+  protected readonly tagMatches = TAG_MATCHES;
   protected readonly sizeOptions = computed(() => catalogSizeOptions(this.products()));
   protected readonly labelOptions = computed(() =>
     catalogLabelOptions(this.products(), this.locale()),
@@ -50,6 +54,10 @@ export class CatalogFilters {
     this.tags.update((tags) =>
       tags.includes(id) ? tags.filter((tag) => tag !== id) : [...tags, id],
     );
+  }
+
+  protected setTagMatch(event: Event): void {
+    this.tagMatch.set((event.target as HTMLSelectElement).value as TagMatch);
   }
 
   protected setSort(event: Event): void {

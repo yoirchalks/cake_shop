@@ -11,6 +11,8 @@
       (categoryChange)="setCategory($event)"
       [tags]="tagFilter()"
       (tagsChange)="setTagFilter($event)"
+      [tagMatch]="tagMatch()"
+      (tagMatchChange)="setTagMatch($event)"
       [sort]="sort()"
       (sortChange)="setSort($event)"
     >

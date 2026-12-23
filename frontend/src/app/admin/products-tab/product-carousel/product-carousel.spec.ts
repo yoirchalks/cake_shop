@@ -139,6 +139,14 @@ describe('ProductCarousel', () => {
     expect(featured()).toBe('Lemon Loaf');
     expect(element.querySelector('.arrow-next')?.hasAttribute('disabled')).toBe(true);
 
+    const match = element.querySelector('.tag-match') as HTMLSelectElement;
+    match.value = 'any';
+    match.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(element.querySelector('.arrow-next')?.hasAttribute('disabled')).toBe(false);
+
+    match.value = 'all';
+    match.dispatchEvent(new Event('change'));
     tagToggle('Vegan').click();
     tagToggle('Gluten free').click();
     fixture.detectChanges();

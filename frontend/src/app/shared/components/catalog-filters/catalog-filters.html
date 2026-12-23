@@ -58,6 +58,18 @@
           {{ option.name | bilingual: locale() }}
         </button>
       }
+      @if (tags().length > 1) {
+        <label>
+          <span class="visually-hidden">{{ 'CATALOG.TAG_MATCH' | translate }}</span>
+          <select class="tag-match" (change)="setTagMatch($event)">
+            @for (option of tagMatches; track option) {
+              <option [value]="option" [selected]="tagMatch() === option">
+                {{ 'CATALOG.TAG_MATCHES.' + option | translate }}
+              </option>
+            }
+          </select>
+        </label>
+      }
     </div>
   }
 </div>

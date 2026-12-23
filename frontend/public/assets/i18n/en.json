@@ -613,6 +613,11 @@
     "CATEGORY_FILTER": "Filter by category",
     "CATEGORY_ALL": "All categories",
     "TAG_FILTER": "Filter by tags",
+    "TAG_MATCH": "Match tags",
+    "TAG_MATCHES": {
+      "all": "Has all selected tags",
+      "any": "Has any selected tag"
+    },
     "SORT": "Sort products",
     "SORTS": {
       "default": "Default order",
