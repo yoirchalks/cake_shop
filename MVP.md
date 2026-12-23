@@ -8,7 +8,8 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 - [x] Payment provider: PayPal
 - [x] Hosting: Railway (backend, frontend, and Postgres in `us-west2`)
 - [x] No custom domain: both services use their `*.up.railway.app` URLs
-- [x] Outbound email: SendGrid SMTP (port 2525), shared with the decals shop and sent from `no-reply@home-decals.com`
+- [x] Outbound email: Brevo API (free plan, 300 emails a day), sent from the verified sender `yoirchalk1995@gmail.com`
+- [ ] Verify a domain in Brevo so emails don't come from a Gmail address (likely to land in spam)
 
 ## Domain
 
