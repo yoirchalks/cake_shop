@@ -35,7 +35,7 @@
     "TOTAL": "Total",
     "TOGGLE_LABEL": "Show details of order {{id}}",
     "EMPTY": "No orders match the filters.",
-    "CANCEL_CONFIRM": "Cancel order #{{id}}?",
+    "CANCEL_CONFIRM": "Cancel order {{id}}? If it was paid, the full amount is refunded through PayPal. This cannot be undone.",
     "CONTACT": "Customer",
     "GUEST": "Guest",
     "ACCOUNT": "Registered customer",

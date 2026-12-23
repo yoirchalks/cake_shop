@@ -4,7 +4,6 @@ import { env } from '../config/env.js';
 import { HTTP_BAD_REQUEST, HTTP_CONFLICT, HTTP_NOT_FOUND, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
 import { dbDateToIso, fridayToDbDate, isFridayStillOpen, isOrderableFriday } from '../domain/friday.js';
 import {
-  CUSTOMER_CANCELLABLE_STATUSES,
   FRIDAY_CHANGEABLE_STATUSES,
   FULFILLMENT_CHANGEABLE_STATUSES,
 } from '../domain/orderStatus.js';
@@ -162,16 +161,6 @@ export async function update(caller: OrderCaller, orderId: string, input: Update
   const updated = await prisma.order.updateMany({
     where: { id: order.id, status: order.status, paymentStatus: order.paymentStatus },
     data,
-  });
-  if (updated.count !== 1) throw orderLocked();
-  return getForCaller(caller, orderId);
-}
-
-export async function cancel(caller: OrderCaller, orderId: string): Promise<OrderDto> {
-  const order = await loadOwned(caller, orderId);
-  const updated = await prisma.order.updateMany({
-    where: { id: order.id, status: { in: [...CUSTOMER_CANCELLABLE_STATUSES] }, paymentStatus: { not: 'approved' } },
-    data: { status: 'cancelled' },
   });
   if (updated.count !== 1) throw orderLocked();
   return getForCaller(caller, orderId);

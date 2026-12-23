@@ -37,10 +37,6 @@ export class OrdersService {
     });
   }
 
-  cancel(id: string, guestEmail: string | null): Observable<Order> {
-    return this.http.post<Order>(`${API_URL}/${encodeURIComponent(id)}/cancel`, guestBody(guestEmail));
-  }
-
   // The total shown lets the API refuse a payment for an order changed elsewhere.
   createPaypalOrder(
     id: string,

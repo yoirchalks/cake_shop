@@ -101,17 +101,3 @@ describe('customer order changes', () => {
     );
   });
 });
-
-describe('customer cancellation', () => {
-  beforeEach(() => vi.clearAllMocks());
-
-  it('only cancels unpaid orders', async () => {
-    prismaMock.order.findUnique.mockResolvedValue({ id: 'o1', userId: null, guestEmail: 'dana@example.com', status: 'confirmed' });
-    prismaMock.order.updateMany.mockResolvedValue({ count: 0 });
-    await expect(ordersService.cancel(guest, 'o1')).rejects.toMatchObject({ code: 'ORDER_LOCKED' });
-    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({
-      where: { id: 'o1', status: { in: ['awaiting_payment'] }, paymentStatus: { not: 'approved' } },
-      data: { status: 'cancelled' },
-    });
-  });
-});

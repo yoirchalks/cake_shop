@@ -21,9 +21,6 @@
   "CONTACT": "Contact details",
   "REFERENCE": "Order reference",
   "GUEST_REFERENCE_HINT": "Keep this reference and your email to find your order again.",
-  "CANCEL": "Cancel order",
-  "CANCELLING": "Cancelling…",
-  "CANCEL_CONFIRM": "Cancel this order?",
   "LOADING": "Loading order…",
   "LOOKUP_AGAIN": "Look up an order"
 }

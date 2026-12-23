@@ -178,19 +178,6 @@
         <p class="muted">{{ 'ORDER.GUEST_REFERENCE_HINT' | translate }}</p>
       }
     </section>
-
-    @if (canCancel()) {
-      <div class="actions">
-        <button
-          type="button"
-          class="secondary-button"
-          [disabled]="busy() !== null"
-          (click)="cancel()"
-        >
-          {{ (busy() === 'cancel' ? 'ORDER.CANCELLING' : 'ORDER.CANCEL') | translate }}
-        </button>
-      </div>
-    }
   } @else {
     <p class="muted" role="status">{{ 'ORDER.LOADING' | translate }}</p>
   }

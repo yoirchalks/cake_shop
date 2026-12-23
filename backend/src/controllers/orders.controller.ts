@@ -29,11 +29,6 @@ export async function update(request: OrderRequest<UpdateOrderInput>, response: 
   response.status(HTTP_OK).json(await ordersService.update(caller, request.params.id, request.body));
 }
 
-export async function cancel(request: OrderRequest<{ guestEmail?: string }>, response: Response): Promise<void> {
-  const caller = resolveOrderCaller(request, request.body.guestEmail);
-  response.status(HTTP_OK).json(await ordersService.cancel(caller, request.params.id));
-}
-
 export async function createPaypalOrder(request: OrderRequest<CreatePaypalOrderInput>, response: Response): Promise<void> {
   const caller = resolveOrderCaller(request, request.body.guestEmail);
   const result = await paymentsService.createPaypalOrder(caller, request.params.id, request.body.expectedTotalNis);
