@@ -29,6 +29,7 @@ function product(
     category,
     tags,
     active,
+    featured: false,
     panId,
   };
 }

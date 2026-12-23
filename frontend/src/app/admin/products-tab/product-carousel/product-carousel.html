@@ -94,6 +94,9 @@
               }
               <bdi>{{ product.fixedSize }}</bdi>
             </span>
+            @if (product.featured) {
+              <span class="tag tag-featured">{{ 'ADMIN.PRODUCTS.FEATURED' | translate }}</span>
+            }
             @if (!product.active) {
               <span class="tag tag-inactive">{{ 'ADMIN.PRODUCTS.INACTIVE' | translate }}</span>
             }
@@ -216,6 +219,18 @@
                 (product.active ? 'ADMIN.PRODUCTS.DEACTIVATE' : 'ADMIN.PRODUCTS.ACTIVATE')
                   | translate
               }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button featured-button"
+              [disabled]="busyId() === product.id"
+              [attr.aria-pressed]="product.featured"
+              [attr.aria-label]="
+                'ADMIN.PRODUCTS.FEATURE_LABEL' | translate: { name: product.name.en }
+              "
+              (click)="toggleFeatured.emit(product)"
+            >
+              {{ 'ADMIN.PRODUCTS.FEATURE' | translate }}
             </button>
             <button
               type="button"

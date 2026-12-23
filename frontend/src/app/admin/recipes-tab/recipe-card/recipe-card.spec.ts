@@ -26,6 +26,7 @@ const product: AdminProduct = {
   category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
   tags: [],
   active: true,
+  featured: false,
   deducedAllergens: [],
   allergenOverride: false,
   overrideAllergens: [],

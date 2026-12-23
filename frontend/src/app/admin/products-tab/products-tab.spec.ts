@@ -34,6 +34,7 @@ const cake: AdminProduct = {
   category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
   tags: [],
   active: true,
+  featured: false,
 };
 
 describe('ProductsTab', () => {
@@ -269,5 +270,20 @@ describe('ProductsTab', () => {
     fixture.detectChanges();
 
     expect(element.querySelector('.feature-card.inactive')).not.toBeNull();
+  });
+
+  it('features a product on the home page', () => {
+    const { fixture, element } = render();
+
+    (element.querySelector('.featured-button') as HTMLButtonElement).click();
+    const request = http.expectOne({ url: `${URL}/p1`, method: 'PUT' });
+    expect(JSON.parse((request.request.body as FormData).get('payload') as string)).toEqual({
+      featured: true,
+    });
+    request.flush({ ...cake, featured: true });
+    fixture.detectChanges();
+
+    expect(element.querySelector('.tag-featured')).not.toBeNull();
+    expect(element.querySelector('.featured-button')?.getAttribute('aria-pressed')).toBe('true');
   });
 });

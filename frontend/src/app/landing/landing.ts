@@ -15,8 +15,6 @@ import { FridayDetails, Product } from '../shared/models/order';
 import { LocalDatePipe } from '../shared/pipes/local-date';
 import { ShopService } from '../shared/services/shop.service';
 
-const FEATURED_COUNT = 3;
-
 @Component({
   selector: 'app-landing',
   imports: [NgOptimizedImage, RouterLink, TranslatePipe, LocalDatePipe],
@@ -32,7 +30,9 @@ export class Landing {
   protected readonly products = signal<Product[]>([]);
   protected readonly friday = signal<FridayDetails | null>(null);
 
-  protected readonly featured = computed(() => this.products().slice(0, FEATURED_COUNT));
+  protected readonly featured = computed(() =>
+    this.products().filter((product) => product.featured),
+  );
   protected readonly parasha = computed(() => {
     const parasha = this.friday()?.parasha;
     return parasha ? parasha[this.locale()] || parasha.en : null;

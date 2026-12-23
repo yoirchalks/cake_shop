@@ -48,6 +48,7 @@ export interface Product {
   imageUrl: string;
   fixedSize: string;
   priceNis: number;
+  featured: boolean;
   category: ProductLabel;
   tags: ProductLabel[];
 }

@@ -31,6 +31,7 @@ export interface AdminProduct {
   category: ProductLabel;
   tags: ProductLabel[];
   active: boolean;
+  featured: boolean;
   deducedAllergens: Allergen[];
   allergenOverride: boolean;
   overrideAllergens: Allergen[];
@@ -80,7 +81,10 @@ export class AdminProductsService {
     return this.http.post<AdminProduct>(API_URL, body).pipe(map(withImageHost));
   }
 
-  update(id: string, changes: Partial<ProductPayload>): Observable<AdminProduct> {
+  update(
+    id: string,
+    changes: Partial<ProductPayload> & { featured?: boolean },
+  ): Observable<AdminProduct> {
     const body = new FormData();
     body.append('payload', JSON.stringify(changes));
     return this.http

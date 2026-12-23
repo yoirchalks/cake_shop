@@ -40,6 +40,7 @@ export class ProductCarousel {
   readonly tags = input.required<ProductLabel[]>();
 
   readonly toggleActive = output<AdminProduct>();
+  readonly toggleFeatured = output<AdminProduct>();
   readonly remove = output<AdminProduct>();
   readonly saveAllergens = output<{ product: AdminProduct; settings: AllergenSettings }>();
   readonly saveLabels = output<{ product: AdminProduct; settings: LabelSettings }>();

@@ -218,6 +218,17 @@ export class ProductsTab {
     );
   }
 
+  protected toggleFeatured(product: AdminProduct): void {
+    this.runAction(
+      product.id,
+      this.api.update(product.id, { featured: !product.featured }),
+      (updated) =>
+        this.productList.update((products) =>
+          products.map((item) => (item.id === updated.id ? updated : item)),
+        ),
+    );
+  }
+
   protected saveAllergens({
     product,
     settings,
