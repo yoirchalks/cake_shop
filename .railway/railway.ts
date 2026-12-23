@@ -19,6 +19,7 @@ export default defineRailway(() => {
     build: { buildEnvironment: "V3", builder: "RAILPACK", watchPatterns: ["/frontend/**"] },
     replicas: { "us-west2": 1 },
     networking: { privateNetworkEndpoint: "cakeshop" },
+    cdn: { enabled: true },
     env: { RAILPACK_SPA_OUTPUT_DIR: preserve() },
   });
 
