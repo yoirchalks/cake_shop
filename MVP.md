@@ -7,9 +7,8 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 - [ ] Pickup address and hours (set `PICKUP_ADDRESS_*` / `PICKUP_HOURS_*`; they default to empty)
 - [x] Payment provider: PayPal
 - [x] Hosting: Railway (backend, frontend, and Postgres in `us-west2`)
-- [x] No custom domain: both services use their `*.up.railway.app` URLs
-- [x] Outbound email: Brevo API (free plan, 300 emails a day), sent from the verified sender `yoirchalk1995@gmail.com`
-- [ ] Verify a domain in Brevo so emails don't come from a Gmail address (likely to land in spam)
+- [x] Storefront at https://greatcakes.home-decals.com (CNAME in home-decals.com's Squarespace DNS); the backend stays on its `*.up.railway.app` URL
+- [x] Outbound email: Brevo API (free plan, 300 emails a day), sent from `no-reply@mail.greatcakes.home-decals.com` (domain authenticated with DKIM and DMARC)
 
 ## Domain
 
