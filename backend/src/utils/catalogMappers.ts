@@ -47,6 +47,7 @@ export function toProduct(product: ProductWithRecipe): ProductDto {
     imageUrl: publicImageUrl(product.imageUrl),
     fixedSize: product.fixedSize,
     priceNis: product.priceNis,
+    featured: product.featured,
     category: toProductLabel(product.category),
     tags: product.tags.map(toProductLabel),
   };

@@ -161,6 +161,7 @@ model CakeProduct {
   fixedSize         String
   priceNis          Int
   active            Boolean            @default(true)
+  featured          Boolean            @default(false)
   categoryId        String             @default("other")
   category          ProductCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   tags              ProductTag[]

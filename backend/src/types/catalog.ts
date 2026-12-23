@@ -19,6 +19,7 @@ export interface ProductDto {
   imageUrl: string;
   fixedSize: string;
   priceNis: number;
+  featured: boolean;
   category: ProductLabelDto;
   tags: ProductLabelDto[];
 }

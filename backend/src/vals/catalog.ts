@@ -32,6 +32,7 @@ const productFields = {
   fixedSize: shortText,
   priceNis: z.number().int().positive().max(MAX_PRICE_NIS),
   active: z.boolean(),
+  featured: z.boolean(),
   // Omitted on create: the product goes into the "other" category.
   categoryId: z.string().min(1).optional(),
   tagIds: idList,
@@ -44,6 +45,7 @@ export const productInputSchema = z.object({
   allergenNoteEn: productFields.allergenNoteEn.default(null),
   allergenNoteHe: productFields.allergenNoteHe.default(null),
   active: productFields.active.default(true),
+  featured: productFields.featured.default(false),
   tagIds: productFields.tagIds.default([]),
 });
 
