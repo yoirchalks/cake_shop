@@ -61,7 +61,7 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 ## Emails
 
 - [x] Order confirmation, login OTP, and password-reset OTP templates in English and Hebrew
-- [ ] Verify real delivery through the chosen email provider
+- [x] Verified real delivery through Brevo (password reset on the live site)
 
 ## Verification
 
