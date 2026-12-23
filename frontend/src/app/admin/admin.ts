@@ -5,12 +5,13 @@ import { IngredientsTab } from './ingredients-tab/ingredients-tab';
 import { OrdersTab } from './orders-tab/orders-tab';
 import { ProductsTab } from './products-tab/products-tab';
 import { RecipesTab } from './recipes-tab/recipes-tab';
+import { StreetsTab } from './streets-tab/streets-tab';
 
-type AdminTab = 'orders' | 'products' | 'recipes' | 'ingredients' | 'accounting';
+type AdminTab = 'orders' | 'products' | 'recipes' | 'ingredients' | 'streets' | 'accounting';
 
 @Component({
   selector: 'app-admin',
-  imports: [TranslatePipe, OrdersTab, ProductsTab, RecipesTab, IngredientsTab, AccountingTab],
+  imports: [TranslatePipe, OrdersTab, ProductsTab, RecipesTab, IngredientsTab, StreetsTab, AccountingTab],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,6 +24,7 @@ export class Admin {
     'products',
     'recipes',
     'ingredients',
+    'streets',
     'accounting',
   ];
 

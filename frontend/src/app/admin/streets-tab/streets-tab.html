@@ -1,0 +1,86 @@
+<section class="tab-panel" id="panel-streets" role="tabpanel" aria-labelledby="tab-streets">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ 'ADMIN.STREETS.EYEBROW' | translate }}</p>
+      <h2>{{ 'ADMIN.STREETS.TITLE' | translate }}</h2>
+    </div>
+    <p class="hint">{{ 'ADMIN.STREETS.HINT' | translate }}</p>
+  </div>
+
+  @if (loadFailed()) {
+    <p class="error" role="alert">
+      {{ 'ADMIN.STREETS.LOAD_ERROR' | translate }}
+      <button type="button" class="secondary-button" (click)="load()">
+        {{ 'ADMIN.STREETS.RETRY' | translate }}
+      </button>
+    </p>
+  }
+  @switch (error()) {
+    @case ('duplicate') {
+      <p class="error" role="alert">{{ 'ADMIN.STREETS.DUPLICATE' | translate }}</p>
+    }
+    @case ('failed') {
+      <p class="error" role="alert">{{ 'ADMIN.STREETS.SAVE_ERROR' | translate }}</p>
+    }
+  }
+
+  <form class="form-card" (submit)="add($event)">
+    <h3>{{ 'ADMIN.STREETS.ADD_TITLE' | translate }}</h3>
+    <div class="field-row">
+      <label>
+        {{ 'ADMIN.STREETS.NAME_EN' | translate }}
+        <input [value]="nameEn()" (input)="setName('en', $event)" maxlength="80" required />
+      </label>
+      <label>
+        {{ 'ADMIN.STREETS.NAME_HE' | translate }}
+        <input dir="rtl" [value]="nameHe()" (input)="setName('he', $event)" maxlength="80" required />
+      </label>
+    </div>
+    <button type="submit" class="primary-button" [disabled]="busy()">
+      {{ 'ADMIN.STREETS.ADD_BUTTON' | translate }}
+    </button>
+  </form>
+
+  @if (streets().length) {
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'ADMIN.STREETS.STREET' | translate }}</th>
+            <th scope="col">{{ 'ADMIN.STREETS.STATUS' | translate }}</th>
+            <td></td>
+          </tr>
+        </thead>
+        <tbody>
+          @for (street of streets(); track street.id) {
+            <tr [class.hidden-street]="!street.active">
+              <th scope="row">
+                <span class="name" lang="he"><bdi>{{ street.name.he }}</bdi></span>
+                <span class="name-en" lang="en"><bdi>{{ street.name.en }}</bdi></span>
+              </th>
+              <td>
+                {{ (street.active ? 'ADMIN.STREETS.ACTIVE' : 'ADMIN.STREETS.HIDDEN') | translate }}
+              </td>
+              <td class="action">
+                <button
+                  type="button"
+                  class="secondary-button"
+                  [disabled]="busy()"
+                  [attr.aria-label]="
+                    (street.active ? 'ADMIN.STREETS.HIDE_LABEL' : 'ADMIN.STREETS.SHOW_LABEL')
+                      | translate: { name: street.name.he }
+                  "
+                  (click)="toggle(street)"
+                >
+                  {{ (street.active ? 'ADMIN.STREETS.HIDE' : 'ADMIN.STREETS.SHOW') | translate }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (loaded()) {
+    <p class="hint">{{ 'ADMIN.STREETS.EMPTY' | translate }}</p>
+  }
+</section>

@@ -9,7 +9,8 @@
       "PRODUCTS": "Products",
       "RECIPES": "Recipes",
       "INGREDIENTS": "Ingredients",
-      "ACCOUNTING": "Accounting"
+      "ACCOUNTING": "Accounting",
+      "STREETS": "Streets"
     },
     "ORDERS": {
       "EYEBROW": "Friday overview",
@@ -287,6 +288,28 @@
       "MISSING_RECIPES": "No recipe yet, not included above:",
       "EMPTY": "No paid orders for this Friday yet.",
       "CHOOSE_FRIDAY": "Choose a Friday to see its ingredient list."
+    },
+    "STREETS": {
+      "EYEBROW": "Delivery",
+      "TITLE": "Delivery streets",
+      "HINT": "Customers can choose delivery only to these streets in Gilo. Hide a street to stop delivering there.",
+      "ADD_TITLE": "Add a street",
+      "NAME_EN": "English name",
+      "NAME_HE": "Hebrew name",
+      "ADD_BUTTON": "Add",
+      "STREET": "Street",
+      "STATUS": "Status",
+      "ACTIVE": "Delivering",
+      "HIDDEN": "Hidden",
+      "HIDE": "Hide",
+      "SHOW": "Show",
+      "HIDE_LABEL": "Hide {{name}}",
+      "SHOW_LABEL": "Show {{name}}",
+      "EMPTY": "No streets yet.",
+      "LOAD_ERROR": "Streets could not be loaded.",
+      "RETRY": "Try again",
+      "DUPLICATE": "A street with this name already exists.",
+      "SAVE_ERROR": "The change could not be saved. Please try again."
     }
   },
   "APP": {
