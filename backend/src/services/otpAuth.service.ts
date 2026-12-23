@@ -44,8 +44,10 @@ export async function resetPasswordWithCode(input: ResetPasswordInput): Promise<
     }
   });
   const passwordHash = await hashPassword(input.newPassword);
-  // A password change ends every session and any other pending code.
+  // A password change ends every session and any other pending code. The emailed code also
+  // proves ownership of the address, so earlier guest orders can join the account now.
   await prisma.$transaction([
+    prisma.order.updateMany({ where: { userId: null, guestEmail: input.email.toLowerCase() }, data: { userId } }),
     prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
     prisma.refreshToken.deleteMany({ where: { userId } }),
     prisma.otpCode.updateMany({ where: { userId, consumedAt: null }, data: { consumedAt: new Date() } }),

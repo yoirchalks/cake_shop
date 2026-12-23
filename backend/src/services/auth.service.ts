@@ -32,8 +32,7 @@ export async function signup(input: SignupInput): Promise<AuthResult> {
       locale: input.locale,
     },
   });
-  // Earlier guest orders placed with this email become visible in the new account.
-  await prisma.order.updateMany({ where: { userId: null, guestEmail: email }, data: { userId: user.id } });
+  // Guest orders are not attached here: signing up doesn't prove the email is yours.
   return buildAuthResult(user);
 }
 
