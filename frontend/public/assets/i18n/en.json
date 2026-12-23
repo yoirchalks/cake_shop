@@ -354,6 +354,21 @@
       "GENERIC": "Could not create your account. Please try again."
     }
   },
+  "PASSWORD_FIELD": {
+    "SHOW": "Show password"
+  },
+  "PASSWORD_RULES": {
+    "TITLE": "Password requirements",
+    "MET": "(met)",
+    "NOT_MET": "(not met)",
+    "LENGTH": "8 to 128 characters",
+    "CHARACTER_TYPES": "At least 3 of the following:",
+    "LOWERCASE": "Lowercase letter",
+    "UPPERCASE": "Uppercase letter",
+    "NUMBER": "Number",
+    "SYMBOL": "Symbol",
+    "NOT_PERSONAL": "Does not contain your name or email"
+  },
   "FORGOT_PASSWORD": {
     "EYEBROW": "Account recovery",
     "TITLE": "Reset your password",

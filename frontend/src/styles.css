@@ -19,6 +19,8 @@
   --color-gold-highlight: #f2cf78;
   --color-silver: #899092;
   --color-silver-highlight: #dedbd7;
+  --color-success: #2e7442;
+  --color-danger: #b3261e;
   --color-shadow: rgb(116 82 61 / 18%);
 }
 
@@ -39,6 +41,8 @@
   --color-gold-highlight: #f6d887;
   --color-silver: #b7bbba;
   --color-silver-highlight: #ebe7e1;
+  --color-success: #9bdcab;
+  --color-danger: #ffb4a8;
   --color-shadow: rgb(28 17 13 / 40%);
 }
 

@@ -120,4 +120,55 @@ describe('ForgotPassword', () => {
       'FORGOT_PASSWORD.ERRORS.INVALID_CODE',
     );
   });
+
+  it('does not reset with a password containing the email name', () => {
+    requestCode();
+    fillReset('123456', 'Customer1!', 'Customer1!');
+    submit();
+
+    expect(element.querySelector('#forgot-password-error')?.textContent).toContain(
+      'SIGNUP.ERRORS.PASSWORD_PERSONAL',
+    );
+  });
+
+  it('shows the personal-info error when the server rejects the password', () => {
+    requestCode();
+    fillReset('123456', PASSWORD, PASSWORD);
+    submit();
+
+    http
+      .expectOne(`${AUTH_URL}/reset-password`)
+      .flush({ code: 'PASSWORD_PERSONAL_INFO' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+
+    expect(element.querySelector('[role=alert]')?.textContent).toContain(
+      'SIGNUP.ERRORS.PASSWORD_PERSONAL',
+    );
+  });
+
+  it('ticks the password rules as they are met', () => {
+    requestCode();
+    fillReset('', 'abcdefgh', '');
+    fixture.detectChanges();
+    expect(element.querySelectorAll('app-password-rules li.met').length).toBe(3);
+
+    fillReset('', PASSWORD, '');
+    fixture.detectChanges();
+    expect(element.querySelectorAll('app-password-rules li:not(.met)').length).toBe(0);
+  });
+
+  it('shows and hides the new password', () => {
+    requestCode();
+    const input = element.querySelector<HTMLInputElement>('#forgot-password');
+    const toggle = element.querySelector<HTMLButtonElement>('app-password-field button');
+
+    toggle?.click();
+    fixture.detectChanges();
+    expect(input?.type).toBe('text');
+    expect(toggle?.getAttribute('aria-pressed')).toBe('true');
+
+    toggle?.click();
+    fixture.detectChanges();
+    expect(input?.type).toBe('password');
+  });
 });

@@ -4,14 +4,18 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
+import { apiErrorCode } from '../../shared/api-error';
 import { AuthService } from '../../shared/services/auth.service';
 import {
   MAX_EMAIL_LENGTH,
   MAX_PASSWORD_LENGTH,
   MIN_PASSWORD_LENGTH,
   passwordComplexity,
+  passwordExcludesEmail,
   passwordsMatch,
 } from '../auth-validators';
+import { PasswordField } from '../password-field/password-field';
+import { PasswordRules } from '../password-rules/password-rules';
 
 type Step = 'request' | 'reset' | 'done';
 type ResetField = 'code' | 'password' | 'confirmPassword';
@@ -28,11 +32,13 @@ const RESET_ERROR_KEYS: Record<ResetField, [error: string, key: string][]> = {
     ['minlength', 'SIGNUP.ERRORS.PASSWORD_TOO_SHORT'],
     ['maxlength', 'SIGNUP.ERRORS.PASSWORD_TOO_LONG'],
     ['complexity', 'SIGNUP.ERRORS.PASSWORD_COMPLEXITY'],
+    ['personalInfo', 'SIGNUP.ERRORS.PASSWORD_PERSONAL'],
   ],
   confirmPassword: [['required', 'SIGNUP.ERRORS.CONFIRM_REQUIRED']],
 };
 
 function recoveryErrorKey(error: unknown, badRequestKey: string): string {
+  if (apiErrorCode(error) === 'PASSWORD_PERSONAL_INFO') return 'SIGNUP.ERRORS.PASSWORD_PERSONAL';
   if (error instanceof HttpErrorResponse) {
     if (error.status === HttpStatusCode.BadRequest) return badRequestKey;
     if (error.status === HttpStatusCode.TooManyRequests) return 'LOGIN.ERRORS.TOO_MANY_ATTEMPTS';
@@ -42,7 +48,7 @@ function recoveryErrorKey(error: unknown, badRequestKey: string): string {
 
 @Component({
   selector: 'app-forgot-password',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PasswordField, PasswordRules],
   templateUrl: './forgot-password.html',
   styleUrl: '../auth-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,6 +70,7 @@ export class ForgotPassword {
           Validators.minLength(MIN_PASSWORD_LENGTH),
           Validators.maxLength(MAX_PASSWORD_LENGTH),
           passwordComplexity,
+          passwordExcludesEmail(() => this.email()),
         ],
       ],
       confirmPassword: ['', Validators.required],

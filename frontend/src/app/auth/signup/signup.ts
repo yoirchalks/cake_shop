@@ -15,6 +15,8 @@ import {
   passwordNotPersonal,
   passwordsMatch,
 } from '../auth-validators';
+import { PasswordField } from '../password-field/password-field';
+import { PasswordRules } from '../password-rules/password-rules';
 
 type SignupField = 'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword';
 
@@ -54,7 +56,7 @@ function signupErrorKey(error: unknown): string {
 
 @Component({
   selector: 'app-signup',
-  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe, PasswordField, PasswordRules],
   templateUrl: './signup.html',
   styleUrl: '../auth-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

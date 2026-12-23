@@ -20,17 +20,21 @@
     }
 
     @let passwordError = fieldErrorKey('password');
-    <label>
-      {{ 'LOGIN.PASSWORD' | translate }}
-      <input
-        type="password"
-        formControlName="password"
-        autocomplete="current-password"
-        dir="ltr"
-        [attr.aria-invalid]="passwordError !== null"
-        [attr.aria-describedby]="passwordError ? 'login-password-error' : null"
-      />
-    </label>
+    <div class="field">
+      <label for="login-password">{{ 'LOGIN.PASSWORD' | translate }}</label>
+      <app-password-field>
+        <input
+          #passwordInput
+          id="login-password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          dir="ltr"
+          [attr.aria-invalid]="passwordError !== null"
+          [attr.aria-describedby]="passwordError ? 'login-password-error' : null"
+        />
+      </app-password-field>
+    </div>
     @if (passwordError) {
       <p id="login-password-error" class="field-error">{{ passwordError | translate }}</p>
     }

@@ -58,37 +58,46 @@
     }
 
     @let passwordError = fieldErrorKey('password');
-    <label>
-      <span>
-        {{ 'SIGNUP.PASSWORD' | translate }}
-      </span>
-      <input
-        type="password"
-        formControlName="password"
-        autocomplete="new-password"
-        dir="ltr"
-        [attr.aria-invalid]="passwordError !== null"
-        [attr.aria-describedby]="passwordError ? 'signup-password-error' : null"
-      />
-    </label>
+    <div class="field">
+      <label for="signup-password">{{ 'SIGNUP.PASSWORD' | translate }}</label>
+      <app-password-field>
+        <input
+          #passwordInput
+          id="signup-password"
+          type="password"
+          formControlName="password"
+          autocomplete="new-password"
+          dir="ltr"
+          [attr.aria-invalid]="passwordError !== null"
+          [attr.aria-describedby]="passwordError ? 'signup-password-error' : null"
+        />
+      </app-password-field>
+    </div>
+    <app-password-rules
+      [password]="form.controls.password.value"
+      [fullName]="form.controls.fullName.value"
+      [email]="form.controls.email.value"
+    />
     @if (passwordError) {
       <p id="signup-password-error" class="field-error">{{ passwordError | translate }}</p>
     }
 
     @let confirmPasswordError = fieldErrorKey('confirmPassword');
-    <label>
-      <span>
-        {{ 'SIGNUP.CONFIRM_PASSWORD' | translate }}
-      </span>
-      <input
-        type="password"
-        formControlName="confirmPassword"
-        autocomplete="new-password"
-        dir="ltr"
-        [attr.aria-invalid]="confirmPasswordError !== null"
-        [attr.aria-describedby]="confirmPasswordError ? 'signup-confirmPassword-error' : null"
-      />
-    </label>
+    <div class="field">
+      <label for="signup-confirmPassword">{{ 'SIGNUP.CONFIRM_PASSWORD' | translate }}</label>
+      <app-password-field>
+        <input
+          #passwordInput
+          id="signup-confirmPassword"
+          type="password"
+          formControlName="confirmPassword"
+          autocomplete="new-password"
+          dir="ltr"
+          [attr.aria-invalid]="confirmPasswordError !== null"
+          [attr.aria-describedby]="confirmPasswordError ? 'signup-confirmPassword-error' : null"
+        />
+      </app-password-field>
+    </div>
     @if (confirmPasswordError) {
       <p id="signup-confirmPassword-error" class="field-error">
         {{ confirmPasswordError | translate }}
