@@ -1,0 +1,7 @@
+{
+  "QUANTITY_FOR": "Quantity of {{name}}",
+  "DECREASE": "One less {{name}}",
+  "INCREASE": "One more {{name}}",
+  "REMOVE": "Remove",
+  "REMOVE_LABEL": "Remove {{name}} from cart"
+}

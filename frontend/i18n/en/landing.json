@@ -1,0 +1,18 @@
+{
+  "NOW_TAKING": "Now taking orders for Shabbat {{parasha}}",
+  "HEADING": "Homemade cakes for your Shabbat table",
+  "LEAD": "Baked fresh every Friday from family recipes. Pick your favourites and we'll have them ready for Shabbat.",
+  "ENTER_SHOP": "Enter the shop",
+  "ORDER_BY": "Order by",
+  "PERKS": {
+    "FRESH": "Baked fresh on Friday",
+    "DELIVERY": "Pickup or delivery in Gilo",
+    "GUEST": "Order without an account"
+  },
+  "FEATURED_EYEBROW": "From our oven",
+  "FEATURED_TITLE": "A taste of the menu",
+  "SEE_ALL": "See all cakes",
+  "VIEW_LABEL": "See {{name}} in the shop",
+  "CLOSING_TITLE": "Order by Wednesday night, enjoy on Shabbat",
+  "CLOSING_TEXT": "Orders for each Friday's bake close on Wednesday at 23:59."
+}

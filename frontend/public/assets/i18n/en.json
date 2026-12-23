@@ -1,41 +1,4 @@
 {
-  "APP": {
-    "TITLE": "Cake Shop",
-    "HOME": "Go to homepage",
-    "LANGUAGE": "Language",
-    "LIGHT_BUTTON": "Light",
-    "DARK_BUTTON": "Dark",
-    "ACCOUNT": "Account",
-    "LOGIN": "Log in",
-    "LOGOUT": "Log out",
-    "ADMIN": "Admin",
-    "SIGNUP": "Sign up",
-    "SHOP": "Shop",
-    "CART": "Cart",
-    "CART_LABEL": "Cart, {{count}} cakes",
-    "MY_ORDERS": "My orders",
-    "FIND_ORDER": "Find my order",
-    "KASHRUT_LABEL": "Kashrut",
-    "KASHRUT": "Unless otherwise stated, all ingredients are under the hechsher of the Badatz Eidah HaChareidis, and fruit may be from Beit HaPeirot with terumos and ma'asros separated according to halacha."
-  },
-  "LANDING": {
-    "NOW_TAKING": "Now taking orders for Shabbat {{parasha}}",
-    "HEADING": "Homemade cakes for your Shabbat table",
-    "LEAD": "Baked fresh every Friday from family recipes. Pick your favourites and we'll have them ready for Shabbat.",
-    "ENTER_SHOP": "Enter the shop",
-    "ORDER_BY": "Order by",
-    "PERKS": {
-      "FRESH": "Baked fresh on Friday",
-      "DELIVERY": "Pickup or delivery in Gilo",
-      "GUEST": "Order without an account"
-    },
-    "FEATURED_EYEBROW": "From our oven",
-    "FEATURED_TITLE": "A taste of the menu",
-    "SEE_ALL": "See all cakes",
-    "VIEW_LABEL": "See {{name}} in the shop",
-    "CLOSING_TITLE": "Order by Wednesday night, enjoy on Shabbat",
-    "CLOSING_TEXT": "Orders for each Friday's bake close on Wednesday at 23:59."
-  },
   "ADMIN": {
     "EYEBROW": "Store management",
     "TITLE": "Admin dashboard",
@@ -326,115 +289,24 @@
       "CHOOSE_FRIDAY": "Choose a Friday to see its ingredient list."
     }
   },
-  "FILE_SELECTOR": {
-    "CHOOSE": "Choose file",
-    "NO_FILE": "No file chosen"
-  },
-  "LOGIN": {
-    "EYEBROW": "Welcome back",
-    "TITLE": "Log in",
-    "EMAIL": "Email",
-    "PASSWORD": "Password",
-    "SUBMIT": "Log in",
-    "SUBMITTING": "Logging in…",
-    "ERRORS": {
-      "EMAIL_REQUIRED": "Enter your email.",
-      "EMAIL_INVALID": "Enter a valid email address.",
-      "PASSWORD_REQUIRED": "Enter your password.",
-      "INVALID_CREDENTIALS": "Incorrect email or password.",
-      "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
-      "GENERIC": "Could not log in. Please try again."
-    },
-    "NO_ACCOUNT": "Don't have an account?",
-    "FORGOT_PASSWORD": "Forgot password?"
-  },
-  "SIGNUP": {
-    "EYEBROW": "Join us",
-    "TITLE": "Create an account",
-    "NAME": "Full name",
-    "EMAIL": "Email",
-    "PHONE": "Phone",
-    "OPTIONAL": "(optional)",
-    "PASSWORD": "Password",
-    "CONFIRM_PASSWORD": "Confirm password",
-    "SUBMIT": "Create account",
-    "SUBMITTING": "Creating account…",
-    "HAVE_ACCOUNT": "Already have an account?",
-    "ERRORS": {
-      "NAME_REQUIRED": "Enter your full name.",
-      "NAME_TOO_LONG": "Name must be 80 characters or fewer.",
-      "PHONE_INVALID": "Enter a valid phone number.",
-      "PASSWORD_TOO_SHORT": "Password must be at least 8 characters.",
-      "PASSWORD_TOO_LONG": "Password must be 128 characters or fewer.",
-      "PASSWORD_COMPLEXITY": "Use at least 3 of: lowercase letter, uppercase letter, number, symbol.",
-      "PASSWORD_PERSONAL": "Password must not contain your name or email.",
-      "CONFIRM_REQUIRED": "Confirm your password.",
-      "PASSWORD_MISMATCH": "Passwords do not match.",
-      "EMAIL_TAKEN": "An account with this email already exists.",
-      "INVALID_DETAILS": "Some details are not valid. Please check and try again.",
-      "GENERIC": "Could not create your account. Please try again."
-    }
-  },
-  "PASSWORD_FIELD": {
-    "SHOW": "Show password"
-  },
-  "PASSWORD_RULES": {
-    "TITLE": "Password requirements",
-    "MET": "(met)",
-    "NOT_MET": "(not met)",
-    "LENGTH": "8 to 128 characters",
-    "CHARACTER_TYPES": "At least 3 of the following:",
-    "LOWERCASE": "Lowercase letter",
-    "UPPERCASE": "Uppercase letter",
-    "NUMBER": "Number",
-    "SYMBOL": "Symbol",
-    "NOT_PERSONAL": "Does not contain your name or email"
-  },
-  "FORGOT_PASSWORD": {
-    "EYEBROW": "Account recovery",
-    "TITLE": "Reset your password",
-    "REQUEST_INTRO": "Enter your account email and we'll send you a 6-digit code.",
-    "SEND_CODE": "Send code",
-    "SENDING": "Sending…",
-    "BACK_TO_LOGIN": "Back to log in",
-    "RESET_TITLE": "Choose a new password",
-    "CODE_SENT": "If an account exists, we sent a code to",
-    "CODE": "Code",
-    "NEW_PASSWORD": "New password",
-    "RESET": "Reset password",
-    "RESETTING": "Resetting…",
-    "RESEND_CODE": "Send a new code",
-    "CHANGE_EMAIL": "Use a different email",
-    "CODE_RESENT": "A new code is on its way.",
-    "DONE_TITLE": "Password updated",
-    "DONE_MESSAGE": "Your password was changed and you were signed out everywhere. Log in with your new password.",
-    "ERRORS": {
-      "CODE_REQUIRED": "Enter the code from the email.",
-      "CODE_FORMAT": "The code is 6 digits.",
-      "INVALID_CODE": "The code is incorrect or expired. Request a new code and try again.",
-      "GENERIC": "Something went wrong. Please try again."
-    }
-  },
-  "SHOP": {
-    "TITLE": "Our cakes",
-    "GO_TO_CHECKOUT": "Checkout · {{count}} cakes · ₪{{total}}",
-    "LOADING": "Loading cakes…",
-    "LOAD_ERROR": "The cakes could not be loaded.",
-    "RETRY": "Try again",
-    "EMPTY": "No cakes are available right now.",
-    "IMAGE_ALT": "{{name}}",
-    "SIZE": "Size:",
-    "INGREDIENTS_AND_ALLERGENS": "Ingredients and allergens",
-    "INGREDIENTS": "Ingredients",
-    "ALLERGENS": "Allergens",
-    "NO_ALLERGENS": "None listed",
-    "ADD": "Add to cart",
-    "ADD_LABEL": "Add {{name}} to cart",
-    "EYEBROW": "The shop",
-    "SUBTITLE": "Search by name or filter by size to find the cake for your table.",
-    "CATALOG": "Cakes",
-    "NO_MATCHES": "No cakes match the search or filters.",
-    "CATEGORY_AND_TAGS": "Category and tags"
+  "APP": {
+    "TITLE": "Cake Shop",
+    "HOME": "Go to homepage",
+    "LANGUAGE": "Language",
+    "LIGHT_BUTTON": "Light",
+    "DARK_BUTTON": "Dark",
+    "ACCOUNT": "Account",
+    "LOGIN": "Log in",
+    "LOGOUT": "Log out",
+    "ADMIN": "Admin",
+    "SIGNUP": "Sign up",
+    "SHOP": "Shop",
+    "CART": "Cart",
+    "CART_LABEL": "Cart, {{count}} cakes",
+    "MY_ORDERS": "My orders",
+    "FIND_ORDER": "Find my order",
+    "KASHRUT_LABEL": "Kashrut",
+    "KASHRUT": "Unless otherwise stated, all ingredients are under the hechsher of the Badatz Eidah HaChareidis, and fruit may be from Beit HaPeirot with terumos and ma'asros separated according to halacha."
   },
   "CART": {
     "QUANTITY_FOR": "Quantity of {{name}}",
@@ -443,30 +315,27 @@
     "REMOVE": "Remove",
     "REMOVE_LABEL": "Remove {{name}} from cart"
   },
-  "FRIDAY": {
-    "DATE": "Friday",
-    "HEBREW_DATE": "Hebrew date",
-    "PARASHA": "Parasha",
-    "CUTOFF": "Order by"
-  },
-  "FULFILLMENT": {
-    "TITLE": "Delivery or pickup",
-    "DELIVERY": "Delivery",
-    "DELIVERY_AREA": "{{area}} only",
-    "DELIVERY_FEE": "₪{{fee}} delivery fee",
-    "DELIVERY_FREE": "Free delivery",
-    "PICKUP": "Pickup",
-    "PICKUP_UNAVAILABLE": "Not available yet",
-    "STREET": "Street in Gilo",
-    "STREET_PLACEHOLDER": "Choose a street",
-    "NO_STREETS": "No delivery streets are set up yet.",
-    "HOUSE_NUMBER": "House number",
-    "APARTMENT": "Apartment",
-    "OPTIONAL": "(optional)",
-    "NOTES": "Delivery notes",
-    "ERRORS": {
-      "STREET_REQUIRED": "Choose your street.",
-      "HOUSE_NUMBER_REQUIRED": "Enter your house number."
+  "CATALOG": {
+    "SEARCH": "Search products",
+    "SEARCH_PLACEHOLDER": "Search by name, category, tag or size…",
+    "SIZE_FILTER": "Filter by pan size",
+    "SIZE_ALL": "All sizes",
+    "SIZE_OTHER": "Other sizes",
+    "CATEGORY_FILTER": "Filter by category",
+    "CATEGORY_ALL": "All categories",
+    "TAG_FILTER": "Filter by tags",
+    "TAG_MATCH": "Match tags",
+    "TAG_MATCHES": {
+      "all": "Has all selected tags",
+      "any": "Has any selected tag"
+    },
+    "SORT": "Sort products",
+    "SORTS": {
+      "default": "Default order",
+      "name": "Name (A–Z)",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "category": "Category"
     }
   },
   "CHECKOUT": {
@@ -500,6 +369,144 @@
       "EMAIL_INVALID": "Enter a valid email address.",
       "FIX_FIELDS": "Please fix the highlighted fields."
     }
+  },
+  "FILE_SELECTOR": {
+    "CHOOSE": "Choose file",
+    "NO_FILE": "No file chosen"
+  },
+  "FORGOT_PASSWORD": {
+    "EYEBROW": "Account recovery",
+    "TITLE": "Reset your password",
+    "REQUEST_INTRO": "Enter your account email and we'll send you a 6-digit code.",
+    "SEND_CODE": "Send code",
+    "SENDING": "Sending…",
+    "BACK_TO_LOGIN": "Back to log in",
+    "RESET_TITLE": "Choose a new password",
+    "CODE_SENT": "If an account exists, we sent a code to",
+    "CODE": "Code",
+    "NEW_PASSWORD": "New password",
+    "RESET": "Reset password",
+    "RESETTING": "Resetting…",
+    "RESEND_CODE": "Send a new code",
+    "CHANGE_EMAIL": "Use a different email",
+    "CODE_RESENT": "A new code is on its way.",
+    "DONE_TITLE": "Password updated",
+    "DONE_MESSAGE": "Your password was changed and you were signed out everywhere. Log in with your new password.",
+    "ERRORS": {
+      "CODE_REQUIRED": "Enter the code from the email.",
+      "CODE_FORMAT": "The code is 6 digits.",
+      "INVALID_CODE": "The code is incorrect or expired. Request a new code and try again.",
+      "GENERIC": "Something went wrong. Please try again."
+    }
+  },
+  "FRIDAY": {
+    "DATE": "Friday",
+    "HEBREW_DATE": "Hebrew date",
+    "PARASHA": "Parasha",
+    "CUTOFF": "Order by"
+  },
+  "FULFILLMENT": {
+    "TITLE": "Delivery or pickup",
+    "DELIVERY": "Delivery",
+    "DELIVERY_AREA": "{{area}} only",
+    "DELIVERY_FEE": "₪{{fee}} delivery fee",
+    "DELIVERY_FREE": "Free delivery",
+    "PICKUP": "Pickup",
+    "PICKUP_UNAVAILABLE": "Not available yet",
+    "STREET": "Street in Gilo",
+    "STREET_PLACEHOLDER": "Choose a street",
+    "NO_STREETS": "No delivery streets are set up yet.",
+    "HOUSE_NUMBER": "House number",
+    "APARTMENT": "Apartment",
+    "OPTIONAL": "(optional)",
+    "NOTES": "Delivery notes",
+    "ERRORS": {
+      "STREET_REQUIRED": "Choose your street.",
+      "HOUSE_NUMBER_REQUIRED": "Enter your house number."
+    }
+  },
+  "LANDING": {
+    "NOW_TAKING": "Now taking orders for Shabbat {{parasha}}",
+    "HEADING": "Homemade cakes for your Shabbat table",
+    "LEAD": "Baked fresh every Friday from family recipes. Pick your favourites and we'll have them ready for Shabbat.",
+    "ENTER_SHOP": "Enter the shop",
+    "ORDER_BY": "Order by",
+    "PERKS": {
+      "FRESH": "Baked fresh on Friday",
+      "DELIVERY": "Pickup or delivery in Gilo",
+      "GUEST": "Order without an account"
+    },
+    "FEATURED_EYEBROW": "From our oven",
+    "FEATURED_TITLE": "A taste of the menu",
+    "SEE_ALL": "See all cakes",
+    "VIEW_LABEL": "See {{name}} in the shop",
+    "CLOSING_TITLE": "Order by Wednesday night, enjoy on Shabbat",
+    "CLOSING_TEXT": "Orders for each Friday's bake close on Wednesday at 23:59."
+  },
+  "LOGIN": {
+    "EYEBROW": "Welcome back",
+    "TITLE": "Log in",
+    "EMAIL": "Email",
+    "PASSWORD": "Password",
+    "SUBMIT": "Log in",
+    "SUBMITTING": "Logging in…",
+    "ERRORS": {
+      "EMAIL_REQUIRED": "Enter your email.",
+      "EMAIL_INVALID": "Enter a valid email address.",
+      "PASSWORD_REQUIRED": "Enter your password.",
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
+      "GENERIC": "Could not log in. Please try again."
+    },
+    "NO_ACCOUNT": "Don't have an account?",
+    "FORGOT_PASSWORD": "Forgot password?"
+  },
+  "LOOKUP": {
+    "EYEBROW": "Guest orders",
+    "TITLE": "Find my order",
+    "SIGNED_IN": "You are signed in, so your orders are listed under",
+    "HINT": "Enter the order reference from your confirmation and the email you used at checkout.",
+    "ORDER_ID": "Order reference",
+    "SUBMIT": "Find order",
+    "SUBMITTING": "Searching…",
+    "ERRORS": {
+      "ORDER_ID_REQUIRED": "Enter your order reference.",
+      "NO_MATCH": "No order matches that reference and email."
+    }
+  },
+  "MY_ORDERS": {
+    "EYEBROW": "Account",
+    "TITLE": "My orders",
+    "EMPTY": "You have no orders yet."
+  },
+  "ORDER": {
+    "EYEBROW": "Your order",
+    "TITLE": "Order #{{id}}",
+    "PLACED": "Placed {{date}}",
+    "THANK_YOU": "Thank you! Your payment was received and your order is confirmed.",
+    "CANCELLED": "This order was cancelled.",
+    "CUTOFF_PASSED_UNPAID": "The ordering deadline passed before this order was paid, so it can no longer be paid.",
+    "PAYMENT_TITLE": "Payment",
+    "PAYMENT_NOTICE": "Pay securely through PayPal, with a PayPal account or a card. Card details are entered with PayPal, not on this site.",
+    "PAYMENT_LOAD_FAILED": "The payment options could not be loaded. Refresh the page to try again.",
+    "PAYMENT_FAILED": "The payment did not go through. You can try again.",
+    "AMOUNT_DUE": "Amount due: ₪{{total}}",
+    "PAYING": "Processing…",
+    "FRIDAY": "Friday",
+    "CHANGE": "Change",
+    "NEW_FRIDAY": "New Friday",
+    "SAVE": "Save",
+    "CANCEL_EDIT": "Cancel",
+    "APARTMENT": "Apt. {{apartment}}",
+    "ITEMS": "Cakes",
+    "CONTACT": "Contact details",
+    "REFERENCE": "Order reference",
+    "GUEST_REFERENCE_HINT": "Keep this reference and your email to find your order again.",
+    "CANCEL": "Cancel order",
+    "CANCELLING": "Cancelling…",
+    "CANCEL_CONFIRM": "Cancel this order?",
+    "LOADING": "Loading order…",
+    "LOOKUP_AGAIN": "Look up an order"
   },
   "ORDERS": {
     "STATUS": {
@@ -552,81 +559,6 @@
       "GENERIC": "Something went wrong. Please try again."
     }
   },
-  "ORDER": {
-    "EYEBROW": "Your order",
-    "TITLE": "Order #{{id}}",
-    "PLACED": "Placed {{date}}",
-    "THANK_YOU": "Thank you! Your payment was received and your order is confirmed.",
-    "CANCELLED": "This order was cancelled.",
-    "CUTOFF_PASSED_UNPAID": "The ordering deadline passed before this order was paid, so it can no longer be paid.",
-    "PAYMENT_TITLE": "Payment",
-    "PAYMENT_NOTICE": "Pay securely through PayPal, with a PayPal account or a card. Card details are entered with PayPal, not on this site.",
-    "PAYMENT_LOAD_FAILED": "The payment options could not be loaded. Refresh the page to try again.",
-    "PAYMENT_FAILED": "The payment did not go through. You can try again.",
-    "AMOUNT_DUE": "Amount due: ₪{{total}}",
-    "PAYING": "Processing…",
-    "FRIDAY": "Friday",
-    "CHANGE": "Change",
-    "NEW_FRIDAY": "New Friday",
-    "SAVE": "Save",
-    "CANCEL_EDIT": "Cancel",
-    "APARTMENT": "Apt. {{apartment}}",
-    "ITEMS": "Cakes",
-    "CONTACT": "Contact details",
-    "REFERENCE": "Order reference",
-    "GUEST_REFERENCE_HINT": "Keep this reference and your email to find your order again.",
-    "CANCEL": "Cancel order",
-    "CANCELLING": "Cancelling…",
-    "CANCEL_CONFIRM": "Cancel this order?",
-    "LOADING": "Loading order…",
-    "LOOKUP_AGAIN": "Look up an order"
-  },
-  "MY_ORDERS": {
-    "EYEBROW": "Account",
-    "TITLE": "My orders",
-    "EMPTY": "You have no orders yet."
-  },
-  "LOOKUP": {
-    "EYEBROW": "Guest orders",
-    "TITLE": "Find my order",
-    "SIGNED_IN": "You are signed in, so your orders are listed under",
-    "HINT": "Enter the order reference from your confirmation and the email you used at checkout.",
-    "ORDER_ID": "Order reference",
-    "SUBMIT": "Find order",
-    "SUBMITTING": "Searching…",
-    "ERRORS": {
-      "ORDER_ID_REQUIRED": "Enter your order reference.",
-      "NO_MATCH": "No order matches that reference and email."
-    }
-  },
-  "SCAN": {
-    "IMAGE_FAILED": "This image could not be opened. Try a JPEG or PNG photo.",
-    "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
-    "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
-  },
-  "CATALOG": {
-    "SEARCH": "Search products",
-    "SEARCH_PLACEHOLDER": "Search by name, category, tag or size…",
-    "SIZE_FILTER": "Filter by pan size",
-    "SIZE_ALL": "All sizes",
-    "SIZE_OTHER": "Other sizes",
-    "CATEGORY_FILTER": "Filter by category",
-    "CATEGORY_ALL": "All categories",
-    "TAG_FILTER": "Filter by tags",
-    "TAG_MATCH": "Match tags",
-    "TAG_MATCHES": {
-      "all": "Has all selected tags",
-      "any": "Has any selected tag"
-    },
-    "SORT": "Sort products",
-    "SORTS": {
-      "default": "Default order",
-      "name": "Name (A–Z)",
-      "price-asc": "Price: low to high",
-      "price-desc": "Price: high to low",
-      "category": "Category"
-    }
-  },
   "PAN_SIZES": {
     "english-cake": "English cake pan",
     "small-english-cake": "Small English cake pan",
@@ -639,5 +571,73 @@
     "square-22": "Square",
     "rect-medium": "Rectangular, medium",
     "rect-large": "Rectangular, large"
+  },
+  "PASSWORD_FIELD": {
+    "SHOW": "Show password"
+  },
+  "PASSWORD_RULES": {
+    "TITLE": "Password requirements",
+    "MET": "(met)",
+    "NOT_MET": "(not met)",
+    "LENGTH": "8 to 128 characters",
+    "CHARACTER_TYPES": "At least 3 of the following:",
+    "LOWERCASE": "Lowercase letter",
+    "UPPERCASE": "Uppercase letter",
+    "NUMBER": "Number",
+    "SYMBOL": "Symbol",
+    "NOT_PERSONAL": "Does not contain your name or email"
+  },
+  "SCAN": {
+    "IMAGE_FAILED": "This image could not be opened. Try a JPEG or PNG photo.",
+    "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
+    "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
+  },
+  "SHOP": {
+    "TITLE": "Our cakes",
+    "GO_TO_CHECKOUT": "Checkout · {{count}} cakes · ₪{{total}}",
+    "LOADING": "Loading cakes…",
+    "LOAD_ERROR": "The cakes could not be loaded.",
+    "RETRY": "Try again",
+    "EMPTY": "No cakes are available right now.",
+    "IMAGE_ALT": "{{name}}",
+    "SIZE": "Size:",
+    "INGREDIENTS_AND_ALLERGENS": "Ingredients and allergens",
+    "INGREDIENTS": "Ingredients",
+    "ALLERGENS": "Allergens",
+    "NO_ALLERGENS": "None listed",
+    "ADD": "Add to cart",
+    "ADD_LABEL": "Add {{name}} to cart",
+    "EYEBROW": "The shop",
+    "SUBTITLE": "Search by name or filter by size to find the cake for your table.",
+    "CATALOG": "Cakes",
+    "NO_MATCHES": "No cakes match the search or filters.",
+    "CATEGORY_AND_TAGS": "Category and tags"
+  },
+  "SIGNUP": {
+    "EYEBROW": "Join us",
+    "TITLE": "Create an account",
+    "NAME": "Full name",
+    "EMAIL": "Email",
+    "PHONE": "Phone",
+    "OPTIONAL": "(optional)",
+    "PASSWORD": "Password",
+    "CONFIRM_PASSWORD": "Confirm password",
+    "SUBMIT": "Create account",
+    "SUBMITTING": "Creating account…",
+    "HAVE_ACCOUNT": "Already have an account?",
+    "ERRORS": {
+      "NAME_REQUIRED": "Enter your full name.",
+      "NAME_TOO_LONG": "Name must be 80 characters or fewer.",
+      "PHONE_INVALID": "Enter a valid phone number.",
+      "PASSWORD_TOO_SHORT": "Password must be at least 8 characters.",
+      "PASSWORD_TOO_LONG": "Password must be 128 characters or fewer.",
+      "PASSWORD_COMPLEXITY": "Use at least 3 of: lowercase letter, uppercase letter, number, symbol.",
+      "PASSWORD_PERSONAL": "Password must not contain your name or email.",
+      "CONFIRM_REQUIRED": "Confirm your password.",
+      "PASSWORD_MISMATCH": "Passwords do not match.",
+      "EMAIL_TAKEN": "An account with this email already exists.",
+      "INVALID_DETAILS": "Some details are not valid. Please check and try again.",
+      "GENERIC": "Could not create your account. Please try again."
+    }
   }
 }

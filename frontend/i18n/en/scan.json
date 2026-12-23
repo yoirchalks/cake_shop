@@ -1,0 +1,5 @@
+{
+  "IMAGE_FAILED": "This image could not be opened. Try a JPEG or PNG photo.",
+  "SERVER_UNREACHABLE": "The shop server is not reachable. Make sure the backend is running and try again.",
+  "NOT_AUTHORIZED": "Your admin session has ended. Sign in again and retry."
+}

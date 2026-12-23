@@ -1,0 +1,18 @@
+{
+  "EYEBROW": "Welcome back",
+  "TITLE": "Log in",
+  "EMAIL": "Email",
+  "PASSWORD": "Password",
+  "SUBMIT": "Log in",
+  "SUBMITTING": "Logging in…",
+  "ERRORS": {
+    "EMAIL_REQUIRED": "Enter your email.",
+    "EMAIL_INVALID": "Enter a valid email address.",
+    "PASSWORD_REQUIRED": "Enter your password.",
+    "INVALID_CREDENTIALS": "Incorrect email or password.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait a few minutes and try again.",
+    "GENERIC": "Could not log in. Please try again."
+  },
+  "NO_ACCOUNT": "Don't have an account?",
+  "FORGOT_PASSWORD": "Forgot password?"
+}

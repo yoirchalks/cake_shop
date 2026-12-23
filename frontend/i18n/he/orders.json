@@ -1,0 +1,51 @@
+{
+  "STATUS": {
+    "awaiting_payment": "ממתינה לתשלום",
+    "confirmed": "אושרה",
+    "preparing": "בהכנה",
+    "ready": "מוכנה",
+    "out_for_delivery": "במשלוח",
+    "completed": "הושלמה",
+    "cancelled": "בוטלה"
+  },
+  "PAYMENT": {
+    "awaiting_payment": "תשלום ממתין",
+    "approved": "שולם",
+    "failed": "התשלום נכשל",
+    "refunded": "הוחזר"
+  },
+  "METHOD": {
+    "delivery": "משלוח",
+    "pickup": "איסוף עצמי"
+  },
+  "STATUS_LABEL": "סטטוס הזמנה",
+  "PAYMENT_LABEL": "תשלום",
+  "ITEM": "עוגה",
+  "SIZE": "גודל",
+  "UNIT_PRICE": "מחיר",
+  "QUANTITY": "כמות",
+  "LINE_TOTAL": "סה״כ",
+  "SUBTOTAL": "סכום ביניים",
+  "DELIVERY_FEE": "דמי משלוח",
+  "TOTAL": "סה״כ לתשלום",
+  "ERRORS": {
+    "CUTOFF_PASSED": "מועד ההזמנה ליום שישי זה עבר.",
+    "FRIDAY_UNAVAILABLE": "ההזמנות ליום שישי זה נסגרו. נא לבחור יום שישי אחר.",
+    "INVALID_STATUS_TRANSITION": "שינוי סטטוס זה אינו מותר.",
+    "NOT_FOUND": "ההזמנה לא נמצאה.",
+    "ORDER_CHANGED": "ההזמנה שונתה על ידי מישהו אחר. יש לרענן ולנסות שוב.",
+    "ORDER_LOCKED": "לא ניתן עוד לשנות הזמנה זו.",
+    "ORDER_NOT_PAYABLE": "הזמנה זו אינה ממתינה לתשלום.",
+    "OUTSIDE_DELIVERY_AREA": "אנו מבצעים משלוחים רק בגילה. נא לבחור רחוב מהרשימה.",
+    "PAYMENTS_UNAVAILABLE": "תשלום מקוון עדיין אינו זמין.",
+    "PAYMENT_ERROR": "לא ניתן היה להשלים את התשלום. נא לנסות שוב.",
+    "PAYMENT_PENDING": "PayPal בודקת את התשלום. ניצור איתכם קשר כשהוא יאושר; נא לא לשלם שוב.",
+    "PAYMENT_REFUNDED": "ההזמנה השתנתה בזמן התשלום, ולכן התשלום הוחזר. נא לבדוק את ההזמנה ולשלם שוב.",
+    "PICKUP_UNAVAILABLE": "איסוף עצמי עדיין אינו זמין.",
+    "PRODUCT_NOT_FOUND": "עוגה אחת או יותר בעגלה כבר אינן זמינות.",
+    "RATE_LIMITED": "יותר מדי ניסיונות. נא להמתין מספר דקות ולנסות שוב.",
+    "VALIDATION_ERROR": "חלק מהפרטים אינם תקינים. נא לבדוק ולנסות שוב.",
+    "SERVER_UNREACHABLE": "אין חיבור לשרת החנות. נא לנסות שוב בעוד רגע.",
+    "GENERIC": "משהו השתבש. נא לנסות שוב."
+  }
+}

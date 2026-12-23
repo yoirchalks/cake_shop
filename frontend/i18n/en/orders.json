@@ -1,0 +1,51 @@
+{
+  "STATUS": {
+    "awaiting_payment": "Awaiting payment",
+    "confirmed": "Confirmed",
+    "preparing": "Preparing",
+    "ready": "Ready",
+    "out_for_delivery": "Out for delivery",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "PAYMENT": {
+    "awaiting_payment": "Payment pending",
+    "approved": "Paid",
+    "failed": "Payment failed",
+    "refunded": "Refunded"
+  },
+  "METHOD": {
+    "delivery": "Delivery",
+    "pickup": "Pickup"
+  },
+  "STATUS_LABEL": "Order status",
+  "PAYMENT_LABEL": "Payment",
+  "ITEM": "Cake",
+  "SIZE": "Size",
+  "UNIT_PRICE": "Price",
+  "QUANTITY": "Qty",
+  "LINE_TOTAL": "Total",
+  "SUBTOTAL": "Subtotal",
+  "DELIVERY_FEE": "Delivery fee",
+  "TOTAL": "Total",
+  "ERRORS": {
+    "CUTOFF_PASSED": "The ordering deadline for this Friday has passed.",
+    "FRIDAY_UNAVAILABLE": "Orders for that Friday are closed. Please choose another Friday.",
+    "INVALID_STATUS_TRANSITION": "That status change is not allowed.",
+    "NOT_FOUND": "Order not found.",
+    "ORDER_CHANGED": "The order was changed by someone else. Refresh and try again.",
+    "ORDER_LOCKED": "This order can no longer be changed.",
+    "ORDER_NOT_PAYABLE": "This order is not awaiting payment.",
+    "OUTSIDE_DELIVERY_AREA": "We deliver only in Gilo. Please choose a street from the list.",
+    "PAYMENTS_UNAVAILABLE": "Online payment is not available yet.",
+    "PAYMENT_ERROR": "The payment could not be completed. Please try again.",
+    "PAYMENT_PENDING": "PayPal is reviewing this payment. We will contact you once it is confirmed; please do not pay again.",
+    "PAYMENT_REFUNDED": "The order changed while you were paying, so the payment was refunded. Please review the order and pay again.",
+    "PICKUP_UNAVAILABLE": "Pickup is not available yet.",
+    "PRODUCT_NOT_FOUND": "One or more cakes in your cart are no longer available.",
+    "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
+    "VALIDATION_ERROR": "Some details are not valid. Please check and try again.",
+    "SERVER_UNREACHABLE": "The shop server is not reachable. Please try again shortly.",
+    "GENERIC": "Something went wrong. Please try again."
+  }
+}

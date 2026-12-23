@@ -55,6 +55,7 @@ Apply these to new and changed code. Do not refactor existing code to match them
 ## Localization and Time
 
 - Every user-facing string, error, button, label, and accessibility string needs English and Hebrew translations.
+- Edit translations in `frontend/i18n/<lang>/<namespace>.json` (file name maps to the top-level key, e.g. `forgot-password.json` → `FORGOT_PASSWORD`). `public/assets/i18n/<lang>.json` are generated bundles; rebuild them with `npm run i18n:build`.
 - Preserve RTL/LTR behavior and use logical CSS properties for mirrored layouts.
 - Store bilingual admin-managed content as paired English/Hebrew fields.
 - Use `Asia/Jerusalem` for Friday scheduling and Wednesday 23:59 cutoff enforcement.

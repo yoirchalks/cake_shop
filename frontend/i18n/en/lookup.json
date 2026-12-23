@@ -1,0 +1,13 @@
+{
+  "EYEBROW": "Guest orders",
+  "TITLE": "Find my order",
+  "SIGNED_IN": "You are signed in, so your orders are listed under",
+  "HINT": "Enter the order reference from your confirmation and the email you used at checkout.",
+  "ORDER_ID": "Order reference",
+  "SUBMIT": "Find order",
+  "SUBMITTING": "Searching…",
+  "ERRORS": {
+    "ORDER_ID_REQUIRED": "Enter your order reference.",
+    "NO_MATCH": "No order matches that reference and email."
+  }
+}

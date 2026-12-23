@@ -1,0 +1,23 @@
+{
+  "SEARCH": "Search products",
+  "SEARCH_PLACEHOLDER": "Search by name, category, tag or size…",
+  "SIZE_FILTER": "Filter by pan size",
+  "SIZE_ALL": "All sizes",
+  "SIZE_OTHER": "Other sizes",
+  "CATEGORY_FILTER": "Filter by category",
+  "CATEGORY_ALL": "All categories",
+  "TAG_FILTER": "Filter by tags",
+  "TAG_MATCH": "Match tags",
+  "TAG_MATCHES": {
+    "all": "Has all selected tags",
+    "any": "Has any selected tag"
+  },
+  "SORT": "Sort products",
+  "SORTS": {
+    "default": "Default order",
+    "name": "Name (A–Z)",
+    "price-asc": "Price: low to high",
+    "price-desc": "Price: high to low",
+    "category": "Category"
+  }
+}

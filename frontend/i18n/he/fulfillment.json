@@ -1,0 +1,20 @@
+{
+  "TITLE": "משלוח או איסוף",
+  "DELIVERY": "משלוח",
+  "DELIVERY_AREA": "ב{{area}} בלבד",
+  "DELIVERY_FEE": "דמי משלוח ₪{{fee}}",
+  "DELIVERY_FREE": "משלוח חינם",
+  "PICKUP": "איסוף עצמי",
+  "PICKUP_UNAVAILABLE": "עדיין לא זמין",
+  "STREET": "רחוב בגילה",
+  "STREET_PLACEHOLDER": "בחירת רחוב",
+  "NO_STREETS": "עדיין לא הוגדרו רחובות למשלוח.",
+  "HOUSE_NUMBER": "מספר בית",
+  "APARTMENT": "דירה",
+  "OPTIONAL": "(לא חובה)",
+  "NOTES": "הערות למשלוח",
+  "ERRORS": {
+    "STREET_REQUIRED": "נא לבחור רחוב.",
+    "HOUSE_NUMBER_REQUIRED": "נא להזין מספר בית."
+  }
+}

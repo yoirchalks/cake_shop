@@ -1,0 +1,20 @@
+{
+  "TITLE": "Delivery or pickup",
+  "DELIVERY": "Delivery",
+  "DELIVERY_AREA": "{{area}} only",
+  "DELIVERY_FEE": "₪{{fee}} delivery fee",
+  "DELIVERY_FREE": "Free delivery",
+  "PICKUP": "Pickup",
+  "PICKUP_UNAVAILABLE": "Not available yet",
+  "STREET": "Street in Gilo",
+  "STREET_PLACEHOLDER": "Choose a street",
+  "NO_STREETS": "No delivery streets are set up yet.",
+  "HOUSE_NUMBER": "House number",
+  "APARTMENT": "Apartment",
+  "OPTIONAL": "(optional)",
+  "NOTES": "Delivery notes",
+  "ERRORS": {
+    "STREET_REQUIRED": "Choose your street.",
+    "HOUSE_NUMBER_REQUIRED": "Enter your house number."
+  }
+}

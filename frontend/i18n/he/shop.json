@@ -1,0 +1,21 @@
+{
+  "TITLE": "העוגות שלנו",
+  "GO_TO_CHECKOUT": "לתשלום · {{count}} עוגות · ₪{{total}}",
+  "LOADING": "טוען עוגות…",
+  "LOAD_ERROR": "לא ניתן היה לטעון את העוגות.",
+  "RETRY": "נסו שוב",
+  "EMPTY": "אין עוגות זמינות כרגע.",
+  "IMAGE_ALT": "{{name}}",
+  "SIZE": "גודל:",
+  "INGREDIENTS_AND_ALLERGENS": "רכיבים ואלרגנים",
+  "INGREDIENTS": "רכיבים",
+  "ALLERGENS": "אלרגנים",
+  "NO_ALLERGENS": "לא צוינו",
+  "ADD": "הוספה לעגלה",
+  "ADD_LABEL": "הוספת {{name}} לעגלה",
+  "EYEBROW": "החנות",
+  "SUBTITLE": "חפשו לפי שם או סננו לפי גודל כדי למצוא את העוגה לשולחן שלכם.",
+  "CATALOG": "עוגות",
+  "NO_MATCHES": "אין עוגות שמתאימות לחיפוש או לסינון.",
+  "CATEGORY_AND_TAGS": "קטגוריה ותגיות"
+}

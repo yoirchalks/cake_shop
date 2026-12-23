@@ -1,0 +1,18 @@
+{
+  "EYEBROW": "ברוכים השבים",
+  "TITLE": "כניסה לחשבון",
+  "EMAIL": "אימייל",
+  "PASSWORD": "סיסמה",
+  "SUBMIT": "כניסה",
+  "SUBMITTING": "מתחבר…",
+  "ERRORS": {
+    "EMAIL_REQUIRED": "יש להזין אימייל.",
+    "EMAIL_INVALID": "יש להזין כתובת אימייל תקינה.",
+    "PASSWORD_REQUIRED": "יש להזין סיסמה.",
+    "INVALID_CREDENTIALS": "האימייל או הסיסמה שגויים.",
+    "TOO_MANY_ATTEMPTS": "יותר מדי ניסיונות. יש להמתין כמה דקות ולנסות שוב.",
+    "GENERIC": "הכניסה נכשלה. יש לנסות שוב."
+  },
+  "NO_ACCOUNT": "אין לך חשבון?",
+  "FORGOT_PASSWORD": "שכחת סיסמה?"
+}

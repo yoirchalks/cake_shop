@@ -1,0 +1,19 @@
+{
+  "TITLE": "Cake Shop",
+  "HOME": "Go to homepage",
+  "LANGUAGE": "Language",
+  "LIGHT_BUTTON": "Light",
+  "DARK_BUTTON": "Dark",
+  "ACCOUNT": "Account",
+  "LOGIN": "Log in",
+  "LOGOUT": "Log out",
+  "ADMIN": "Admin",
+  "SIGNUP": "Sign up",
+  "SHOP": "Shop",
+  "CART": "Cart",
+  "CART_LABEL": "Cart, {{count}} cakes",
+  "MY_ORDERS": "My orders",
+  "FIND_ORDER": "Find my order",
+  "KASHRUT_LABEL": "Kashrut",
+  "KASHRUT": "Unless otherwise stated, all ingredients are under the hechsher of the Badatz Eidah HaChareidis, and fruit may be from Beit HaPeirot with terumos and ma'asros separated according to halacha."
+}

@@ -1,0 +1,32 @@
+{
+  "EYEBROW": "Almost there",
+  "TITLE": "Checkout",
+  "EMPTY": "Your cart is empty.",
+  "BROWSE": "Browse cakes",
+  "CART": "Your cart",
+  "ADD_MORE": "Add more cakes",
+  "OPTIONS_ERROR": "Delivery dates could not be loaded.",
+  "FRIDAY": "Friday",
+  "FRIDAY_HINT": "Cakes are ready on Friday. Orders close on Wednesday at 23:59 Israel time.",
+  "NO_FRIDAYS": "No Fridays are open for ordering right now.",
+  "LOADING": "Loading delivery options…",
+  "CONTACT": "Contact details",
+  "GUEST_HINT": "You can order as a guest, or",
+  "NAME": "Full name",
+  "PHONE": "Phone",
+  "EMAIL": "Email",
+  "EMAIL_HINT": "Your confirmation is sent here; you also need it to look up your order.",
+  "SUMMARY": "Order summary",
+  "PRICE_NOTE": "The final price is calculated by the shop when you place the order. You pay on the next page.",
+  "SUBMIT": "Place order",
+  "SUBMITTING": "Placing order…",
+  "ERRORS": {
+    "NAME_REQUIRED": "Enter your name.",
+    "NAME_INVALID": "Name must be 80 characters or fewer.",
+    "PHONE_REQUIRED": "Enter your phone number.",
+    "PHONE_INVALID": "Enter a valid phone number.",
+    "EMAIL_REQUIRED": "Enter your email.",
+    "EMAIL_INVALID": "Enter a valid email address.",
+    "FIX_FIELDS": "Please fix the highlighted fields."
+  }
+}
