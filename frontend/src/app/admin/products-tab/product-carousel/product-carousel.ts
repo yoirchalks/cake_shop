@@ -11,11 +11,7 @@ import {
 } from '../admin-products.service';
 import { AllergenEditor } from '../allergen-editor/allergen-editor';
 import { emptyAllergens, normalizeAllergens } from '../allergen-settings';
-import {
-  CatalogSort,
-  matchesCatalogFilters,
-  sortCatalog,
-} from '../../../shared/catalog-filter';
+import { CatalogSort, matchesCatalogFilters, sortCatalog } from '../../../shared/catalog-filter';
 import { CatalogFilters } from '../../../shared/components/catalog-filters/catalog-filters';
 import { LabelPicker } from '../label-picker/label-picker';
 
@@ -54,7 +50,7 @@ export class ProductCarousel {
   protected readonly status = signal<StatusFilter>('all');
   protected readonly size = signal('');
   protected readonly category = signal('');
-  protected readonly tag = signal('');
+  protected readonly tagFilter = signal<readonly string[]>([]);
   protected readonly sort = signal<CatalogSort>('default');
   private readonly index = signal(0);
 
@@ -64,7 +60,7 @@ export class ProductCarousel {
       query: this.query(),
       size: this.size(),
       category: this.category(),
-      tag: this.tag(),
+      tags: this.tagFilter(),
     };
     const matches = this.products().filter(
       (product) =>
@@ -111,8 +107,8 @@ export class ProductCarousel {
     this.index.set(0);
   }
 
-  protected setTag(tag: string): void {
-    this.tag.set(tag);
+  protected setTagFilter(tags: readonly string[]): void {
+    this.tagFilter.set(tags);
     this.index.set(0);
   }
 

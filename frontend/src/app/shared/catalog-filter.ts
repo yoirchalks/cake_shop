@@ -21,7 +21,8 @@ export interface CatalogFilterValues {
   query: string;
   size: string;
   category: string;
-  tag: string;
+  // A product must have every selected tag.
+  tags: readonly string[];
 }
 
 export interface SizeOptions {
@@ -76,14 +77,14 @@ export function catalogLabelOptions(
 
 export function matchesCatalogFilters(
   product: FilterableProduct,
-  { query, size, category, tag }: CatalogFilterValues,
+  { query, size, category, tags }: CatalogFilterValues,
 ): boolean {
   const text = query.trim().toLocaleLowerCase();
   const searchable = [product.name, product.category.name, ...product.tags.map((tag) => tag.name)];
   return (
     (!size || sizeFilterValue(product.fixedSize) === size) &&
     (!category || product.category.id === category) &&
-    (!tag || product.tags.some((item) => item.id === tag)) &&
+    tags.every((id) => product.tags.some((item) => item.id === id)) &&
     (!text ||
       [...searchable.flatMap((name) => [name.en, name.he]), product.fixedSize].some((value) =>
         value.toLocaleLowerCase().includes(text),

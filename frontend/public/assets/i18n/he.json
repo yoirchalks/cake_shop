@@ -612,8 +612,7 @@
     "SIZE_OTHER": "גדלים אחרים",
     "CATEGORY_FILTER": "סינון לפי קטגוריה",
     "CATEGORY_ALL": "כל הקטגוריות",
-    "TAG_FILTER": "סינון לפי תגית",
-    "TAG_ALL": "כל התגיות",
+    "TAG_FILTER": "סינון לפי תגיות",
     "SORT": "מיון מוצרים",
     "SORTS": {
       "default": "סדר ברירת מחדל",

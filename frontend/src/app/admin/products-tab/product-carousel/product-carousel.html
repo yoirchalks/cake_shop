@@ -9,8 +9,8 @@
       (sizeChange)="setSize($event)"
       [category]="category()"
       (categoryChange)="setCategory($event)"
-      [tag]="tag()"
-      (tagChange)="setTag($event)"
+      [tags]="tagFilter()"
+      (tagsChange)="setTagFilter($event)"
       [sort]="sort()"
       (sortChange)="setSort($event)"
     >

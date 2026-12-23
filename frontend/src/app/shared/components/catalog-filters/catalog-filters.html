@@ -20,19 +20,6 @@
       }
     </select>
   </label>
-  @if (labelOptions().tags.length) {
-    <label>
-      <span class="visually-hidden">{{ 'CATALOG.TAG_FILTER' | translate }}</span>
-      <select (change)="setTag($event)">
-        <option value="" [selected]="!tag()">{{ 'CATALOG.TAG_ALL' | translate }}</option>
-        @for (option of labelOptions().tags; track option.id) {
-          <option [value]="option.id" [selected]="tag() === option.id">
-            {{ option.name | bilingual: locale() }}
-          </option>
-        }
-      </select>
-    </label>
-  }
   <label>
     <span class="visually-hidden">{{ 'CATALOG.SIZE_FILTER' | translate }}</span>
     <select (change)="setSize($event)">
@@ -59,4 +46,18 @@
       }
     </select>
   </label>
+  @if (labelOptions().tags.length) {
+    <div class="tag-filter" role="group" [attr.aria-label]="'CATALOG.TAG_FILTER' | translate">
+      @for (option of labelOptions().tags; track option.id) {
+        <button
+          type="button"
+          class="tag-toggle"
+          [attr.aria-pressed]="tags().includes(option.id)"
+          (click)="toggleTag(option.id)"
+        >
+          {{ option.name | bilingual: locale() }}
+        </button>
+      }
+    </div>
+  }
 </div>

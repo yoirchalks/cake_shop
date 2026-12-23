@@ -23,7 +23,7 @@ export class CatalogFilters {
   readonly query = model('');
   readonly size = model('');
   readonly category = model('');
-  readonly tag = model('');
+  readonly tags = model<readonly string[]>([]);
   readonly sort = model<CatalogSort>('default');
 
   protected readonly locale = injectLocale();
@@ -46,8 +46,10 @@ export class CatalogFilters {
     this.category.set((event.target as HTMLSelectElement).value);
   }
 
-  protected setTag(event: Event): void {
-    this.tag.set((event.target as HTMLSelectElement).value);
+  protected toggleTag(id: string): void {
+    this.tags.update((tags) =>
+      tags.includes(id) ? tags.filter((tag) => tag !== id) : [...tags, id],
+    );
   }
 
   protected setSort(event: Event): void {

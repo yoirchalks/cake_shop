@@ -36,7 +36,7 @@ export class Storefront {
   protected readonly query = signal('');
   protected readonly size = signal('');
   protected readonly category = signal('');
-  protected readonly tag = signal('');
+  protected readonly tags = signal<readonly string[]>([]);
   protected readonly sort = signal<CatalogSort>('default');
   private readonly locale = injectLocale();
   protected readonly filtered = computed(() => {
@@ -44,7 +44,7 @@ export class Storefront {
       query: this.query(),
       size: this.size(),
       category: this.category(),
-      tag: this.tag(),
+      tags: this.tags(),
     };
     const matches = this.products().filter((product) => matchesCatalogFilters(product, filters));
     return sortCatalog(matches, this.sort(), this.locale());

@@ -612,8 +612,7 @@
     "SIZE_OTHER": "Other sizes",
     "CATEGORY_FILTER": "Filter by category",
     "CATEGORY_ALL": "All categories",
-    "TAG_FILTER": "Filter by tag",
-    "TAG_ALL": "All tags",
+    "TAG_FILTER": "Filter by tags",
     "SORT": "Sort products",
     "SORTS": {
       "default": "Default order",
