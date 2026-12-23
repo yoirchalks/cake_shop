@@ -155,7 +155,8 @@
         "NONE_SELECTED": "Select at least one line to save.",
         "INCOMPLETE": "Fill in both names, a quantity and a unit for every selected line.",
         "DUPLICATES": "These ingredients appear more than once: {{names}}. Combine them into one line."
-      }
+      },
+      "INCOMPLETE": "Enter the ingredient name in English and Hebrew and a quantity greater than zero."
     },
     "INGREDIENTS": {
       "EYEBROW": "Production",
@@ -222,7 +223,8 @@
         "SELECTED_TOTAL": "Selected ({{count}} lines)",
         "ADD_LINE": "Add line",
         "DISCARD": "Discard",
-        "ADD_TO_ACCOUNTING": "Add selected to accounting"
+        "ADD_TO_ACCOUNTING": "Add selected to accounting",
+        "INCOMPLETE": "Fill in the purchase date and, for each line, a description and an amount. Quantities can't be negative."
       }
     },
     "ALLERGENS": {

@@ -121,6 +121,9 @@
   @if (saveErrorKey(); as key) {
     <p class="error" role="alert">{{ key | translate }}</p>
   }
+  @if (incompleteError()) {
+    <p class="error" role="alert">{{ 'ADMIN.RECIPES.INCOMPLETE' | translate }}</p>
+  }
   @if (duplicateError()) {
     <p class="error" role="alert">{{ 'ADMIN.RECIPES.DUPLICATE' | translate }}</p>
   }

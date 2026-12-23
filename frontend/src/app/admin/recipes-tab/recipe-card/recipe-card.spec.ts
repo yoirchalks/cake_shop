@@ -115,6 +115,7 @@ describe('RecipeCard', () => {
 
     form.setValue({ nameEn: 'Butter', nameHe: 'חמאה', quantity: 0, unit: 'g' });
     card['addIngredient']();
+    expect(card['incompleteError']()).toBe(true);
     form.controls.quantity.setValue(100);
     card['addIngredient']();
 

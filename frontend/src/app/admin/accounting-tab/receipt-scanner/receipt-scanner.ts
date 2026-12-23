@@ -33,6 +33,7 @@ export class ReceiptScanner {
 
   protected readonly state = signal<ScanState>('idle');
   protected readonly errorKey = signal<string | null>(null);
+  protected readonly incomplete = signal(false);
   protected readonly savedCount = signal<number | null>(null);
   protected readonly previewUrl = signal<string | null>(null);
   protected readonly scanned = signal<ScannedReceipt | null>(null);
@@ -115,6 +116,7 @@ export class ReceiptScanner {
   }
 
   protected save(): void {
+    this.incomplete.set(this.form.invalid);
     if (this.form.invalid || this.selectedItems().length === 0) {
       this.form.markAllAsTouched();
       return;

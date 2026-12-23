@@ -50,6 +50,7 @@ export class RecipeCard {
   protected readonly loadFailed = signal(false);
   protected readonly saveErrorKey = signal<string | null>(null);
   protected readonly duplicateError = signal(false);
+  protected readonly incompleteError = signal(false);
 
   protected readonly ingredients = computed(() => {
     const byId = new Map(this.catalog().map((ingredient) => [ingredient.id, ingredient]));
@@ -104,6 +105,7 @@ export class RecipeCard {
           this.loading.set(true);
           this.loadFailed.set(false);
           this.duplicateError.set(false);
+          this.incompleteError.set(false);
           this.saveErrorKey.set(null);
           return this.recipes.get(product.id);
         }),
@@ -132,7 +134,10 @@ export class RecipeCard {
   protected addIngredient(): void {
     this.duplicateError.set(false);
     const { nameEn, nameHe, quantity, unit } = this.form.getRawValue();
-    if (this.form.invalid || !nameEn.trim() || !nameHe.trim() || !quantity || quantity <= 0) {
+    const incomplete =
+      this.form.invalid || !nameEn.trim() || !nameHe.trim() || !quantity || quantity <= 0;
+    this.incompleteError.set(incomplete);
+    if (incomplete) {
       this.form.markAllAsTouched();
       return;
     }

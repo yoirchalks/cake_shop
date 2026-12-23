@@ -161,6 +161,9 @@
         </div>
       </dl>
 
+      @if (incomplete()) {
+        <p class="error-message" role="alert">{{ 'ADMIN.ACCOUNTING.RECEIPT.INCOMPLETE' | translate }}</p>
+      }
       <div class="form-actions">
         <button type="button" class="secondary-button" (click)="addItem()">
           {{ 'ADMIN.ACCOUNTING.RECEIPT.ADD_LINE' | translate }}
