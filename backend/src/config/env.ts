@@ -38,7 +38,7 @@ const envSchema = z.object({
   BREVO_API_KEY: z.string().default(''),
   // Must be a sender or domain verified in Brevo.
   MAIL_FROM_EMAIL: z.string().default('no-reply@localhost'),
-  MAIL_FROM_NAME: z.string().default('Cake Shop'),
+  MAIL_FROM_NAME: z.string().default('GreatCakes'),
   UPLOAD_DIR: z.string().default('uploads'),
   // Unset, product images are stored in UPLOAD_DIR; production refuses to start without them.
   CLOUD_NAME: z.string().default(''),

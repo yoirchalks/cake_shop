@@ -2,7 +2,7 @@
 
 ## Project State
 
-- This repository is a greenfield cake shop project; implementation has not started.
+- This repository is a greenfield GreatCakes project; implementation has not started.
 - [PLAN.md](./PLAN.md) is the source of requirements and implementation order.
 - Use the private `online_decals_shop_monorep` reference repository only for established engineering patterns, not its decal-specific product or visual design.
 - The reference stack is Angular 20, Node.js 22, Express 5, TypeScript, PostgreSQL, and Prisma.

@@ -1,4 +1,4 @@
-# Cake Shop Website Plan
+# GreatCakes Website Plan
 
 ## Reference and Conventions
 
@@ -16,7 +16,7 @@ The reference UI notes describe a decal shop, so reuse its engineering and local
 
 Reference guides: [UI.md](https://github.com/yoirchalks/online_decals_shop_monorep/blob/main/UI.md), [CLAUDE.md](https://github.com/yoirchalks/online_decals_shop_monorep/blob/main/CLAUDE.md), [DATA_MODEL.md](https://github.com/yoirchalks/online_decals_shop_monorep/blob/main/docs/DATA_MODEL.md), and [API.md](https://github.com/yoirchalks/online_decals_shop_monorep/blob/main/docs/API.md).
 
-## 1. Establish the Cake Shop Domain
+## 1. Establish the GreatCakes Domain
 
 - Each cake product has one fixed size; record its size and define one recipe per product, with ingredient quantities for one cake.
 - Offer delivery only in Gilo and pickup at a separately configured location. Validate delivery addresses against the Gilo service area.

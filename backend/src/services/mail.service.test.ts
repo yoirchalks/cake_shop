@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const envMock = vi.hoisted(() => ({
-  env: { BREVO_API_KEY: '', MAIL_FROM_EMAIL: 'shop@example.com', MAIL_FROM_NAME: 'Cake Shop' },
+  env: { BREVO_API_KEY: '', MAIL_FROM_EMAIL: 'shop@example.com', MAIL_FROM_NAME: 'GreatCakes' },
 }));
 vi.mock('../config/env.js', () => envMock);
 
@@ -30,7 +30,7 @@ describe('sendEmail', () => {
     expect(url).toBe('https://api.brevo.com/v3/smtp/email');
     expect(init.headers).toMatchObject({ 'api-key': 'test-key' });
     const body = JSON.parse(init.body as string);
-    expect(body.sender).toEqual({ name: 'Cake Shop', email: 'shop@example.com' });
+    expect(body.sender).toEqual({ name: 'GreatCakes', email: 'shop@example.com' });
     expect(body.to).toEqual([{ email: 'customer@example.com' }]);
     expect(body.textContent).toContain('123456');
     expect(body.subject).not.toBe('');

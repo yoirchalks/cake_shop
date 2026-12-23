@@ -52,5 +52,5 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 app.listen(env.PORT, () => {
-  console.log(`Cake shop API listening on http://localhost:${env.PORT}`);
+  console.log(`GreatCakes API listening on http://localhost:${env.PORT}`);
 });
