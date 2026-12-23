@@ -39,7 +39,7 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 - [x] Sign-up, log in, log out, refresh sessions
 - [x] Signed-in customers see their orders
 - [x] Preferred locale stored for emails
-- [ ] Account recovery screens (backend password-reset OTP exists; no frontend page)
+- [x] Account recovery screens (forgot-password page: email code, then new password)
 
 ## Payments
 
