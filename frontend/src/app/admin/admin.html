@@ -4,7 +4,9 @@
       <p class="eyebrow">{{ 'ADMIN.EYEBROW' | translate }}</p>
       <h1>{{ 'ADMIN.TITLE' | translate }}</h1>
     </div>
-    <p class="admin-date">{{ 'ADMIN.DATE' | translate }}</p>
+    @if (nextFriday(); as date) {
+      <p class="admin-date">{{ date | localDate: locale() }}</p>
+    }
   </header>
 
   <nav class="tabs" role="tablist" [attr.aria-label]="'ADMIN.TABS_LABEL' | translate">
