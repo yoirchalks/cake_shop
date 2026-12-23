@@ -8,6 +8,9 @@ function product(
   nameEn: string,
   active: boolean,
   panId: string | null,
+  priceNis = 100,
+  category = { id: 'other', name: { en: 'Other', he: 'אחר' } },
+  tags: CatalogProduct['tags'] = [],
 ): CatalogProduct {
   return {
     id,
@@ -22,16 +25,21 @@ function product(
     overrideAllergens: [],
     imageUrl: `/img/${id}.png`,
     fixedSize: panId ?? '18 cm',
-    priceNis: 100,
+    priceNis,
+    category,
+    tags,
     active,
     panId,
   };
 }
 
+const cheesecakes = { id: 'cheesecakes', name: { en: 'Cheesecakes', he: 'עוגות גבינה' } };
+const glutenFree = { id: 't1', name: { en: 'Gluten free', he: 'ללא גלוטן' } };
+
 const products = [
-  product('p1', 'Chocolate Cake', true, 'round-24'),
-  product('p2', 'Lemon Loaf', true, 'english-cake'),
-  product('p3', 'Cheesecake', false, null),
+  product('p1', 'Chocolate Cake', true, 'round-24', 150),
+  product('p2', 'Lemon Loaf', true, 'english-cake', 90, undefined, [glutenFree]),
+  product('p3', 'Cheesecake', false, null, 120, cheesecakes),
 ];
 
 describe('ProductCarousel', () => {
@@ -49,6 +57,8 @@ describe('ProductCarousel', () => {
   function render() {
     const fixture = TestBed.createComponent(ProductCarousel);
     fixture.componentRef.setInput('products', products);
+    fixture.componentRef.setInput('categories', [cheesecakes]);
+    fixture.componentRef.setInput('tags', [glutenFree]);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const featured = () => element.querySelector('.feature-card h4')?.textContent?.trim();
@@ -87,7 +97,7 @@ describe('ProductCarousel', () => {
 
   it('filters by status and pan size', () => {
     const { fixture, element, featured } = render();
-    const [status, size] = Array.from(element.querySelectorAll('select'));
+    const [status, , , size] = Array.from(element.querySelectorAll('select'));
 
     status.value = 'inactive';
     status.dispatchEvent(new Event('change'));
@@ -98,6 +108,39 @@ describe('ProductCarousel', () => {
     status.dispatchEvent(new Event('change'));
     size.value = 'english-cake';
     size.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(featured()).toBe('Lemon Loaf');
+  });
+
+  it('filters by category and tag', () => {
+    const { fixture, element, featured } = render();
+    const [, category, tag] = Array.from(element.querySelectorAll('select'));
+
+    category.value = 'cheesecakes';
+    category.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(featured()).toBe('Cheesecake');
+
+    category.value = '';
+    category.dispatchEvent(new Event('change'));
+    tag.value = 't1';
+    tag.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(featured()).toBe('Lemon Loaf');
+    expect(element.querySelector('.arrow-next')?.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('sorts by price', () => {
+    const { fixture, element, featured } = render();
+    const sort = Array.from(element.querySelectorAll('select')).at(-1) as HTMLSelectElement;
+
+    sort.value = 'price-desc';
+    sort.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(featured()).toBe('Chocolate Cake');
+
+    sort.value = 'price-asc';
+    sort.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(featured()).toBe('Lemon Loaf');
   });

@@ -8,6 +8,14 @@ import { AdminProduct } from './admin-products.service';
 import { ProductsTab } from './products-tab';
 
 const URL = `${API_BASE_URL}/admin/products`;
+const CATEGORIES_URL = `${API_BASE_URL}/admin/categories`;
+const TAGS_URL = `${API_BASE_URL}/admin/tags`;
+
+const categories = [
+  { id: 'other', name: { en: 'Other', he: 'אחר' } },
+  { id: 'cheesecakes', name: { en: 'Cheesecakes', he: 'עוגות גבינה' } },
+];
+const tags = [{ id: 't1', name: { en: 'Gluten free', he: 'ללא גלוטן' } }];
 
 const cake: AdminProduct = {
   id: 'p1',
@@ -23,6 +31,8 @@ const cake: AdminProduct = {
   imageUrl: '/uploads/cake.png',
   fixedSize: '25×11×7 cm',
   priceNis: 150,
+  category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
+  tags: [],
   active: true,
 };
 
@@ -48,6 +58,8 @@ describe('ProductsTab', () => {
   function render() {
     const fixture = TestBed.createComponent(ProductsTab);
     fixture.detectChanges();
+    http.expectOne(CATEGORIES_URL).flush(categories);
+    http.expectOne(TAGS_URL).flush(tags);
     http.expectOne(URL).flush([cake]);
     fixture.detectChanges();
     return { fixture, element: fixture.nativeElement as HTMLElement };
@@ -87,6 +99,8 @@ describe('ProductsTab', () => {
     expect(payload.priceNis).toBe(200);
     expect(payload.allergenOverride).toBe(false);
     expect(payload.allergenNoteEn).toBeNull();
+    expect(payload.categoryId).toBe('other');
+    expect(payload.tagIds).toEqual([]);
     expect((body.get('image') as File).name).toBe('berry.png');
 
     request.flush({ ...cake, id: 'p2', name: { en: 'Berry Cake', he: 'עוגת פירות' } });
@@ -154,6 +168,44 @@ describe('ProductsTab', () => {
     request.flush({ ...cake, allergenOverride: true, overrideAllergens: ['gluten'] });
   });
 
+  it('saves a new category and tags from the featured card', () => {
+    const { fixture, element } = render();
+
+    (element.querySelectorAll('.card-actions .secondary-button')[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const category = element.querySelector('.allergen-edit select') as HTMLSelectElement;
+    category.value = 'cheesecakes';
+    category.dispatchEvent(new Event('change'));
+    (element.querySelector('.allergen-edit input[type="checkbox"]') as HTMLInputElement).click();
+    fixture.detectChanges();
+    (element.querySelector('.edit-actions .primary-button') as HTMLButtonElement).click();
+
+    const request = http.expectOne({ url: `${URL}/p1`, method: 'PUT' });
+    const payload = JSON.parse((request.request.body as FormData).get('payload') as string);
+    expect(payload).toEqual({ categoryId: 'cheesecakes', tagIds: ['t1'] });
+    request.flush({ ...cake, category: categories[1], tags });
+    fixture.detectChanges();
+    expect(element.querySelector('.tag-category')?.textContent).toContain('Cheesecakes');
+  });
+
+  it('adds a category to the choices', () => {
+    const { fixture, element } = render();
+    const form = element.querySelector('app-label-form form') as HTMLFormElement;
+    const [nameEn, nameHe] = Array.from(form.querySelectorAll('input'));
+    nameEn.value = 'Desserts';
+    nameEn.dispatchEvent(new Event('input'));
+    nameHe.value = 'קינוחים';
+    nameHe.dispatchEvent(new Event('input'));
+    form.dispatchEvent(new Event('submit'));
+
+    const request = http.expectOne({ url: CATEGORIES_URL, method: 'POST' });
+    expect(request.request.body).toEqual({ nameEn: 'Desserts', nameHe: 'קינוחים' });
+    request.flush({ id: 'desserts', name: { en: 'Desserts', he: 'קינוחים' } });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['categories']().map((item) => item.id)).toContain('desserts');
+  });
+
   it('deletes a product after confirmation', () => {
     const { fixture, element } = render();
     spyOn(window, 'confirm').and.returnValue(true);
@@ -178,7 +230,7 @@ describe('ProductsTab', () => {
   it('deactivates a product', () => {
     const { fixture, element } = render();
 
-    (element.querySelectorAll('.card-actions .secondary-button')[1] as HTMLButtonElement).click();
+    (element.querySelectorAll('.card-actions .secondary-button')[2] as HTMLButtonElement).click();
     const request = http.expectOne({ url: `${URL}/p1/active`, method: 'PATCH' });
     expect(request.request.body).toEqual({ active: false });
     request.flush({ ...cake, active: false });

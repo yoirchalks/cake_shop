@@ -1,10 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { catalogSizeOptions, FilterableProduct, OTHER_SIZE } from '../../catalog-filter';
+import {
+  CATALOG_SORTS,
+  catalogLabelOptions,
+  catalogSizeOptions,
+  CatalogSort,
+  FilterableProduct,
+  OTHER_SIZE,
+} from '../../catalog-filter';
+import { injectLocale } from '../../locale';
+import { BilingualPipe } from '../../pipes/bilingual';
 
 @Component({
   selector: 'app-catalog-filters',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, BilingualPipe],
   templateUrl: './catalog-filters.html',
   styleUrl: './catalog-filters.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,9 +22,17 @@ export class CatalogFilters {
   readonly products = input.required<readonly FilterableProduct[]>();
   readonly query = model('');
   readonly size = model('');
+  readonly category = model('');
+  readonly tag = model('');
+  readonly sort = model<CatalogSort>('default');
 
+  protected readonly locale = injectLocale();
   protected readonly otherSize = OTHER_SIZE;
+  protected readonly sorts = CATALOG_SORTS;
   protected readonly sizeOptions = computed(() => catalogSizeOptions(this.products()));
+  protected readonly labelOptions = computed(() =>
+    catalogLabelOptions(this.products(), this.locale()),
+  );
 
   protected setQuery(event: Event): void {
     this.query.set((event.target as HTMLInputElement).value);
@@ -23,5 +40,17 @@ export class CatalogFilters {
 
   protected setSize(event: Event): void {
     this.size.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected setCategory(event: Event): void {
+    this.category.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected setTag(event: Event): void {
+    this.tag.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected setSort(event: Event): void {
+    this.sort.set((event.target as HTMLSelectElement).value as CatalogSort);
   }
 }

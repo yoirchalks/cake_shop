@@ -4,11 +4,17 @@ import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '../../shared/api';
 import { Allergen } from '../../shared/allergens';
 import { withApiHost } from '../../shared/image-url';
-import { BilingualText } from '../../shared/models/order';
+import { BilingualText, ProductLabel } from '../../shared/models/order';
 
-export type { BilingualText };
+export type { BilingualText, ProductLabel };
 
 const API_URL = `${API_BASE_URL}/admin/products`;
+const LABEL_URLS = {
+  category: `${API_BASE_URL}/admin/categories`,
+  tag: `${API_BASE_URL}/admin/tags`,
+};
+
+export type LabelKind = keyof typeof LABEL_URLS;
 
 export interface AdminProduct {
   id: string;
@@ -22,6 +28,8 @@ export interface AdminProduct {
   imageUrl: string;
   fixedSize: string;
   priceNis: number;
+  category: ProductLabel;
+  tags: ProductLabel[];
   active: boolean;
   deducedAllergens: Allergen[];
   allergenOverride: boolean;
@@ -35,7 +43,12 @@ export interface AllergenSettings {
   allergenNoteHe: string | null;
 }
 
-export interface ProductPayload extends AllergenSettings {
+export interface LabelSettings {
+  categoryId: string;
+  tagIds: string[];
+}
+
+export interface ProductPayload extends AllergenSettings, LabelSettings {
   nameEn: string;
   nameHe: string;
   descriptionEn: string;
@@ -83,5 +96,13 @@ export class AdminProductsService {
 
   remove(id: string): Observable<void> {
     return this.http.delete<void>(`${API_URL}/${encodeURIComponent(id)}`);
+  }
+
+  listLabels(kind: LabelKind): Observable<ProductLabel[]> {
+    return this.http.get<ProductLabel[]>(LABEL_URLS[kind]);
+  }
+
+  createLabel(kind: LabelKind, name: BilingualText): Observable<ProductLabel> {
+    return this.http.post<ProductLabel>(LABEL_URLS[kind], { nameEn: name.en, nameHe: name.he });
   }
 }

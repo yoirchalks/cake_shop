@@ -1,11 +1,23 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { allergenKey } from '../../../shared/allergens';
-import { AdminProduct, AllergenSettings } from '../admin-products.service';
+import { injectLocale } from '../../../shared/locale';
+import { BilingualPipe } from '../../../shared/pipes/bilingual';
+import {
+  AdminProduct,
+  AllergenSettings,
+  LabelSettings,
+  ProductLabel,
+} from '../admin-products.service';
 import { AllergenEditor } from '../allergen-editor/allergen-editor';
 import { emptyAllergens, normalizeAllergens } from '../allergen-settings';
-import { matchesCatalogFilters } from '../../../shared/catalog-filter';
+import {
+  CatalogSort,
+  matchesCatalogFilters,
+  sortCatalog,
+} from '../../../shared/catalog-filter';
 import { CatalogFilters } from '../../../shared/components/catalog-filters/catalog-filters';
+import { LabelPicker } from '../label-picker/label-picker';
 
 export interface CatalogProduct extends AdminProduct {
   panId: string | null;
@@ -15,7 +27,7 @@ export type StatusFilter = 'all' | 'active' | 'inactive';
 
 @Component({
   selector: 'app-product-carousel',
-  imports: [TranslatePipe, AllergenEditor, CatalogFilters],
+  imports: [TranslatePipe, BilingualPipe, AllergenEditor, CatalogFilters, LabelPicker],
   templateUrl: './product-carousel.html',
   styleUrls: ['../../admin-panel.css', './product-carousel.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,28 +35,43 @@ export type StatusFilter = 'all' | 'active' | 'inactive';
 export class ProductCarousel {
   readonly products = input.required<CatalogProduct[]>();
   readonly busyId = input<string | null>(null);
+  readonly categories = input.required<ProductLabel[]>();
+  readonly tags = input.required<ProductLabel[]>();
 
   readonly toggleActive = output<AdminProduct>();
   readonly remove = output<AdminProduct>();
   readonly saveAllergens = output<{ product: AdminProduct; settings: AllergenSettings }>();
+  readonly saveLabels = output<{ product: AdminProduct; settings: LabelSettings }>();
 
   protected readonly allergenKey = allergenKey;
   protected readonly editingId = signal<string | null>(null);
   protected readonly allergenDraft = signal<AllergenSettings>(emptyAllergens());
   protected readonly noteError = signal(false);
+  protected readonly labelEditingId = signal<string | null>(null);
+  protected readonly labelDraft = signal<LabelSettings>({ categoryId: '', tagIds: [] });
+  protected readonly locale = injectLocale();
   protected readonly query = signal('');
   protected readonly status = signal<StatusFilter>('all');
   protected readonly size = signal('');
+  protected readonly category = signal('');
+  protected readonly tag = signal('');
+  protected readonly sort = signal<CatalogSort>('default');
   private readonly index = signal(0);
 
   protected readonly filtered = computed(() => {
     const status = this.status();
-    const filters = { query: this.query(), size: this.size() };
-    return this.products().filter(
+    const filters = {
+      query: this.query(),
+      size: this.size(),
+      category: this.category(),
+      tag: this.tag(),
+    };
+    const matches = this.products().filter(
       (product) =>
         (status === 'all' || product.active === (status === 'active')) &&
         matchesCatalogFilters(product, filters),
     );
+    return sortCatalog(matches, this.sort(), this.locale());
   });
 
   protected readonly view = computed(() => {
@@ -79,6 +106,21 @@ export class ProductCarousel {
     this.index.set(0);
   }
 
+  protected setCategory(category: string): void {
+    this.category.set(category);
+    this.index.set(0);
+  }
+
+  protected setTag(tag: string): void {
+    this.tag.set(tag);
+    this.index.set(0);
+  }
+
+  protected setSort(sort: CatalogSort): void {
+    this.sort.set(sort);
+    this.index.set(0);
+  }
+
   protected startEdit(product: AdminProduct): void {
     this.allergenDraft.set({
       allergenOverride: product.allergenOverride,
@@ -87,7 +129,26 @@ export class ProductCarousel {
       allergenNoteHe: product.allergenNote?.he ?? null,
     });
     this.noteError.set(false);
+    this.labelEditingId.set(null);
     this.editingId.set(product.id);
+  }
+
+  protected startLabelEdit(product: AdminProduct): void {
+    this.labelDraft.set({
+      categoryId: product.category.id,
+      tagIds: product.tags.map((tag) => tag.id),
+    });
+    this.editingId.set(null);
+    this.labelEditingId.set(product.id);
+  }
+
+  protected cancelLabelEdit(): void {
+    this.labelEditingId.set(null);
+  }
+
+  protected saveLabelEdit(product: AdminProduct): void {
+    this.saveLabels.emit({ product, settings: this.labelDraft() });
+    this.labelEditingId.set(null);
   }
 
   protected cancelEdit(): void {
@@ -105,6 +166,7 @@ export class ProductCarousel {
 
   protected go(step: number): void {
     this.editingId.set(null);
+    this.labelEditingId.set(null);
     const count = this.filtered().length;
     if (count) {
       const position = Math.min(this.index(), count - 1);

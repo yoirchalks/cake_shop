@@ -12,15 +12,29 @@ import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { FileSelector } from '../../shared/components/file-selector/file-selector';
-import { AdminProduct, AdminProductsService, AllergenSettings } from './admin-products.service';
+import {
+  AdminProduct,
+  AdminProductsService,
+  AllergenSettings,
+  LabelKind,
+  LabelSettings,
+  ProductLabel,
+} from './admin-products.service';
 import { AllergenEditor } from './allergen-editor/allergen-editor';
 import { emptyAllergens, normalizeAllergens } from './allergen-settings';
+import { LabelForm } from './label-form/label-form';
+import { LabelPicker } from './label-picker/label-picker';
 import { PanDiagram } from './pan-diagram/pan-diagram';
 import { CatalogProduct, ProductCarousel } from './product-carousel/product-carousel';
+import { OTHER_CATEGORY_ID } from '../../shared/catalog-filter';
 import { findPanSize, PAN_SIZES, panSizeLabel } from '../../shared/pan-sizes';
 
 // Must match the image types the API accepts.
 export const PRODUCT_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/avif';
+
+function emptyLabels(): LabelSettings {
+  return { categoryId: OTHER_CATEGORY_ID, tagIds: [] };
+}
 
 function emptyDraft() {
   return {
@@ -34,7 +48,16 @@ function emptyDraft() {
 
 @Component({
   selector: 'app-products-tab',
-  imports: [FormsModule, TranslatePipe, FileSelector, PanDiagram, ProductCarousel, AllergenEditor],
+  imports: [
+    FormsModule,
+    TranslatePipe,
+    FileSelector,
+    PanDiagram,
+    ProductCarousel,
+    AllergenEditor,
+    LabelPicker,
+    LabelForm,
+  ],
   templateUrl: './products-tab.html',
   styleUrls: ['../admin-panel.css', './products-tab.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -60,8 +83,12 @@ export class ProductsTab {
     })),
   );
 
+  protected readonly categories = signal<ProductLabel[]>([]);
+  protected readonly tags = signal<ProductLabel[]>([]);
+
   protected readonly addOpen = signal(false);
   protected readonly allergenSettings = signal(emptyAllergens());
+  protected readonly labelSettings = signal(emptyLabels());
   protected readonly noteError = signal(false);
   protected readonly loadFailed = signal(false);
   protected readonly imageError = signal(false);
@@ -78,6 +105,8 @@ export class ProductsTab {
   }
 
   protected loadProducts(): void {
+    this.loadLabels('category');
+    this.loadLabels('tag');
     this.api
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -88,6 +117,24 @@ export class ProductsTab {
         },
         error: () => this.loadFailed.set(true),
       });
+  }
+
+  private loadLabels(kind: LabelKind): void {
+    this.api
+      .listLabels(kind)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (labels) => this.labelsOf(kind).set(labels),
+        error: () => this.loadFailed.set(true),
+      });
+  }
+
+  private labelsOf(kind: LabelKind) {
+    return kind === 'category' ? this.categories : this.tags;
+  }
+
+  protected labelAdded(kind: LabelKind, label: ProductLabel): void {
+    this.labelsOf(kind).update((labels) => [...labels, label]);
   }
 
   protected panLabel(id: string): string {
@@ -138,6 +185,7 @@ export class ProductsTab {
         {
           ...fields,
           ...allergens,
+          ...this.labelSettings(),
           fixedSize: panSizeLabel(this.selectedPan()),
           priceNis: price,
         },
@@ -149,6 +197,7 @@ export class ProductsTab {
           this.productList.update((products) => [...products, product]);
           this.draft = emptyDraft();
           this.allergenSettings.set(emptyAllergens());
+          this.labelSettings.set(emptyLabels());
           this.image = null;
           this.fileSelector().reset();
           this.addOpen.set(false);
@@ -176,6 +225,14 @@ export class ProductsTab {
     product: AdminProduct;
     settings: AllergenSettings;
   }): void {
+    this.runAction(product.id, this.api.update(product.id, settings), (updated) =>
+      this.productList.update((products) =>
+        products.map((item) => (item.id === updated.id ? updated : item)),
+      ),
+    );
+  }
+
+  protected saveLabels({ product, settings }: { product: AdminProduct; settings: LabelSettings }): void {
     this.runAction(product.id, this.api.update(product.id, settings), (updated) =>
       this.productList.update((products) =>
         products.map((item) => (item.id === updated.id ? updated : item)),

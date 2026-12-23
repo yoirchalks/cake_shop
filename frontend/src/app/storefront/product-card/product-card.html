@@ -11,6 +11,12 @@
       <h3>{{ name() }}</h3>
       <p class="price">₪{{ product().priceNis }}</p>
     </header>
+    <ul class="labels" [attr.aria-label]="'SHOP.CATEGORY_AND_TAGS' | translate">
+      <li class="category">{{ product().category.name | bilingual: locale() }}</li>
+      @for (tag of product().tags; track tag.id) {
+        <li>{{ tag.name | bilingual: locale() }}</li>
+      }
+    </ul>
     <p class="size">
       {{ 'SHOP.SIZE' | translate }} <span dir="ltr">{{ product().fixedSize }}</span>
     </p>

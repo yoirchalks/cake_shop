@@ -1,0 +1,22 @@
+<form class="label-form" (submit)="submit($event)">
+  <h4>{{ keys().title | translate }}</h4>
+  <label>
+    <span>{{ 'ADMIN.LABELS.NAME_EN' | translate }}</span>
+    <input [value]="nameEn()" (input)="setName('en', $event)" required />
+  </label>
+  <label>
+    <span>{{ 'ADMIN.LABELS.NAME_HE' | translate }}</span>
+    <input dir="rtl" [value]="nameHe()" (input)="setName('he', $event)" required />
+  </label>
+  <button type="submit" class="secondary-button" [disabled]="saving()">
+    {{ 'ADMIN.LABELS.ADD_BUTTON' | translate }}
+  </button>
+  @switch (error()) {
+    @case ('duplicate') {
+      <p class="error" role="alert">{{ keys().duplicate | translate }}</p>
+    }
+    @case ('failed') {
+      <p class="error" role="alert">{{ 'ADMIN.LABELS.SAVE_ERROR' | translate }}</p>
+    }
+  }
+</form>

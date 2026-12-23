@@ -7,6 +7,12 @@
       [size]="size()"
       (queryChange)="setQuery($event)"
       (sizeChange)="setSize($event)"
+      [category]="category()"
+      (categoryChange)="setCategory($event)"
+      [tag]="tag()"
+      (tagChange)="setTag($event)"
+      [sort]="sort()"
+      (sortChange)="setSort($event)"
     >
       <label>
         <span class="visually-hidden">{{ 'ADMIN.PRODUCTS.STATUS_FILTER' | translate }}</span>
@@ -76,6 +82,10 @@
             <strong class="price">₪{{ product.priceNis }}</strong>
           </div>
           <div class="tags">
+            <span class="tag tag-category">{{ product.category.name | bilingual: locale() }}</span>
+            @for (label of product.tags; track label.id) {
+              <span class="tag">{{ label.name | bilingual: locale() }}</span>
+            }
             <span class="tag">
               @if (product.panId) {
                 {{ 'PAN_SIZES.' + product.panId | translate }} ·
@@ -143,6 +153,28 @@
               </div>
             </div>
           }
+          @if (labelEditingId() === product.id) {
+            <div class="allergen-edit">
+              <app-label-picker
+                [categories]="categories()"
+                [tags]="tags()"
+                [(settings)]="labelDraft"
+              />
+              <div class="edit-actions">
+                <button type="button" class="secondary-button" (click)="cancelLabelEdit()">
+                  {{ 'ADMIN.LABELS.CANCEL' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="primary-button"
+                  [disabled]="busyId() === product.id"
+                  (click)="saveLabelEdit(product)"
+                >
+                  {{ 'ADMIN.LABELS.SAVE' | translate }}
+                </button>
+              </div>
+            </div>
+          }
           <div class="card-actions">
             @if (editingId() !== product.id) {
               <button
@@ -154,6 +186,16 @@
                 (click)="startEdit(product)"
               >
                 {{ 'ADMIN.ALLERGENS.EDIT' | translate }}
+              </button>
+            }
+            @if (labelEditingId() !== product.id) {
+              <button
+                type="button"
+                class="secondary-button"
+                [attr.aria-label]="'ADMIN.LABELS.EDIT_LABEL' | translate: { name: product.name.en }"
+                (click)="startLabelEdit(product)"
+              >
+                {{ 'ADMIN.LABELS.EDIT' | translate }}
               </button>
             }
             <button

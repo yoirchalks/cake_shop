@@ -23,6 +23,8 @@ const product: AdminProduct = {
   imageUrl: '/img.png',
   fixedSize: 'Ø24×6 cm',
   priceNis: 200,
+  category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
+  tags: [],
   active: true,
   deducedAllergens: [],
   allergenOverride: false,

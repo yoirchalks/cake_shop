@@ -45,6 +45,7 @@
         @if (noteError()) {
           <p class="error" role="alert">{{ 'ADMIN.ALLERGENS.NOTE_PAIR_ERROR' | translate }}</p>
         }
+        <app-label-picker [categories]="categories()" [tags]="tags()" [(settings)]="labelSettings" />
       </div>
 
       <div class="form-column">
@@ -91,6 +92,14 @@
     </form>
   </details>
 
+  <details class="add-panel">
+    <summary>{{ 'ADMIN.LABELS.MANAGE_TITLE' | translate }}</summary>
+    <div class="label-forms">
+      <app-label-form kind="category" (added)="labelAdded('category', $event)" />
+      <app-label-form kind="tag" (added)="labelAdded('tag', $event)" />
+    </div>
+  </details>
+
   @if (loadFailed()) {
     <p class="error" role="alert">
       {{ 'ADMIN.PRODUCTS.LOAD_ERROR' | translate }}
@@ -105,9 +114,12 @@
   <app-product-carousel
     [products]="products()"
     [busyId]="busyId()"
+    [categories]="categories()"
+    [tags]="tags()"
     (toggleActive)="toggleActive($event)"
     (remove)="deleteProduct($event)"
     (saveAllergens)="saveAllergens($event)"
+    (saveLabels)="saveLabels($event)"
   />
   @if (!products().length && !loadFailed()) {
     <p class="hint">{{ 'ADMIN.PRODUCTS.EMPTY' | translate }}</p>

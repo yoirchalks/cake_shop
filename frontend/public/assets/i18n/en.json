@@ -293,6 +293,25 @@
         "sulphites": "Sulphites"
       }
     },
+    "LABELS": {
+      "TITLE": "Category and tags",
+      "CATEGORY": "Category",
+      "TAGS": "Tags",
+      "NO_TAGS": "No tags yet. Add one under “Categories and tags”.",
+      "MANAGE_TITLE": "Categories and tags",
+      "ADD_CATEGORY": "Add a category",
+      "ADD_TAG": "Add a tag",
+      "NAME_EN": "English name",
+      "NAME_HE": "Hebrew name",
+      "ADD_BUTTON": "Add",
+      "DUPLICATE_CATEGORY": "A category with this name already exists.",
+      "DUPLICATE_TAG": "A tag with this name already exists.",
+      "SAVE_ERROR": "This could not be saved. Please try again.",
+      "EDIT": "Edit category and tags",
+      "EDIT_LABEL": "Edit category and tags of {{name}}",
+      "SAVE": "Save",
+      "CANCEL": "Cancel"
+    },
     "PRODUCTION": {
       "TITLE": "Ingredient list",
       "PRINT": "Print",
@@ -414,7 +433,8 @@
     "EYEBROW": "The shop",
     "SUBTITLE": "Search by name or filter by size to find the cake for your table.",
     "CATALOG": "Cakes",
-    "NO_MATCHES": "No cakes match the search or filters."
+    "NO_MATCHES": "No cakes match the search or filters.",
+    "CATEGORY_AND_TAGS": "Category and tags"
   },
   "CART": {
     "QUANTITY_FOR": "Quantity of {{name}}",
@@ -586,10 +606,22 @@
   },
   "CATALOG": {
     "SEARCH": "Search products",
-    "SEARCH_PLACEHOLDER": "Search by name or size…",
+    "SEARCH_PLACEHOLDER": "Search by name, category, tag or size…",
     "SIZE_FILTER": "Filter by pan size",
     "SIZE_ALL": "All sizes",
-    "SIZE_OTHER": "Other sizes"
+    "SIZE_OTHER": "Other sizes",
+    "CATEGORY_FILTER": "Filter by category",
+    "CATEGORY_ALL": "All categories",
+    "TAG_FILTER": "Filter by tag",
+    "TAG_ALL": "All tags",
+    "SORT": "Sort products",
+    "SORTS": {
+      "default": "Default order",
+      "name": "Name (A–Z)",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "category": "Category"
+    }
   },
   "PAN_SIZES": {
     "english-cake": "English cake pan",

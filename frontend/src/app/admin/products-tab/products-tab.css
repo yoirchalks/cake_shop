@@ -47,6 +47,12 @@
   padding: 1.25rem;
 }
 
+.label-forms {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
 .form-column {
   display: grid;
   gap: 1rem;

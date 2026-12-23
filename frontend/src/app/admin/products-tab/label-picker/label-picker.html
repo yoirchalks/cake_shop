@@ -1,0 +1,28 @@
+<fieldset class="label-picker">
+  <legend>{{ 'ADMIN.LABELS.TITLE' | translate }}</legend>
+  <label class="category">
+    <span>{{ 'ADMIN.LABELS.CATEGORY' | translate }}</span>
+    <select (change)="setCategory($event)">
+      @for (category of sortedCategories(); track category.id) {
+        <option [value]="category.id" [selected]="settings().categoryId === category.id">
+          {{ category.name | bilingual: locale() }}
+        </option>
+      }
+    </select>
+  </label>
+  <div class="tags" role="group" [attr.aria-label]="'ADMIN.LABELS.TAGS' | translate">
+    <span class="caption">{{ 'ADMIN.LABELS.TAGS' | translate }}</span>
+    @for (tag of sortedTags(); track tag.id) {
+      <label class="check">
+        <input
+          type="checkbox"
+          [checked]="settings().tagIds.includes(tag.id)"
+          (change)="toggleTag(tag.id, $event)"
+        />
+        <span>{{ tag.name | bilingual: locale() }}</span>
+      </label>
+    } @empty {
+      <span class="caption">{{ 'ADMIN.LABELS.NO_TAGS' | translate }}</span>
+    }
+  </div>
+</fieldset>

@@ -7,6 +7,12 @@ export interface BilingualText {
   he: string;
 }
 
+// A product category or tag.
+export interface ProductLabel {
+  id: string;
+  name: BilingualText;
+}
+
 export const ORDER_STATUSES = [
   'awaiting_payment',
   'confirmed',
@@ -42,6 +48,8 @@ export interface Product {
   imageUrl: string;
   fixedSize: string;
   priceNis: number;
+  category: ProductLabel;
+  tags: ProductLabel[];
 }
 
 export interface PaypalConfig {

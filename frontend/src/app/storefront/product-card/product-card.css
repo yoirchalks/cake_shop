@@ -48,6 +48,28 @@ h3 {
   white-space: nowrap;
 }
 
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.labels li {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  font-size: 0.8rem;
+}
+
+.labels .category {
+  background: var(--color-accent-soft);
+  font-weight: 700;
+}
+
 .size,
 .description,
 details {
