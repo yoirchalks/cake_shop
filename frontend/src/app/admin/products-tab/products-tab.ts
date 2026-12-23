@@ -26,6 +26,7 @@ import { LabelForm } from './label-form/label-form';
 import { LabelPicker } from './label-picker/label-picker';
 import { PanDiagram } from './pan-diagram/pan-diagram';
 import { CatalogProduct, ProductCarousel } from './product-carousel/product-carousel';
+import { adminErrorKey } from '../../shared/api-error';
 import { OTHER_CATEGORY_ID } from '../../shared/catalog-filter';
 import { findPanSize, PAN_SIZES, panSizeLabel } from '../../shared/pan-sizes';
 
@@ -94,9 +95,9 @@ export class ProductsTab {
   protected readonly loadFailed = signal(false);
   protected readonly imageError = signal(false);
   protected readonly saving = signal(false);
-  protected readonly saveFailed = signal(false);
+  protected readonly saveErrorKey = signal<string | null>(null);
   protected readonly busyId = signal<string | null>(null);
-  protected readonly actionFailed = signal(false);
+  protected readonly actionErrorKey = signal<string | null>(null);
 
   protected draft = emptyDraft();
   private image: File | null = null;
@@ -178,7 +179,7 @@ export class ProductsTab {
     }
 
     this.saving.set(true);
-    this.saveFailed.set(false);
+    this.saveErrorKey.set(null);
     this.api
       .create(
         {
@@ -202,8 +203,8 @@ export class ProductsTab {
           this.addOpen.set(false);
           this.saving.set(false);
         },
-        error: () => {
-          this.saveFailed.set(true);
+        error: (error: unknown) => {
+          this.saveErrorKey.set(adminErrorKey(error, 'ADMIN.PRODUCTS.SAVE_ERROR'));
           this.saving.set(false);
         },
       });
@@ -253,11 +254,11 @@ export class ProductsTab {
 
   private runAction<T>(id: string, request: Observable<T>, onDone: (result: T) => void): void {
     this.busyId.set(id);
-    this.actionFailed.set(false);
+    this.actionErrorKey.set(null);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: onDone,
-      error: () => {
-        this.actionFailed.set(true);
+      error: (error: unknown) => {
+        this.actionErrorKey.set(adminErrorKey(error, 'ADMIN.PRODUCTS.ACTION_ERROR'));
         this.busyId.set(null);
       },
       complete: () => this.busyId.set(null),

@@ -10,6 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 import { Allergen, allergenKey, ALLERGENS } from '../../shared/allergens';
+import { adminErrorKey } from '../../shared/api-error';
 import { Ingredient, IngredientChanges, IngredientsService } from '../ingredients.service';
 import { CUP_ML, IngredientUnit, ML_PER_VOLUME_UNIT, unitKey, VOLUME_UNITS } from '../units';
 
@@ -37,7 +38,7 @@ export class IngredientsTab {
   protected readonly allergenKey = allergenKey;
   protected readonly loaded = signal(false);
   protected readonly loadFailed = signal(false);
-  protected readonly saveFailed = signal(false);
+  protected readonly saveErrorKey = signal<string | null>(null);
   protected readonly editingId = signal<string | null>(null);
   protected readonly busyId = signal<string | null>(null);
 
@@ -141,14 +142,14 @@ export class IngredientsTab {
     onError?: () => void,
   ): void {
     this.busyId.set(id);
-    this.saveFailed.set(false);
+    this.saveErrorKey.set(null);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => {
         onDone(result);
         this.busyId.set(null);
       },
-      error: () => {
-        this.saveFailed.set(true);
+      error: (error: unknown) => {
+        this.saveErrorKey.set(adminErrorKey(error, 'ADMIN.INGREDIENTS.SAVE_ERROR'));
         this.busyId.set(null);
         onError?.();
       },

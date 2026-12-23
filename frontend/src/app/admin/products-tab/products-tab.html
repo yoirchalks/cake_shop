@@ -85,8 +85,8 @@
         @if (fieldsError()) {
           <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.FIELDS_ERROR' | translate }}</p>
         }
-        @if (saveFailed()) {
-          <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.SAVE_ERROR' | translate }}</p>
+        @if (saveErrorKey(); as key) {
+          <p class="error" role="alert">{{ key | translate }}</p>
         }
         <button type="submit" class="primary-button" [disabled]="saving()">
           {{ 'ADMIN.PRODUCTS.ADD_BUTTON' | translate }}
@@ -111,8 +111,8 @@
       </button>
     </p>
   }
-  @if (actionFailed()) {
-    <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.ACTION_ERROR' | translate }}</p>
+  @if (actionErrorKey(); as key) {
+    <p class="error" role="alert">{{ key | translate }}</p>
   }
   <app-product-carousel
     [products]="products()"

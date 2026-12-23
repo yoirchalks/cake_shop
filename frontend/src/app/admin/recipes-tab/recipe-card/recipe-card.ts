@@ -12,6 +12,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { TranslatePipe } from '@ngx-translate/core';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { ALLERGENS, allergenKey } from '../../../shared/allergens';
+import { adminErrorKey } from '../../../shared/api-error';
 import { Ingredient, IngredientsService } from '../../ingredients.service';
 import { AdminProduct } from '../../products-tab/admin-products.service';
 import { RecipeLine, RecipeLineInput, RecipesService } from '../../recipes.service';
@@ -47,7 +48,7 @@ export class RecipeCard {
   protected readonly loading = signal(true);
   readonly saving = signal(false);
   protected readonly loadFailed = signal(false);
-  protected readonly saveFailed = signal(false);
+  protected readonly saveErrorKey = signal<string | null>(null);
   protected readonly duplicateError = signal(false);
 
   protected readonly ingredients = computed(() => {
@@ -103,7 +104,7 @@ export class RecipeCard {
           this.loading.set(true);
           this.loadFailed.set(false);
           this.duplicateError.set(false);
-          this.saveFailed.set(false);
+          this.saveErrorKey.set(null);
           return this.recipes.get(product.id);
         }),
         takeUntilDestroyed(),
@@ -232,15 +233,15 @@ export class RecipeCard {
       return;
     }
     this.saving.set(true);
-    this.saveFailed.set(false);
+    this.saveErrorKey.set(null);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (lines) => {
         this.lines.set(lines);
         this.saving.set(false);
         onSaved?.();
       },
-      error: () => {
-        this.saveFailed.set(true);
+      error: (error: unknown) => {
+        this.saveErrorKey.set(adminErrorKey(error, 'ADMIN.RECIPES.SAVE_ERROR'));
         this.saving.set(false);
       },
     });

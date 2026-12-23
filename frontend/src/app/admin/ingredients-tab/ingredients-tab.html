@@ -15,8 +15,8 @@
       </button>
     </p>
   }
-  @if (saveFailed()) {
-    <p class="error" role="alert">{{ 'ADMIN.INGREDIENTS.SAVE_ERROR' | translate }}</p>
+  @if (saveErrorKey(); as key) {
+    <p class="error" role="alert">{{ key | translate }}</p>
   }
 
   @if (ingredients().length) {

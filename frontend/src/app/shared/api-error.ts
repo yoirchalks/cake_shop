@@ -1,4 +1,4 @@
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 const ORDER_ERROR_CODES = new Set([
   'CUTOFF_PASSED',
@@ -20,6 +20,21 @@ const ORDER_ERROR_CODES = new Set([
   'VALIDATION_ERROR',
 ]);
 
+const ADMIN_ERROR_CODES = new Set([
+  'DUPLICATE',
+  'IMAGE_TOO_LARGE',
+  'INGREDIENT_IN_USE',
+  'INGREDIENT_NOT_FOUND',
+  'INVALID_FILE_TYPE',
+  'IN_USE',
+  'NOT_FOUND',
+  'PAYLOAD_TOO_LARGE',
+  'UNKNOWN_CATEGORY',
+  'UNKNOWN_TAG',
+  'UPLOAD_FAILED',
+  'UPLOAD_REJECTED',
+]);
+
 export function apiErrorCode(error: unknown): string | null {
   if (!(error instanceof HttpErrorResponse)) return null;
   const body: unknown = error.error;
@@ -33,4 +48,16 @@ export function orderErrorKey(error: unknown): string {
   if (error instanceof HttpErrorResponse && error.status === 0) return 'ORDERS.ERRORS.SERVER_UNREACHABLE';
   const code = apiErrorCode(error);
   return code && ORDER_ERROR_CODES.has(code) ? `ORDERS.ERRORS.${code}` : 'ORDERS.ERRORS.GENERIC';
+}
+
+export function adminErrorKey(error: unknown, fallbackKey: string): string {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) return 'ADMIN.ERRORS.SERVER_UNREACHABLE';
+    if (error.status === HttpStatusCode.Unauthorized || error.status === HttpStatusCode.Forbidden) {
+      return 'ADMIN.ERRORS.NOT_AUTHORIZED';
+    }
+    if (error.status === HttpStatusCode.TooManyRequests) return 'ADMIN.ERRORS.RATE_LIMITED';
+  }
+  const code = apiErrorCode(error);
+  return code && ADMIN_ERROR_CODES.has(code) ? `ADMIN.ERRORS.${code}` : fallbackKey;
 }

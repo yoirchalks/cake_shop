@@ -311,5 +311,22 @@
     "RETRY": "Try again",
     "DUPLICATE": "A street with this name already exists.",
     "SAVE_ERROR": "The change could not be saved. Please try again."
+  },
+  "ERRORS": {
+    "SERVER_UNREACHABLE": "The server could not be reached. Check your connection and try again.",
+    "NOT_AUTHORIZED": "Your session has expired. Sign in again as an admin.",
+    "RATE_LIMITED": "Too many requests. Wait a minute and try again.",
+    "DUPLICATE": "That name is already in use.",
+    "IMAGE_TOO_LARGE": "The image is too large. Choose a smaller file.",
+    "PAYLOAD_TOO_LARGE": "The data sent is too large. Choose a smaller file.",
+    "INVALID_FILE_TYPE": "Please select a JPEG, PNG, WebP or AVIF image.",
+    "UPLOAD_REJECTED": "The image could not be uploaded. Try a different file.",
+    "UPLOAD_FAILED": "The image storage service is not responding. Please try again later.",
+    "UNKNOWN_CATEGORY": "The selected category no longer exists. Reload the page and choose again.",
+    "UNKNOWN_TAG": "One of the selected tags no longer exists. Reload the page and choose again.",
+    "IN_USE": "This is still used by existing orders or records, so it cannot be deleted. You can deactivate it instead.",
+    "INGREDIENT_IN_USE": "This ingredient is used in a recipe. Remove it from every recipe first.",
+    "INGREDIENT_NOT_FOUND": "One of the ingredients no longer exists. Reload the page and try again.",
+    "NOT_FOUND": "This item no longer exists. Reload the page."
   }
 }

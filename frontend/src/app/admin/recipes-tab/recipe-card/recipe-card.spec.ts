@@ -176,7 +176,7 @@ describe('RecipeCard', () => {
     expect(save.request.body).toEqual({ lines: [{ ingredientId: 'i1', quantity: 50, unit: 'g' }] });
     save.flush({ code: 'VALIDATION_ERROR' }, { status: 400, statusText: 'Bad Request' });
     expect(onSaved).not.toHaveBeenCalled();
-    expect(card['saveFailed']()).toBeTrue();
+    expect(card['saveErrorKey']()).toBe('ADMIN.RECIPES.SAVE_ERROR');
   });
 
   it('reuses an existing ingredient whose Hebrew name matches a mistranslated scan line', () => {
