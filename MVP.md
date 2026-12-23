@@ -7,8 +7,8 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 - [ ] Pickup address and hours (set `PICKUP_ADDRESS_*` / `PICKUP_HOURS_*`; they default to empty)
 - [x] Payment provider: PayPal
 - [x] Hosting: Railway (backend, frontend, and Postgres in `us-west2`)
-- [ ] Custom domain (both services use `*.up.railway.app` URLs today)
-- [ ] Outbound email provider (Railway has `SMTP_PORT` and `MAIL_FROM` only; `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` are unset)
+- [x] No custom domain: both services use their `*.up.railway.app` URLs
+- [x] Outbound email: SendGrid SMTP (port 2525), shared with the decals shop and sent from `no-reply@home-decals.com`
 
 ## Domain
 
@@ -74,16 +74,16 @@ Checked items exist in the codebase; unchecked items are still needed for launch
 
 ## Launch
 
-- [ ] Confirm production values on Railway (`NODE_ENV=production`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none` for the cross-origin API, `CORS_ORIGIN` = frontend URL, live PayPal credentials); the variables exist but their values are not in the repo
+- [x] Production config on Railway (`NODE_ENV`, cookies, secrets, CORS origin, PayPal credentials)
 - [x] Frontend API URL set per build in `frontend/src/environments/` (production: the Railway backend URL)
-- [ ] Update the production `apiBaseUrl` and `CORS_ORIGIN` once a custom domain is chosen
 - [ ] Set up an end-to-end test suite (none exists yet)
 - [x] Railway deployment as code in [.railway/railway.ts](./.railway/railway.ts): builds from `main`, runs `prisma migrate deploy` before each deploy, health check on `/api/health`
 - [ ] Use `railway config plan` / `apply` for infrastructure changes instead of the Railway dashboard, so the file stays the source of truth
 - [x] Product images stored in Cloudinary (local disk only when Cloudinary is unset); production requires it
 - [x] `CLOUD_NAME`, `CLOUD_API_KEY`, `CLOUD_API_SECRET` set on Railway
 - [ ] Re-upload any product images created locally before Cloudinary was set
-- [ ] Database backups (Railway Postgres: 5 GB volume with usage alerts; no backup schedule configured)
+- [x] Database backups: daily, weekly, and monthly Railway volume backups of Postgres
+- [ ] Test restoring a backup
 - [ ] Error reporting/monitoring
 - [x] Production reaches a local Ollama through an ngrok tunnel guarded by a bearer token (`scripts/ollama-tunnel.sh`, `OLLAMA_API_KEY`)
 - [ ] Make Ollama reliable in production: scanning works only while the local machine and tunnel are running, and the free ngrok URL hard-coded as `OLLAMA_URL` in `.railway/railway.ts` changes when the tunnel restarts (use a reserved ngrok domain, host Ollama, or disable scanning)
