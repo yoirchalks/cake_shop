@@ -1,10 +1,13 @@
 import type { OtpPurpose } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { OTP_TTL_MINUTES_DISPLAY } from '../constants/otp.js';
+import { HTTP_BAD_REQUEST } from '../constants/http.js';
+import { ApiError } from '../utils/apiError.js';
 import { hashPassword } from '../utils/password.js';
 import { sendEmail } from './mail.service.js';
 import { issueCode, verifyCode } from './otp.service.js';
 import { buildAuthResult, type AuthResult } from './auth.service.js';
+import { passwordContainsPersonalInfo } from '../vals/auth.js';
 import type { RequestOtpInput, ResetPasswordInput, VerifyLoginOtpInput } from '../vals/auth.js';
 
 async function sendCode(input: RequestOtpInput, purpose: OtpPurpose): Promise<void> {
@@ -35,7 +38,11 @@ export async function verifyLoginCode(input: VerifyLoginOtpInput): Promise<AuthR
 }
 
 export async function resetPasswordWithCode(input: ResetPasswordInput): Promise<void> {
-  const userId = await verifyCode(input.email, 'password_reset', input.code);
+  const userId = await verifyCode(input.email, 'password_reset', input.code, (user) => {
+    if (passwordContainsPersonalInfo(input.newPassword, user.fullName, user.email)) {
+      throw new ApiError(HTTP_BAD_REQUEST, 'PASSWORD_PERSONAL_INFO', 'Password must not contain your name or email');
+    }
+  });
   const passwordHash = await hashPassword(input.newPassword);
   // A password change ends every session and any other pending code.
   await prisma.$transaction([

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { OtpPurpose } from '@prisma/client';
+import type { OtpPurpose, User } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { HTTP_BAD_REQUEST, HTTP_TOO_MANY_REQUESTS } from '../constants/http.js';
 import { OTP_DIGITS, OTP_MAX_ACTIVE_PER_USER, OTP_MAX_ATTEMPTS, OTP_SPACE, OTP_TTL_MS } from '../constants/otp.js';
@@ -27,7 +27,13 @@ function invalidCode(): ApiError {
 }
 
 // Consumes the code on success; every failure burns an attempt.
-export async function verifyCode(email: string, purpose: OtpPurpose, code: string): Promise<string> {
+// `beforeConsume` runs once the code matches, so it can reject the request and leave the code usable.
+export async function verifyCode(
+  email: string,
+  purpose: OtpPurpose,
+  code: string,
+  beforeConsume?: (user: User) => void,
+): Promise<string> {
   const user = await prisma.user.findUnique({ where: { email: email.toLowerCase() } });
   if (!user) throw invalidCode();
 
@@ -47,6 +53,7 @@ export async function verifyCode(email: string, purpose: OtpPurpose, code: strin
     throw invalidCode();
   }
 
+  beforeConsume?.(user);
   const consumed = await prisma.otpCode.updateMany({
     where: { id: record.id, consumedAt: null },
     data: { consumedAt: new Date() },
