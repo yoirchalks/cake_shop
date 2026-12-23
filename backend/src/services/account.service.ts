@@ -27,5 +27,10 @@ export async function changePassword(userId: string, input: ChangePasswordInput)
   if (passwordContainsPersonalInfo(input.newPassword, user.fullName, user.email)) {
     throw new ApiError(HTTP_BAD_REQUEST, 'VALIDATION_ERROR', 'Password must not contain your name or email');
   }
-  await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(input.newPassword) } });
+  const passwordHash = await hashPassword(input.newPassword);
+  // A password change signs every device out.
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { passwordHash } }),
+    prisma.refreshToken.deleteMany({ where: { userId } }),
+  ]);
 }
