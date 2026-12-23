@@ -177,7 +177,8 @@
       "DELETE": "Delete",
       "DELETE_LABEL": "Delete {{name}}",
       "DELETE_CONFIRM": "Delete {{name}}? It is not used in any recipe.",
-      "DONE": "Done"
+      "DONE": "Done",
+      "DENSITY_INVALID": "The weight must be a number greater than zero. The previous value was kept."
     },
     "ACCOUNTING": {
       "EYEBROW": "Financial overview",

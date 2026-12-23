@@ -97,6 +97,7 @@ export class IngredientsTab {
     const grams = input.valueAsNumber;
     if (!Number.isFinite(grams) || grams <= 0) {
       restore();
+      this.saveErrorKey.set('ADMIN.INGREDIENTS.DENSITY_INVALID');
       return;
     }
     this.patch(ingredient.id, { gramsPerCup: (grams * CUP_ML) / mlPer(measure) }, restore);

@@ -63,6 +63,18 @@ describe('IngredientsTab', () => {
     expect(densityInput(1).value).toBe('');
   });
 
+  it('keeps the previous weight and explains why when a non-positive one is entered', () => {
+    const { fixture, element, densityInput } = createTab();
+
+    densityInput(0).value = '-5';
+    densityInput(0).dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    http.expectNone({ url: `${URL}/i1`, method: 'PATCH' });
+    expect(densityInput(0).value).toBe('122');
+    expect(element.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
   it('saves grams for the chosen measure as grams per cup', () => {
     const { fixture, element, densityInput } = createTab();
     const select = element.querySelectorAll<HTMLSelectElement>('tbody select')[1];
