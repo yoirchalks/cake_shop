@@ -1,7 +1,7 @@
-import type { CakeProduct, DeliveryStreet, Ingredient, Prisma } from '@prisma/client';
+import type { CakeProduct, DeliveryStreet, Ingredient, Prisma, ProductCategory, ProductTag } from '@prisma/client';
 import { env } from '../config/env.js';
 import { ALLERGEN_ORDER, deduceAllergens, effectiveAllergens } from '../domain/allergens.js';
-import type { AdminProductDto, DeliveryStreetDto, ProductDto } from '../types/catalog.js';
+import type { AdminProductDto, DeliveryStreetDto, ProductDto, ProductLabelDto } from '../types/catalog.js';
 
 // Stored as a server path; prefixed so a frontend on another origin can load it.
 export function publicImageUrl(imageUrl: string): string {
@@ -10,9 +10,19 @@ export function publicImageUrl(imageUrl: string): string {
 
 export const PRODUCT_INCLUDE = {
   recipe: { include: { ingredient: true }, orderBy: { id: 'asc' } },
+  category: true,
+  tags: { orderBy: { nameEn: 'asc' } },
 } satisfies Prisma.CakeProductInclude;
 
-export type ProductWithRecipe = CakeProduct & { recipe: { ingredient: Ingredient }[] };
+export type ProductWithRecipe = CakeProduct & {
+  recipe: { ingredient: Ingredient }[];
+  category: ProductCategory;
+  tags: ProductTag[];
+};
+
+export function toProductLabel(label: ProductCategory | ProductTag): ProductLabelDto {
+  return { id: label.id, name: { en: label.nameEn, he: label.nameHe } };
+}
 
 function recipeAllergens(product: ProductWithRecipe) {
   return deduceAllergens(product.recipe.map((line) => line.ingredient.allergens));
@@ -37,6 +47,8 @@ export function toProduct(product: ProductWithRecipe): ProductDto {
     imageUrl: publicImageUrl(product.imageUrl),
     fixedSize: product.fixedSize,
     priceNis: product.priceNis,
+    category: toProductLabel(product.category),
+    tags: product.tags.map(toProductLabel),
   };
 }
 

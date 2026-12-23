@@ -1,6 +1,12 @@
 import type { Allergen, Unit } from '@prisma/client';
 import type { BilingualText } from './common.js';
 
+// Used for both product categories and tags.
+export interface ProductLabelDto {
+  id: string;
+  name: BilingualText;
+}
+
 export interface ProductDto {
   id: string;
   slug: string;
@@ -13,6 +19,8 @@ export interface ProductDto {
   imageUrl: string;
   fixedSize: string;
   priceNis: number;
+  category: ProductLabelDto;
+  tags: ProductLabelDto[];
 }
 
 export interface AdminProductDto extends ProductDto {

@@ -16,6 +16,7 @@ const optionalNote = z
   .nullable()
   .transform((value) => value || null);
 const allergenList = z.array(z.enum(Allergen)).transform((list) => [...new Set(list)]);
+const idList = z.array(z.string().min(1)).transform((list) => [...new Set(list)]);
 
 // Update schemas are built from the fields without defaults, so an omitted
 // field is left unchanged instead of being reset to its default.
@@ -31,6 +32,9 @@ const productFields = {
   fixedSize: shortText,
   priceNis: z.number().int().positive().max(MAX_PRICE_NIS),
   active: z.boolean(),
+  // Omitted on create: the product goes into the "other" category.
+  categoryId: z.string().min(1).optional(),
+  tagIds: idList,
 };
 
 export const productInputSchema = z.object({
@@ -40,9 +44,12 @@ export const productInputSchema = z.object({
   allergenNoteEn: productFields.allergenNoteEn.default(null),
   allergenNoteHe: productFields.allergenNoteHe.default(null),
   active: productFields.active.default(true),
+  tagIds: productFields.tagIds.default([]),
 });
 
 export const productUpdateSchema = z.object(productFields).partial();
+
+export const productLabelInputSchema = z.object({ nameEn: shortText, nameHe: shortText });
 
 export const productActiveSchema = z.object({ active: z.boolean() });
 
@@ -87,6 +94,7 @@ export const deliveryStreetUpdateSchema = z.object(deliveryStreetFields).partial
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
+export type ProductLabelInput = z.infer<typeof productLabelInputSchema>;
 export type IngredientInput = z.infer<typeof ingredientInputSchema>;
 export type IngredientUpdateInput = z.infer<typeof ingredientUpdateSchema>;
 export type RecipeInput = z.infer<typeof recipeInputSchema>;

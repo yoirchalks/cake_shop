@@ -11,6 +11,7 @@ import {
   ingredientUpdateSchema,
   productActiveSchema,
   productInputSchema,
+  productLabelInputSchema,
   productUpdateSchema,
   recipeInputSchema,
 } from '../../vals/catalog.js';
@@ -27,6 +28,11 @@ router.patch('/products/:id/active', validateBody(productActiveSchema), adminCon
 router.delete('/products/:id', adminController.deleteProduct);
 router.get('/products/:id/recipe', adminController.getRecipe);
 router.put('/products/:id/recipe', validateBody(recipeInputSchema), adminController.replaceRecipe);
+
+router.get('/categories', adminController.listCategories);
+router.post('/categories', validateBody(productLabelInputSchema), adminController.createCategory);
+router.get('/tags', adminController.listTags);
+router.post('/tags', validateBody(productLabelInputSchema), adminController.createTag);
 
 router.get('/ingredients', adminController.listIngredients);
 router.post('/ingredients', validateBody(ingredientInputSchema), adminController.createIngredient);

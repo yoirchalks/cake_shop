@@ -5,6 +5,7 @@ import * as adminOrdersService from '../services/adminOrders.service.js';
 import * as adminProductsService from '../services/adminProducts.service.js';
 import * as deliveryStreetsService from '../services/deliveryStreets.service.js';
 import * as ingredientsService from '../services/ingredients.service.js';
+import * as productLabelsService from '../services/productLabels.service.js';
 import * as productionService from '../services/production.service.js';
 import * as recipesService from '../services/recipes.service.js';
 import { adminOrderFilterSchema, productionQuerySchema } from '../vals/order.js';
@@ -30,6 +31,22 @@ export async function setProductActive(request: IdRequest, response: Response): 
 export async function deleteProduct(request: IdRequest, response: Response): Promise<void> {
   await adminProductsService.remove(request.params.id);
   response.status(HTTP_NO_CONTENT).send();
+}
+
+export async function listCategories(_request: Request, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await productLabelsService.listCategories());
+}
+
+export async function createCategory(request: Request, response: Response): Promise<void> {
+  response.status(HTTP_CREATED).json(await productLabelsService.createCategory(request.body));
+}
+
+export async function listTags(_request: Request, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await productLabelsService.listTags());
+}
+
+export async function createTag(request: Request, response: Response): Promise<void> {
+  response.status(HTTP_CREATED).json(await productLabelsService.createTag(request.body));
 }
 
 export async function getRecipe(request: IdRequest, response: Response): Promise<void> {

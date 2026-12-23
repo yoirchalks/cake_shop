@@ -29,6 +29,8 @@ describe('catalog update schemas', () => {
       priceNis: 100,
     });
     expect(product).toMatchObject({ active: true, allergenOverride: false, overrideAllergens: [], allergenNoteEn: null });
+    expect(product).not.toHaveProperty('categoryId');
+    expect(product.tagIds).toEqual([]);
   });
 
   it('removes duplicate allergens and empty notes', () => {
@@ -36,5 +38,10 @@ describe('catalog update schemas', () => {
       overrideAllergens: ['milk'],
       allergenNoteEn: null,
     });
+  });
+
+  it('removes duplicate tags and leaves omitted tags unchanged on update', () => {
+    expect(productUpdateSchema.parse({ tagIds: ['t1', 't1', 't2'] })).toEqual({ tagIds: ['t1', 't2'] });
+    expect(productUpdateSchema.parse({ categoryId: 'desserts' })).toEqual({ categoryId: 'desserts' });
   });
 });

@@ -128,6 +128,23 @@ model DeliveryStreet {
   updatedAt DateTime @updatedAt
 }
 
+// Seeded categories use fixed ids; "other" is the default for new products.
+model ProductCategory {
+  id        String        @id @default(cuid())
+  nameEn    String        @unique
+  nameHe    String        @unique
+  products  CakeProduct[]
+  createdAt DateTime      @default(now())
+}
+
+model ProductTag {
+  id        String        @id @default(cuid())
+  nameEn    String        @unique
+  nameHe    String        @unique
+  products  CakeProduct[]
+  createdAt DateTime      @default(now())
+}
+
 model CakeProduct {
   id                String             @id @default(cuid())
   slug              String             @unique
@@ -144,10 +161,15 @@ model CakeProduct {
   fixedSize         String
   priceNis          Int
   active            Boolean            @default(true)
+  categoryId        String             @default("other")
+  category          ProductCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  tags              ProductTag[]
   recipe            RecipeIngredient[]
   orderItems        OrderItem[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
+
+  @@index([categoryId])
 }
 
 model Ingredient {

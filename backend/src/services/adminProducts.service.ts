@@ -16,6 +16,15 @@ async function uniqueSlug(nameEn: string): Promise<string> {
   return candidate;
 }
 
+async function assertLabelsExist(categoryId: string | undefined, tagIds: string[] | undefined): Promise<void> {
+  if (categoryId && !(await prisma.productCategory.findUnique({ where: { id: categoryId } }))) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'UNKNOWN_CATEGORY', 'Category not found');
+  }
+  if (tagIds?.length && (await prisma.productTag.count({ where: { id: { in: tagIds } } })) !== tagIds.length) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'UNKNOWN_TAG', 'Tag not found');
+  }
+}
+
 export async function listAll(): Promise<AdminProductDto[]> {
   const products = await prisma.cakeProduct.findMany({ include: PRODUCT_INCLUDE, orderBy: { createdAt: 'asc' } });
   return products.map(toAdminProduct);
@@ -25,10 +34,17 @@ export async function create(input: ProductInput, file: Express.Multer.File | un
   if (!file) {
     throw new ApiError(HTTP_BAD_REQUEST, 'IMAGE_REQUIRED', 'A product image is required');
   }
+  const { tagIds, ...fields } = input;
+  await assertLabelsExist(fields.categoryId, tagIds);
   const imageUrl = await saveProductImage(file);
   try {
     const product = await prisma.cakeProduct.create({
-      data: { ...input, slug: await uniqueSlug(input.nameEn), imageUrl },
+      data: {
+        ...fields,
+        slug: await uniqueSlug(input.nameEn),
+        imageUrl,
+        tags: { connect: tagIds.map((id) => ({ id })) },
+      },
       include: PRODUCT_INCLUDE,
     });
     return toAdminProduct(product);
@@ -47,11 +63,13 @@ export async function update(
   if (!existing) {
     throw new ApiError(HTTP_NOT_FOUND, 'NOT_FOUND', 'Product not found');
   }
+  const { tagIds, ...fields } = input;
+  await assertLabelsExist(fields.categoryId, tagIds);
   const imageUrl = file ? await saveProductImage(file) : undefined;
   try {
     const product = await prisma.cakeProduct.update({
       where: { id },
-      data: { ...input, imageUrl },
+      data: { ...fields, imageUrl, tags: tagIds && { set: tagIds.map((tagId) => ({ id: tagId })) } },
       include: PRODUCT_INCLUDE,
     });
     if (imageUrl) await deleteProductImage(existing.imageUrl);
