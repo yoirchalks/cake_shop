@@ -6,6 +6,26 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <script>
+    // During a deploy, the app's files can be requested from the previous build, which does not
+    // have them. Reload so the new build is picked up. Shares its limits with stale-build-reload.ts.
+    addEventListener('error', function (event) {
+      var target = event.target;
+      if (!(target instanceof HTMLScriptElement) || target.type !== 'module') return;
+      var key = 'stale-build-reloads';
+      var now = Date.now();
+      var recent = [];
+      try {
+        recent = JSON.parse(sessionStorage.getItem(key) || '[]').filter(function (time) {
+          return now - time < 60000;
+        });
+      } catch (error) {}
+      if (recent.length >= 3) return;
+      recent.push(now);
+      sessionStorage.setItem(key, JSON.stringify(recent));
+      setTimeout(function () { location.reload(); }, 1000);
+    }, true);
+  </script>
 </head>
 <body>
   <app-root></app-root>
