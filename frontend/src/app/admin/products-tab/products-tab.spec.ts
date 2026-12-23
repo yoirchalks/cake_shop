@@ -124,6 +124,23 @@ describe('ProductsTab', () => {
     expect(tab['imageError']()).toBe(true);
   });
 
+  it('shows an error instead of sending a product with a fractional price', () => {
+    const { fixture } = render();
+    const tab = fixture.componentInstance;
+    tab['draft'] = {
+      nameEn: 'Cake',
+      nameHe: 'עוגה',
+      descriptionEn: 'a',
+      descriptionHe: 'b',
+      price: 89.9,
+    };
+    tab['onImageSelected'](new File(['x'], 'cake.png', { type: 'image/png' }));
+    tab['addProduct']();
+
+    http.expectNone({ url: URL, method: 'POST' });
+    expect(tab['fieldsError']()).toBe(true);
+  });
+
   it('rejects an allergen note given in only one language', () => {
     const { fixture } = render();
     const tab = fixture.componentInstance;

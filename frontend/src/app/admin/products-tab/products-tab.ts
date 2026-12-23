@@ -90,6 +90,7 @@ export class ProductsTab {
   protected readonly allergenSettings = signal(emptyAllergens());
   protected readonly labelSettings = signal(emptyLabels());
   protected readonly noteError = signal(false);
+  protected readonly fieldsError = signal(false);
   protected readonly loadFailed = signal(false);
   protected readonly imageError = signal(false);
   protected readonly saving = signal(false);
@@ -164,16 +165,14 @@ export class ProductsTab {
     }
     const image = this.image;
     const allergens = normalizeAllergens(this.allergenSettings());
-    this.noteError.set(!allergens);
-    if (
-      !allergens ||
+    const fieldsMissing =
       Object.values(fields).some((value) => !value) ||
-      !image ||
       price === null ||
       !Number.isInteger(price) ||
-      price <= 0 ||
-      this.saving()
-    ) {
+      price <= 0;
+    this.noteError.set(!allergens);
+    this.fieldsError.set(fieldsMissing);
+    if (!allergens || fieldsMissing || !image || this.saving()) {
       this.imageError.set(!image);
       return;
     }

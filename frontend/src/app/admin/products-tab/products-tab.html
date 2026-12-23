@@ -82,6 +82,9 @@
       </div>
 
       <div class="form-actions">
+        @if (fieldsError()) {
+          <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.FIELDS_ERROR' | translate }}</p>
+        }
         @if (saveFailed()) {
           <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.SAVE_ERROR' | translate }}</p>
         }

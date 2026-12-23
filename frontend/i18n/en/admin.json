@@ -63,6 +63,7 @@
     "CATALOG": "Current catalog",
     "DESCRIPTION_EN": "Description (English)",
     "DESCRIPTION_HE": "Description (Hebrew)",
+    "FIELDS_ERROR": "Fill in every name and description, and enter the price as a whole number of NIS.",
     "SAVE_ERROR": "The product could not be saved. Check the fields and try again.",
     "LOAD_ERROR": "Products could not be loaded.",
     "RETRY": "Try again",
