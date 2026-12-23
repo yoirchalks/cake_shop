@@ -1,6 +1,6 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-// Mirrors the backend signup schema so users see these errors before submitting.
+// Mirrors the backend auth schemas so users see these errors before submitting.
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 128;
 export const MAX_NAME_LENGTH = 80;

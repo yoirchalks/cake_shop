@@ -34,6 +34,9 @@
     @if (passwordError) {
       <p id="login-password-error" class="field-error">{{ passwordError | translate }}</p>
     }
+    <p class="forgot-link">
+      <a routerLink="/forgot-password">{{ 'LOGIN.FORGOT_PASSWORD' | translate }}</a>
+    </p>
 
     @if (errorKey(); as key) {
       <p class="form-error" role="alert">{{ key | translate }}</p>

@@ -55,6 +55,22 @@ export class AuthService {
     return this.startSession('signup', input);
   }
 
+  requestPasswordReset(email: string): Observable<void> {
+    return this.http.post<void>(`${AUTH_URL}/forgot-password`, { email });
+  }
+
+  // The server ends every session on reset, so drop the local one too.
+  resetPassword(email: string, code: string, newPassword: string): Observable<void> {
+    return this.http
+      .post<void>(`${AUTH_URL}/reset-password`, { email, code, newPassword }, { withCredentials: true })
+      .pipe(
+        tap(() => {
+          this.token.set(null);
+          this.currentUser.set(null);
+        }),
+      );
+  }
+
   private startSession(path: 'login' | 'signup', body: object): Observable<AuthUser> {
     return this.http
       .post<AuthResponse>(`${AUTH_URL}/${path}`, body, { withCredentials: true })

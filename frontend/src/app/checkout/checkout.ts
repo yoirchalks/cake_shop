@@ -15,7 +15,7 @@ import {
   MAX_EMAIL_LENGTH,
   MAX_NAME_LENGTH,
   PHONE_PATTERN,
-} from '../auth/signup/signup-validators';
+} from '../auth/auth-validators';
 import { FridayInfo } from '../shared/components/friday-info/friday-info';
 import { FulfillmentFields } from '../shared/components/fulfillment-fields/fulfillment-fields';
 import {

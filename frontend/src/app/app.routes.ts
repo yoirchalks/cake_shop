@@ -20,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/signup/signup').then((module) => module.Signup),
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./auth/forgot-password/forgot-password').then((module) => module.ForgotPassword),
+  },
+  {
     path: 'checkout',
     loadComponent: () => import('./checkout/checkout').then((module) => module.Checkout),
   },

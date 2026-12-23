@@ -14,7 +14,7 @@ import {
   passwordComplexity,
   passwordNotPersonal,
   passwordsMatch,
-} from './signup-validators';
+} from '../auth-validators';
 
 type SignupField = 'fullName' | 'email' | 'phone' | 'password' | 'confirmPassword';
 
