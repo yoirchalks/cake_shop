@@ -22,5 +22,6 @@
   "REFERENCE": "Order reference",
   "GUEST_REFERENCE_HINT": "Keep this reference and your email to find your order again.",
   "LOADING": "Loading order…",
-  "LOOKUP_AGAIN": "Look up an order"
+  "LOOKUP_AGAIN": "Look up an order",
+  "OPTIONS_LOAD_FAILED": "Delivery dates and pickup details could not be loaded, so this order can't be changed right now. Refresh the page to try again."
 }

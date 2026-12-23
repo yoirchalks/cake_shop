@@ -19,6 +19,9 @@
     @if (errorKey(); as key) {
       <p class="form-error spaced" role="alert">{{ key | translate }}</p>
     }
+    @if (optionsLoadFailed()) {
+      <p class="form-error spaced" role="alert">{{ 'ORDER.OPTIONS_LOAD_FAILED' | translate }}</p>
+    }
 
     @if (order.paymentStatus === 'approved' && order.status !== 'cancelled') {
       <p class="notice spaced" role="status">{{ 'ORDER.THANK_YOU' | translate }}</p>

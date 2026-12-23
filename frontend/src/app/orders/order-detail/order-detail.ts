@@ -98,6 +98,7 @@ export class OrderDetail {
   protected readonly paymentFailed = signal(false);
   protected readonly paymentConfig = signal<PaymentConfig | null>(null);
   protected readonly paymentLoadFailed = signal(false);
+  protected readonly optionsLoadFailed = signal(false);
   protected readonly editing = signal<Editing>(null);
   protected readonly busy = signal<Busy>(null);
   protected readonly showFulfillmentErrors = signal(false);
@@ -149,7 +150,10 @@ export class OrderDetail {
       streets: this.shop.deliveryStreets(),
     })
       .pipe(
-        catchError(() => of(null)),
+        catchError(() => {
+          this.optionsLoadFailed.set(true);
+          return of(null);
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((options) => this.options.set(options));
