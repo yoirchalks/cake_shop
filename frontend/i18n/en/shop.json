@@ -7,8 +7,6 @@
   "EMPTY": "No cakes are available right now.",
   "IMAGE_ALT": "{{name}}",
   "SIZE": "Size:",
-  "INGREDIENTS_AND_ALLERGENS": "Ingredients and allergens",
-  "INGREDIENTS": "Ingredients",
   "ALLERGENS": "Allergens",
   "NO_ALLERGENS": "None listed",
   "ADD": "Add to cart",
@@ -17,5 +15,14 @@
   "SUBTITLE": "Search by name or filter by size to find the cake for your table.",
   "CATALOG": "Cakes",
   "NO_MATCHES": "No cakes match the search or filters.",
-  "CATEGORY_AND_TAGS": "Category and tags"
+  "CATEGORY_AND_TAGS": "Category and tags",
+  "BACK_TO_SHOP": "← All cakes",
+  "PRODUCT_LOADING": "Loading the cake…",
+  "PRODUCT_NOT_FOUND": "This cake is not available.",
+  "PRODUCT_LOAD_ERROR": "The cake could not be loaded.",
+  "GALLERY_LABEL": "Photos of {{name}}",
+  "GALLERY_POSITION": "Photo {{current}} of {{total}}",
+  "GALLERY_PREVIOUS": "Previous photo",
+  "GALLERY_NEXT": "Next photo",
+  "GALLERY_SHOW": "Show photo {{current}} of {{total}}"
 }

@@ -1,0 +1,59 @@
+<section
+  class="gallery"
+  aria-roledescription="carousel"
+  [attr.aria-label]="'SHOP.GALLERY_LABEL' | translate: { name: name() }"
+  (keydown)="onKeydown($event)"
+>
+  <div #track class="track" tabindex="0" (scroll)="onScroll()">
+    @for (url of images(); track url; let first = $first) {
+      <figure
+        class="slide"
+        aria-roledescription="slide"
+        [attr.aria-label]="
+          'SHOP.GALLERY_POSITION' | translate: { current: $index + 1, total: count() }
+        "
+      >
+        <img
+          [ngSrc]="url"
+          width="960"
+          height="720"
+          [priority]="first"
+          [alt]="'SHOP.IMAGE_ALT' | translate: { name: name() }"
+        />
+      </figure>
+    }
+  </div>
+
+  @if (count() > 1) {
+    <button
+      type="button"
+      class="arrow arrow-previous"
+      [attr.aria-label]="'SHOP.GALLERY_PREVIOUS' | translate"
+      (click)="go(-1)"
+    >
+      <span aria-hidden="true">‹</span>
+    </button>
+    <button
+      type="button"
+      class="arrow arrow-next"
+      [attr.aria-label]="'SHOP.GALLERY_NEXT' | translate"
+      (click)="go(1)"
+    >
+      <span aria-hidden="true">›</span>
+    </button>
+    <div class="dots">
+      @for (url of images(); track url) {
+        <button
+          type="button"
+          class="dot"
+          [class.active]="$index === index()"
+          [attr.aria-current]="$index === index()"
+          [attr.aria-label]="
+            'SHOP.GALLERY_SHOW' | translate: { current: $index + 1, total: count() }
+          "
+          (click)="show($index)"
+        ></button>
+      }
+    </div>
+  }
+</section>

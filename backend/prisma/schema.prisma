@@ -157,7 +157,8 @@ model CakeProduct {
   overrideAllergens Allergen[]         @default([])
   allergenNoteEn    String?
   allergenNoteHe    String?
-  imageUrl          String
+  // Ordered; the first image is the cover.
+  imageUrls         String[]           @default([])
   fixedSize         String
   priceNis          Int
   active            Boolean            @default(true)

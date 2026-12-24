@@ -1,36 +1,32 @@
 import { NgOptimizedImage } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { allergenKey } from '../../shared/allergens';
-import { QuantityStepper } from '../../shared/components/quantity-stepper/quantity-stepper';
 import { injectLocale } from '../../shared/locale';
 import { Product } from '../../shared/models/order';
 import { BilingualPipe } from '../../shared/pipes/bilingual';
-import { CartService } from '../../shared/services/cart.service';
+import { AddToCart } from '../add-to-cart/add-to-cart';
+import { ProductAllergens } from '../product-allergens/product-allergens';
 
 @Component({
   selector: 'app-product-card',
-  imports: [NgOptimizedImage, TranslatePipe, BilingualPipe, QuantityStepper],
+  imports: [
+    NgOptimizedImage,
+    RouterLink,
+    TranslatePipe,
+    BilingualPipe,
+    AddToCart,
+    ProductAllergens,
+  ],
   templateUrl: './product-card.html',
   styleUrl: './product-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductCard {
-  private readonly cart = inject(CartService);
-
   readonly product = input.required<Product>();
   readonly priority = input(false);
 
   protected readonly locale = injectLocale();
-  protected readonly allergenKey = allergenKey;
-  protected readonly quantity = computed(() => this.cart.quantityOf(this.product().id));
   protected readonly name = computed(() => this.product().name[this.locale()]);
-
-  protected add(): void {
-    this.cart.add(this.product());
-  }
-
-  protected setQuantity(quantity: number): void {
-    this.cart.setQuantity(this.product(), quantity);
-  }
+  protected readonly link = computed(() => ['/shop', this.product().slug]);
 }

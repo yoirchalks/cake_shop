@@ -28,10 +28,12 @@ import { PanDiagram } from './pan-diagram/pan-diagram';
 import { CatalogProduct, ProductCarousel } from './product-carousel/product-carousel';
 import { adminErrorKey } from '../../shared/api-error';
 import { OTHER_CATEGORY_ID } from '../../shared/catalog-filter';
+import {
+  MAX_PRODUCT_IMAGES,
+  PRODUCT_IMAGE_TYPES,
+  validProductImages,
+} from './product-images-rules';
 import { findPanSize, PAN_SIZES, panSizeLabel } from '../../shared/pan-sizes';
-
-// Must match the image types the API accepts.
-export const PRODUCT_IMAGE_TYPES = 'image/jpeg,image/png,image/webp,image/avif';
 
 function emptyLabels(): LabelSettings {
   return { categoryId: OTHER_CATEGORY_ID, tagIds: [] };
@@ -70,6 +72,7 @@ export class ProductsTab {
   private readonly fileSelector = viewChild.required(FileSelector);
 
   protected readonly imageTypes = PRODUCT_IMAGE_TYPES;
+  protected readonly maxImages = MAX_PRODUCT_IMAGES;
   protected readonly panSizes = PAN_SIZES;
   protected readonly panId = signal(PAN_SIZES[0].id);
   protected readonly selectedPan = computed(
@@ -100,7 +103,7 @@ export class ProductsTab {
   protected readonly actionErrorKey = signal<string | null>(null);
 
   protected draft = emptyDraft();
-  private image: File | null = null;
+  private images: File[] = [];
 
   constructor() {
     this.loadProducts();
@@ -152,9 +155,9 @@ export class ProductsTab {
     this.panId.set((event.target as HTMLSelectElement).value);
   }
 
-  protected onImageSelected(file: File): void {
-    const valid = PRODUCT_IMAGE_TYPES.split(',').includes(file.type);
-    this.image = valid ? file : null;
+  protected onImagesSelected(files: File[]): void {
+    const valid = validProductImages(files);
+    this.images = valid ? files : [];
     this.imageError.set(!valid);
   }
 
@@ -164,7 +167,7 @@ export class ProductsTab {
     for (const key of Object.keys(fields) as (keyof typeof fields)[]) {
       fields[key] = fields[key].trim();
     }
-    const image = this.image;
+    const images = this.images;
     const allergens = normalizeAllergens(this.allergenSettings());
     const fieldsMissing =
       Object.values(fields).some((value) => !value) ||
@@ -173,8 +176,8 @@ export class ProductsTab {
       price <= 0;
     this.noteError.set(!allergens);
     this.fieldsError.set(fieldsMissing);
-    if (!allergens || fieldsMissing || !image || this.saving()) {
-      this.imageError.set(!image);
+    if (!allergens || fieldsMissing || !images.length || this.saving()) {
+      this.imageError.set(!images.length);
       return;
     }
 
@@ -189,7 +192,7 @@ export class ProductsTab {
           fixedSize: panSizeLabel(this.selectedPan()),
           priceNis: price,
         },
-        image,
+        images,
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -198,7 +201,7 @@ export class ProductsTab {
           this.draft = emptyDraft();
           this.allergenSettings.set(emptyAllergens());
           this.labelSettings.set(emptyLabels());
-          this.image = null;
+          this.images = [];
           this.fileSelector().reset();
           this.addOpen.set(false);
           this.saving.set(false);
@@ -243,11 +246,41 @@ export class ProductsTab {
     );
   }
 
-  protected saveLabels({ product, settings }: { product: AdminProduct; settings: LabelSettings }): void {
+  protected saveLabels({
+    product,
+    settings,
+  }: {
+    product: AdminProduct;
+    settings: LabelSettings;
+  }): void {
     this.runAction(product.id, this.api.update(product.id, settings), (updated) =>
       this.productList.update((products) =>
         products.map((item) => (item.id === updated.id ? updated : item)),
       ),
+    );
+  }
+
+  protected addImages({ product, files }: { product: AdminProduct; files: File[] }): void {
+    this.runAction(product.id, this.api.addImages(product.id, files), (updated) =>
+      this.replaceProduct(updated),
+    );
+  }
+
+  protected setImages({
+    product,
+    imageUrls,
+  }: {
+    product: AdminProduct;
+    imageUrls: string[];
+  }): void {
+    this.runAction(product.id, this.api.setImages(product.id, imageUrls), (updated) =>
+      this.replaceProduct(updated),
+    );
+  }
+
+  private replaceProduct(updated: AdminProduct): void {
+    this.productList.update((products) =>
+      products.map((item) => (item.id === updated.id ? updated : item)),
     );
   }
 

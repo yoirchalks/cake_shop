@@ -45,19 +45,27 @@
         @if (noteError()) {
           <p class="error" role="alert">{{ 'ADMIN.ALLERGENS.NOTE_PAIR_ERROR' | translate }}</p>
         }
-        <app-label-picker [categories]="categories()" [tags]="tags()" [(settings)]="labelSettings" />
+        <app-label-picker
+          [categories]="categories()"
+          [tags]="tags()"
+          [(settings)]="labelSettings"
+        />
       </div>
 
       <div class="form-column">
         <app-file-selector
           [label]="'ADMIN.PRODUCTS.IMAGE_URL' | translate"
-          name="image"
+          name="images"
           [accept]="imageTypes"
           [required]="true"
-          (fileSelected)="onImageSelected($event)"
+          [multiple]="true"
+          (filesSelected)="onImagesSelected($event)"
         />
+        <p class="hint">{{ 'ADMIN.PRODUCTS.IMAGES_HINT' | translate: { max: maxImages } }}</p>
         @if (imageError()) {
-          <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.IMAGE_ERROR' | translate }}</p>
+          <p class="error" role="alert">
+            {{ 'ADMIN.PRODUCTS.IMAGE_ERROR' | translate: { max: maxImages } }}
+          </p>
         }
         <div class="field-row">
           <label>
@@ -124,6 +132,8 @@
     (remove)="deleteProduct($event)"
     (saveAllergens)="saveAllergens($event)"
     (saveLabels)="saveLabels($event)"
+    (addImages)="addImages($event)"
+    (setImages)="setImages($event)"
   />
   @if (!products().length && !loadFailed()) {
     <p class="hint">{{ 'ADMIN.PRODUCTS.EMPTY' | translate }}</p>

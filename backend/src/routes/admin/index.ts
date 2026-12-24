@@ -2,7 +2,7 @@ import { Router } from 'express';
 import * as adminController from '../../controllers/admin.controller.js';
 import { requireAuth } from '../../middleware/auth.js';
 import { requireAdmin } from '../../middleware/requireAdmin.js';
-import { productImageUpload } from '../../middleware/upload.js';
+import { multipartFieldsOnly, productImagesUpload } from '../../middleware/upload.js';
 import { validateBody, validateMultipartPayload } from '../../middleware/validate.js';
 import {
   deliveryStreetInputSchema,
@@ -10,6 +10,7 @@ import {
   ingredientInputSchema,
   ingredientUpdateSchema,
   productActiveSchema,
+  productImagesSchema,
   productInputSchema,
   productLabelInputSchema,
   productUpdateSchema,
@@ -20,10 +21,12 @@ import { updateOrderStatusSchema } from '../../vals/order.js';
 const router = Router();
 router.use(requireAuth, requireAdmin);
 
-// Multipart: an `image` file plus a JSON `payload` field.
+// Multipart: `images` files plus a JSON `payload` field.
 router.get('/products', adminController.listProducts);
-router.post('/products', productImageUpload, validateMultipartPayload(productInputSchema), adminController.createProduct);
-router.put('/products/:id', productImageUpload, validateMultipartPayload(productUpdateSchema), adminController.updateProduct);
+router.post('/products', productImagesUpload, validateMultipartPayload(productInputSchema), adminController.createProduct);
+router.put('/products/:id', multipartFieldsOnly, validateMultipartPayload(productUpdateSchema), adminController.updateProduct);
+router.post('/products/:id/images', productImagesUpload, adminController.addProductImages);
+router.put('/products/:id/images', validateBody(productImagesSchema), adminController.setProductImages);
 router.patch('/products/:id/active', validateBody(productActiveSchema), adminController.setProductActive);
 router.delete('/products/:id', adminController.deleteProduct);
 router.get('/products/:id/recipe', adminController.getRecipe);

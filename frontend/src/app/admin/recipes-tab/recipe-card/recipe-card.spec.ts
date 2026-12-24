@@ -21,6 +21,7 @@ const product: AdminProduct = {
   allergens: [],
   allergenNote: null,
   imageUrl: '/img.png',
+  imageUrls: ['/img.png'],
   fixedSize: 'Ø24×6 cm',
   priceNis: 200,
   category: { id: 'other', name: { en: 'Other', he: 'אחר' } },

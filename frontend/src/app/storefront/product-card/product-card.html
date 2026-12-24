@@ -1,14 +1,18 @@
 <article class="card">
-  <img
-    [ngSrc]="product().imageUrl"
-    width="480"
-    height="360"
-    [priority]="priority()"
-    [alt]="'SHOP.IMAGE_ALT' | translate: { name: name() }"
-  />
+  <a class="image-link" [routerLink]="link()" tabindex="-1" aria-hidden="true">
+    <img
+      [ngSrc]="product().imageUrl"
+      width="480"
+      height="360"
+      [priority]="priority()"
+      [alt]="'SHOP.IMAGE_ALT' | translate: { name: name() }"
+    />
+  </a>
   <div class="body">
     <header>
-      <h3>{{ name() }}</h3>
+      <h3>
+        <a [routerLink]="link()">{{ name() }}</a>
+      </h3>
       <p class="price">₪{{ product().priceNis }}</p>
     </header>
     <ul class="labels" [attr.aria-label]="'SHOP.CATEGORY_AND_TAGS' | translate">
@@ -23,43 +27,12 @@
     <p class="description">{{ product().description | bilingual: locale() }}</p>
 
     <details>
-      <summary>{{ 'SHOP.INGREDIENTS_AND_ALLERGENS' | translate }}</summary>
-      @if (product().ingredients.en) {
-        <p>
-          <strong>{{ 'SHOP.INGREDIENTS' | translate }}:</strong>
-          {{ product().ingredients | bilingual: locale() }}
-        </p>
-      }
-      <p>
-        <strong>{{ 'SHOP.ALLERGENS' | translate }}:</strong>
-        @for (allergen of product().allergens; track allergen; let last = $last) {
-          {{ allergenKey(allergen) | translate }}{{ last ? '' : ', ' }}
-        } @empty {
-          {{ 'SHOP.NO_ALLERGENS' | translate }}
-        }
-      </p>
-      @if (product().allergenNote; as note) {
-        <p>{{ note | bilingual: locale() }}</p>
-      }
+      <summary>{{ 'SHOP.ALLERGENS' | translate }}</summary>
+      <app-product-allergens class="allergens" [product]="product()" />
     </details>
 
     <div class="actions">
-      @if (quantity() > 0) {
-        <app-quantity-stepper
-          [quantity]="quantity()"
-          [itemName]="name()"
-          (quantityChange)="setQuantity($event)"
-        />
-      } @else {
-        <button
-          type="button"
-          class="add"
-          [attr.aria-label]="'SHOP.ADD_LABEL' | translate: { name: name() }"
-          (click)="add()"
-        >
-          {{ 'SHOP.ADD' | translate }}
-        </button>
-      }
+      <app-add-to-cart [product]="product()" />
     </div>
   </div>
 </article>

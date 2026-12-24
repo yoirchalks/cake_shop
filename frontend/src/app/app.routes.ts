@@ -12,6 +12,11 @@ export const routes: Routes = [
     loadComponent: () => import('./storefront/storefront').then((module) => module.Storefront),
   },
   {
+    path: 'shop/:slug',
+    loadComponent: () =>
+      import('./storefront/product-page/product-page').then((module) => module.ProductPage),
+  },
+  {
     path: 'login',
     loadComponent: () => import('./auth/login/login').then((module) => module.Login),
   },

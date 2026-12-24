@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '../../shared/api';
 import { Allergen } from '../../shared/allergens';
-import { withApiHost } from '../../shared/image-url';
+import { withImageHosts, withoutApiHost } from '../../shared/image-url';
 import { BilingualText, ProductLabel } from '../../shared/models/order';
 
 export type { BilingualText, ProductLabel };
@@ -26,6 +26,7 @@ export interface AdminProduct {
   allergens: Allergen[];
   allergenNote: BilingualText | null;
   imageUrl: string;
+  imageUrls: string[];
   fixedSize: string;
   priceNis: number;
   category: ProductLabel;
@@ -58,10 +59,6 @@ export interface ProductPayload extends AllergenSettings, LabelSettings {
   priceNis: number;
 }
 
-function withImageHost(product: AdminProduct): AdminProduct {
-  return { ...product, imageUrl: withApiHost(product.imageUrl) };
-}
-
 @Injectable({
   providedIn: 'root',
 })
@@ -71,14 +68,16 @@ export class AdminProductsService {
   list(): Observable<AdminProduct[]> {
     return this.http
       .get<AdminProduct[]>(API_URL)
-      .pipe(map((products) => products.map(withImageHost)));
+      .pipe(map((products) => products.map(withImageHosts)));
   }
 
-  create(payload: ProductPayload, image: File): Observable<AdminProduct> {
+  create(payload: ProductPayload, images: File[]): Observable<AdminProduct> {
     const body = new FormData();
     body.append('payload', JSON.stringify(payload));
-    body.append('image', image);
-    return this.http.post<AdminProduct>(API_URL, body).pipe(map(withImageHost));
+    for (const image of images) {
+      body.append('images', image);
+    }
+    return this.http.post<AdminProduct>(API_URL, body).pipe(map(withImageHosts));
   }
 
   update(
@@ -89,13 +88,32 @@ export class AdminProductsService {
     body.append('payload', JSON.stringify(changes));
     return this.http
       .put<AdminProduct>(`${API_URL}/${encodeURIComponent(id)}`, body)
-      .pipe(map(withImageHost));
+      .pipe(map(withImageHosts));
+  }
+
+  addImages(id: string, images: File[]): Observable<AdminProduct> {
+    const body = new FormData();
+    for (const image of images) {
+      body.append('images', image);
+    }
+    return this.http
+      .post<AdminProduct>(`${API_URL}/${encodeURIComponent(id)}/images`, body)
+      .pipe(map(withImageHosts));
+  }
+
+  // The first URL becomes the cover; images left out are deleted.
+  setImages(id: string, imageUrls: string[]): Observable<AdminProduct> {
+    return this.http
+      .put<AdminProduct>(`${API_URL}/${encodeURIComponent(id)}/images`, {
+        imageUrls: imageUrls.map(withoutApiHost),
+      })
+      .pipe(map(withImageHosts));
   }
 
   setActive(id: string, active: boolean): Observable<AdminProduct> {
     return this.http
       .patch<AdminProduct>(`${API_URL}/${encodeURIComponent(id)}/active`, { active })
-      .pipe(map(withImageHost));
+      .pipe(map(withImageHosts));
   }
 
   remove(id: string): Observable<void> {

@@ -1,0 +1,16 @@
+@if (quantity() > 0) {
+  <app-quantity-stepper
+    [quantity]="quantity()"
+    [itemName]="name()"
+    (quantityChange)="setQuantity($event)"
+  />
+} @else {
+  <button
+    type="button"
+    class="add"
+    [attr.aria-label]="'SHOP.ADD_LABEL' | translate: { name: name() }"
+    (click)="add()"
+  >
+    {{ 'SHOP.ADD' | translate }}
+  </button>
+}

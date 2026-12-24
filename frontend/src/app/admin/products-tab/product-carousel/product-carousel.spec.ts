@@ -26,6 +26,7 @@ function product(
     allergenOverride: false,
     overrideAllergens: [],
     imageUrl: `/img/${id}.png`,
+    imageUrls: [`/img/${id}.png`],
     fixedSize: pan ? panSizeLabel(pan) : '18 cm',
     priceNis,
     category,

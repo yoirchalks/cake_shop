@@ -55,8 +55,8 @@
       "ADD_TITLE": "Add a product",
       "NAME_EN": "English name",
       "NAME_HE": "Hebrew name",
-      "IMAGE_URL": "Product image",
-      "IMAGE_ERROR": "Please select a JPEG, PNG, WebP or AVIF image.",
+      "IMAGE_URL": "Product images",
+      "IMAGE_ERROR": "Choose 1 to {{max}} JPEG, PNG, WebP or AVIF images.",
       "SIZE": "Pan size",
       "PRICE": "Price (NIS)",
       "ADD_BUTTON": "Add product",
@@ -95,7 +95,21 @@
       "NO_MATCHES": "No products match the search or filters.",
       "POSITION": "{{current}} of {{total}}",
       "SHOW_PRODUCT": "Show {{name}}",
-      "DESCRIPTION": "Description"
+      "DESCRIPTION": "Description",
+      "IMAGES_HINT": "Choose up to {{max}} images. The first one is the cover.",
+      "INGREDIENTS": "Ingredients (admin only)",
+      "NO_INGREDIENTS": "No recipe yet.",
+      "IMAGES": {
+        "TITLE": "Images",
+        "COVER": "Cover",
+        "MAKE_COVER": "Make cover",
+        "MAKE_COVER_LABEL": "Make image {{position}} the cover of {{name}}",
+        "REMOVE": "Remove",
+        "REMOVE_LABEL": "Remove image {{position}} of {{name}}",
+        "ADD": "Add images",
+        "FULL": "This product has the maximum of {{max}} images.",
+        "ADD_ERROR": "Choose up to {{count}} more JPEG, PNG, WebP or AVIF images."
+      }
     },
     "RECIPES": {
       "EYEBROW": "Production",
@@ -333,7 +347,9 @@
       "IN_USE": "This is still used by existing orders or records, so it cannot be deleted. You can deactivate it instead.",
       "INGREDIENT_IN_USE": "This ingredient is used in a recipe. Remove it from every recipe first.",
       "INGREDIENT_NOT_FOUND": "One of the ingredients no longer exists. Reload the page and try again.",
-      "NOT_FOUND": "This item no longer exists. Reload the page."
+      "NOT_FOUND": "This item no longer exists. Reload the page.",
+      "TOO_MANY_IMAGES": "A product can have at most 8 images.",
+      "UNKNOWN_IMAGE": "The product's images changed. Reload the page and try again."
     }
   },
   "APP": {
@@ -419,7 +435,8 @@
   },
   "FILE_SELECTOR": {
     "CHOOSE": "Choose file",
-    "NO_FILE": "No file chosen"
+    "NO_FILE": "No file chosen",
+    "FILE_COUNT": "{{count}} files chosen"
   },
   "FORGOT_PASSWORD": {
     "EYEBROW": "Account recovery",
@@ -647,8 +664,6 @@
     "EMPTY": "No cakes are available right now.",
     "IMAGE_ALT": "{{name}}",
     "SIZE": "Size:",
-    "INGREDIENTS_AND_ALLERGENS": "Ingredients and allergens",
-    "INGREDIENTS": "Ingredients",
     "ALLERGENS": "Allergens",
     "NO_ALLERGENS": "None listed",
     "ADD": "Add to cart",
@@ -657,7 +672,16 @@
     "SUBTITLE": "Search by name or filter by size to find the cake for your table.",
     "CATALOG": "Cakes",
     "NO_MATCHES": "No cakes match the search or filters.",
-    "CATEGORY_AND_TAGS": "Category and tags"
+    "CATEGORY_AND_TAGS": "Category and tags",
+    "BACK_TO_SHOP": "← All cakes",
+    "PRODUCT_LOADING": "Loading the cake…",
+    "PRODUCT_NOT_FOUND": "This cake is not available.",
+    "PRODUCT_LOAD_ERROR": "The cake could not be loaded.",
+    "GALLERY_LABEL": "Photos of {{name}}",
+    "GALLERY_POSITION": "Photo {{current}} of {{total}}",
+    "GALLERY_PREVIOUS": "Previous photo",
+    "GALLERY_NEXT": "Next photo",
+    "GALLERY_SHOW": "Show photo {{current}} of {{total}}"
   },
   "SIGNUP": {
     "EYEBROW": "Join us",

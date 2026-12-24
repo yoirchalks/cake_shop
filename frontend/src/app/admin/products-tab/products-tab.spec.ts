@@ -29,6 +29,7 @@ const cake: AdminProduct = {
   allergenOverride: false,
   overrideAllergens: [],
   imageUrl: '/uploads/cake.png',
+  imageUrls: ['/uploads/cake.png'],
   fixedSize: '25×11×7 cm',
   priceNis: 150,
   category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
@@ -89,7 +90,10 @@ describe('ProductsTab', () => {
       descriptionHe: 'טרייה',
       price: 200,
     };
-    tab['onImageSelected'](new File(['x'], 'berry.png', { type: 'image/png' }));
+    tab['onImagesSelected']([
+      new File(['x'], 'berry.png', { type: 'image/png' }),
+      new File(['y'], 'slice.webp', { type: 'image/webp' }),
+    ]);
     tab['addProduct']();
 
     const request = http.expectOne({ url: URL, method: 'POST' });
@@ -102,7 +106,10 @@ describe('ProductsTab', () => {
     expect(payload.allergenNoteEn).toBeNull();
     expect(payload.categoryId).toBe('other');
     expect(payload.tagIds).toEqual([]);
-    expect((body.get('image') as File).name).toBe('berry.png');
+    expect((body.getAll('images') as File[]).map((file) => file.name)).toEqual([
+      'berry.png',
+      'slice.webp',
+    ]);
 
     request.flush({ ...cake, id: 'p2', name: { en: 'Berry Cake', he: 'עוגת פירות' } });
     fixture.detectChanges();
@@ -125,6 +132,17 @@ describe('ProductsTab', () => {
     expect(tab['imageError']()).toBe(true);
   });
 
+  it('rejects more images than a product can hold', () => {
+    const { fixture } = render();
+    const tab = fixture.componentInstance;
+    const files = Array.from(
+      { length: 9 },
+      (_, index) => new File(['x'], `cake-${index}.png`, { type: 'image/png' }),
+    );
+    tab['onImagesSelected'](files);
+    expect(tab['imageError']()).toBe(true);
+  });
+
   it('shows an error instead of sending a product with a fractional price', () => {
     const { fixture } = render();
     const tab = fixture.componentInstance;
@@ -135,7 +153,7 @@ describe('ProductsTab', () => {
       descriptionHe: 'b',
       price: 89.9,
     };
-    tab['onImageSelected'](new File(['x'], 'cake.png', { type: 'image/png' }));
+    tab['onImagesSelected']([new File(['x'], 'cake.png', { type: 'image/png' })]);
     tab['addProduct']();
 
     http.expectNone({ url: URL, method: 'POST' });
@@ -152,7 +170,7 @@ describe('ProductsTab', () => {
       descriptionHe: 'b',
       price: 100,
     };
-    tab['onImageSelected'](new File(['x'], 'cake.png', { type: 'image/png' }));
+    tab['onImagesSelected']([new File(['x'], 'cake.png', { type: 'image/png' })]);
     tab['allergenSettings'].update((settings) => ({
       ...settings,
       allergenNoteEn: 'May contain nuts',

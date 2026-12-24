@@ -13,7 +13,26 @@
   box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
 }
 
+.image-link {
+  display: block;
+}
+
+h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h3 a:hover {
+  text-decoration: underline;
+}
+
+h3 a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 img {
+  display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
@@ -77,9 +96,8 @@ details {
   color: var(--color-text-muted);
 }
 
-details p {
-  margin: 0.4rem 0 0;
-  font-size: 0.9rem;
+.allergens {
+  margin-block-start: 0.4rem;
 }
 
 summary {
@@ -98,26 +116,4 @@ summary:focus-visible {
   justify-content: flex-end;
   margin-block-start: auto;
   padding-block-start: 0.5rem;
-}
-
-.add {
-  min-height: 2.75rem;
-  padding-inline: 1.25rem;
-  border: 1px solid var(--color-primary);
-  border-radius: 999px;
-  background: var(--color-primary);
-  color: var(--color-surface);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.add:hover {
-  border-color: var(--color-primary-hover);
-  background: var(--color-primary-hover);
-}
-
-.add:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
 }

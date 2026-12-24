@@ -42,10 +42,11 @@ export interface Product {
   slug: string;
   name: BilingualText;
   description: BilingualText;
-  ingredients: BilingualText;
   allergens: Allergen[];
   allergenNote: BilingualText | null;
+  // The cover, which is also imageUrls[0].
   imageUrl: string;
+  imageUrls: string[];
   fixedSize: string;
   priceNis: number;
   featured: boolean;

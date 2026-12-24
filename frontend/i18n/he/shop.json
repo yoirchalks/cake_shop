@@ -7,8 +7,6 @@
   "EMPTY": "אין עוגות זמינות כרגע.",
   "IMAGE_ALT": "{{name}}",
   "SIZE": "גודל:",
-  "INGREDIENTS_AND_ALLERGENS": "רכיבים ואלרגנים",
-  "INGREDIENTS": "רכיבים",
   "ALLERGENS": "אלרגנים",
   "NO_ALLERGENS": "לא צוינו",
   "ADD": "הוספה לעגלה",
@@ -17,5 +15,14 @@
   "SUBTITLE": "חפשו לפי שם או סננו לפי גודל כדי למצוא את העוגה לשולחן שלכם.",
   "CATALOG": "עוגות",
   "NO_MATCHES": "אין עוגות שמתאימות לחיפוש או לסינון.",
-  "CATEGORY_AND_TAGS": "קטגוריה ותגיות"
+  "CATEGORY_AND_TAGS": "קטגוריה ותגיות",
+  "BACK_TO_SHOP": "→ כל העוגות",
+  "PRODUCT_LOADING": "טוען את העוגה…",
+  "PRODUCT_NOT_FOUND": "העוגה הזו אינה זמינה.",
+  "PRODUCT_LOAD_ERROR": "לא ניתן היה לטעון את העוגה.",
+  "GALLERY_LABEL": "תמונות של {{name}}",
+  "GALLERY_POSITION": "תמונה {{current}} מתוך {{total}}",
+  "GALLERY_PREVIOUS": "התמונה הקודמת",
+  "GALLERY_NEXT": "התמונה הבאה",
+  "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}"
 }

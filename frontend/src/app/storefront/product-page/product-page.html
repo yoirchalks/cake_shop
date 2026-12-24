@@ -1,0 +1,45 @@
+<main>
+  <nav class="top-links">
+    <a routerLink="/shop">{{ 'SHOP.BACK_TO_SHOP' | translate }}</a>
+    @if (cart.count() > 0) {
+      <a class="checkout-link" routerLink="/checkout">
+        {{ 'SHOP.GO_TO_CHECKOUT' | translate: { count: cart.count(), total: cart.subtotalNis() } }}
+      </a>
+    }
+  </nav>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="status-message" role="status">{{ 'SHOP.PRODUCT_LOADING' | translate }}</p>
+    }
+    @case ('not-found') {
+      <p class="status-message" role="alert">{{ 'SHOP.PRODUCT_NOT_FOUND' | translate }}</p>
+    }
+    @case ('error') {
+      <div class="status-message" role="alert">
+        <p>{{ 'SHOP.PRODUCT_LOAD_ERROR' | translate }}</p>
+        <button type="button" class="retry" (click)="load()">
+          {{ 'SHOP.RETRY' | translate }}
+        </button>
+      </div>
+    }
+    @default {
+      @if (product(); as product) {
+        <article class="product">
+          <app-image-gallery [images]="product.imageUrls" [name]="name()" />
+          <div class="details">
+            <p class="eyebrow">{{ product.category.name | bilingual: locale() }}</p>
+            <h1>{{ name() }}</h1>
+            <p class="price">₪{{ product.priceNis }}</p>
+            <p class="size">
+              {{ 'SHOP.SIZE' | translate }} <span dir="ltr">{{ product.fixedSize }}</span>
+            </p>
+            <p class="description">{{ product.description | bilingual: locale() }}</p>
+            <app-product-allergens [product]="product" />
+            <app-add-to-cart class="add" [product]="product" />
+          </div>
+        </article>
+      }
+    }
+  }
+</main>

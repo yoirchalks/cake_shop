@@ -29,22 +29,19 @@ function recipeAllergens(product: ProductWithRecipe) {
 }
 
 export function toProduct(product: ProductWithRecipe): ProductDto {
-  const ingredients = product.recipe.map((line) => line.ingredient);
+  const imageUrls = product.imageUrls.map(publicImageUrl);
   return {
     id: product.id,
     slug: product.slug,
     name: { en: product.nameEn, he: product.nameHe },
     description: { en: product.descriptionEn, he: product.descriptionHe },
-    ingredients: {
-      en: ingredients.map((ingredient) => ingredient.nameEn).join(', '),
-      he: ingredients.map((ingredient) => ingredient.nameHe).join(', '),
-    },
     allergens: effectiveAllergens(product, recipeAllergens(product)),
     allergenNote:
       product.allergenNoteEn && product.allergenNoteHe
         ? { en: product.allergenNoteEn, he: product.allergenNoteHe }
         : null,
-    imageUrl: publicImageUrl(product.imageUrl),
+    imageUrl: imageUrls[0] ?? '',
+    imageUrls,
     fixedSize: product.fixedSize,
     priceNis: product.priceNis,
     featured: product.featured,
@@ -54,8 +51,13 @@ export function toProduct(product: ProductWithRecipe): ProductDto {
 }
 
 export function toAdminProduct(product: ProductWithRecipe): AdminProductDto {
+  const ingredients = product.recipe.map((line) => line.ingredient);
   return {
     ...toProduct(product),
+    ingredients: {
+      en: ingredients.map((ingredient) => ingredient.nameEn).join(', '),
+      he: ingredients.map((ingredient) => ingredient.nameHe).join(', '),
+    },
     active: product.active,
     deducedAllergens: recipeAllergens(product),
     allergenOverride: product.allergenOverride,

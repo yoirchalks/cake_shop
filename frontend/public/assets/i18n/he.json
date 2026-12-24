@@ -55,8 +55,8 @@
       "ADD_TITLE": "הוספת מוצר",
       "NAME_EN": "שם באנגלית",
       "NAME_HE": "שם בעברית",
-      "IMAGE_URL": "תמונת המוצר",
-      "IMAGE_ERROR": "נא לבחור תמונה מסוג JPEG‏, PNG‏, WebP או AVIF.",
+      "IMAGE_URL": "תמונות המוצר",
+      "IMAGE_ERROR": "יש לבחור בין 1 ל־{{max}} תמונות מסוג JPEG‏, PNG‏, WebP או AVIF.",
       "SIZE": "גודל תבנית",
       "PRICE": "מחיר (ש״ח)",
       "ADD_BUTTON": "הוספת מוצר",
@@ -95,7 +95,21 @@
       "NO_MATCHES": "אין מוצרים התואמים לחיפוש או לסינון.",
       "POSITION": "{{current}} מתוך {{total}}",
       "SHOW_PRODUCT": "הצגת {{name}}",
-      "DESCRIPTION": "תיאור"
+      "DESCRIPTION": "תיאור",
+      "IMAGES_HINT": "ניתן לבחור עד {{max}} תמונות. הראשונה היא תמונת השער.",
+      "INGREDIENTS": "רכיבים (למנהלים בלבד)",
+      "NO_INGREDIENTS": "עדיין אין מתכון.",
+      "IMAGES": {
+        "TITLE": "תמונות",
+        "COVER": "תמונת שער",
+        "MAKE_COVER": "קביעה כתמונת שער",
+        "MAKE_COVER_LABEL": "קביעת תמונה {{position}} כתמונת השער של {{name}}",
+        "REMOVE": "הסרה",
+        "REMOVE_LABEL": "הסרת תמונה {{position}} של {{name}}",
+        "ADD": "הוספת תמונות",
+        "FULL": "למוצר זה כבר יש את המספר המרבי של {{max}} תמונות.",
+        "ADD_ERROR": "ניתן להוסיף עד {{count}} תמונות נוספות מסוג JPEG‏, PNG‏, WebP או AVIF."
+      }
     },
     "RECIPES": {
       "EYEBROW": "ייצור",
@@ -333,7 +347,9 @@
       "IN_USE": "הפריט עדיין בשימוש בהזמנות או ברשומות קיימות ולכן לא ניתן למחוק אותו. אפשר להשבית אותו במקום.",
       "INGREDIENT_IN_USE": "הרכיב הזה משמש במתכון. יש להסיר אותו מכל המתכונים קודם.",
       "INGREDIENT_NOT_FOUND": "אחד הרכיבים כבר לא קיים. יש לרענן את הדף ולנסות שוב.",
-      "NOT_FOUND": "הפריט הזה כבר לא קיים. יש לרענן את הדף."
+      "NOT_FOUND": "הפריט הזה כבר לא קיים. יש לרענן את הדף.",
+      "TOO_MANY_IMAGES": "למוצר יכולות להיות לכל היותר 8 תמונות.",
+      "UNKNOWN_IMAGE": "תמונות המוצר השתנו. טענו מחדש את הדף ונסו שוב."
     }
   },
   "APP": {
@@ -419,7 +435,8 @@
   },
   "FILE_SELECTOR": {
     "CHOOSE": "בחירת קובץ",
-    "NO_FILE": "לא נבחר קובץ"
+    "NO_FILE": "לא נבחר קובץ",
+    "FILE_COUNT": "נבחרו {{count}} קבצים"
   },
   "FORGOT_PASSWORD": {
     "EYEBROW": "שחזור חשבון",
@@ -647,8 +664,6 @@
     "EMPTY": "אין עוגות זמינות כרגע.",
     "IMAGE_ALT": "{{name}}",
     "SIZE": "גודל:",
-    "INGREDIENTS_AND_ALLERGENS": "רכיבים ואלרגנים",
-    "INGREDIENTS": "רכיבים",
     "ALLERGENS": "אלרגנים",
     "NO_ALLERGENS": "לא צוינו",
     "ADD": "הוספה לעגלה",
@@ -657,7 +672,16 @@
     "SUBTITLE": "חפשו לפי שם או סננו לפי גודל כדי למצוא את העוגה לשולחן שלכם.",
     "CATALOG": "עוגות",
     "NO_MATCHES": "אין עוגות שמתאימות לחיפוש או לסינון.",
-    "CATEGORY_AND_TAGS": "קטגוריה ותגיות"
+    "CATEGORY_AND_TAGS": "קטגוריה ותגיות",
+    "BACK_TO_SHOP": "→ כל העוגות",
+    "PRODUCT_LOADING": "טוען את העוגה…",
+    "PRODUCT_NOT_FOUND": "העוגה הזו אינה זמינה.",
+    "PRODUCT_LOAD_ERROR": "לא ניתן היה לטעון את העוגה.",
+    "GALLERY_LABEL": "תמונות של {{name}}",
+    "GALLERY_POSITION": "תמונה {{current}} מתוך {{total}}",
+    "GALLERY_PREVIOUS": "התמונה הקודמת",
+    "GALLERY_NEXT": "התמונה הבאה",
+    "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}"
   },
   "SIGNUP": {
     "EYEBROW": "הצטרפו אלינו",

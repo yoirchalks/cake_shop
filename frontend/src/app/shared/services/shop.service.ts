@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { API_BASE_URL } from '../api';
-import { withApiHost } from '../image-url';
+import { withImageHosts } from '../image-url';
 import {
   DeliveryStreet,
   FridayDetails,
@@ -20,11 +20,13 @@ export class ShopService {
   products(): Observable<Product[]> {
     return this.http
       .get<Product[]>(`${API_BASE_URL}/products`)
-      .pipe(
-        map((products) =>
-          products.map((product) => ({ ...product, imageUrl: withApiHost(product.imageUrl) })),
-        ),
-      );
+      .pipe(map((products) => products.map(withImageHosts)));
+  }
+
+  product(slug: string): Observable<Product> {
+    return this.http
+      .get<Product>(`${API_BASE_URL}/products/${encodeURIComponent(slug)}`)
+      .pipe(map(withImageHosts));
   }
 
   fridays(): Observable<FridayDetails[]> {

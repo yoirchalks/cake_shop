@@ -107,6 +107,24 @@
               <p dir="auto">{{ product.description.en }}</p>
               <p dir="auto" lang="he">{{ product.description.he }}</p>
             </dd>
+            <dt>{{ 'ADMIN.PRODUCTS.INGREDIENTS' | translate }}</dt>
+            <dd>
+              @if (product.ingredients.en) {
+                <p dir="auto">{{ product.ingredients.en }}</p>
+                <p dir="auto" lang="he">{{ product.ingredients.he }}</p>
+              } @else {
+                <span class="none">{{ 'ADMIN.PRODUCTS.NO_INGREDIENTS' | translate }}</span>
+              }
+            </dd>
+            <dt>{{ 'ADMIN.PRODUCTS.IMAGES.TITLE' | translate }}</dt>
+            <dd>
+              <app-product-images
+                [product]="product"
+                [busy]="busyId() === product.id"
+                (add)="addImages.emit({ product, files: $event })"
+                (reorder)="setImages.emit({ product, imageUrls: $event })"
+              />
+            </dd>
             <dt>
               {{ 'ADMIN.ALLERGENS.TITLE' | translate }}
               <span class="source">

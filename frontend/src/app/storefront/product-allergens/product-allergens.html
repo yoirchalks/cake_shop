@@ -1,0 +1,11 @@
+<p>
+  <strong>{{ 'SHOP.ALLERGENS' | translate }}:</strong>
+  @for (allergen of product().allergens; track allergen; let last = $last) {
+    {{ allergenKey(allergen) | translate }}{{ last ? '' : ', ' }}
+  } @empty {
+    {{ 'SHOP.NO_ALLERGENS' | translate }}
+  }
+</p>
+@if (product().allergenNote; as note) {
+  <p>{{ note | bilingual: locale() }}</p>
+}

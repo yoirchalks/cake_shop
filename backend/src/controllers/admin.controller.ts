@@ -12,16 +12,28 @@ import { adminOrderFilterSchema, productionQuerySchema } from '../vals/order.js'
 
 type IdRequest = Request<{ id: string }>;
 
+function uploadedFiles(request: Request): Express.Multer.File[] {
+  return Array.isArray(request.files) ? request.files : [];
+}
+
 export async function listProducts(_request: Request, response: Response): Promise<void> {
   response.status(HTTP_OK).json(await adminProductsService.listAll());
 }
 
 export async function createProduct(request: Request, response: Response): Promise<void> {
-  response.status(HTTP_CREATED).json(await adminProductsService.create(request.body, request.file));
+  response.status(HTTP_CREATED).json(await adminProductsService.create(request.body, uploadedFiles(request)));
 }
 
 export async function updateProduct(request: IdRequest, response: Response): Promise<void> {
-  response.status(HTTP_OK).json(await adminProductsService.update(request.params.id, request.body, request.file));
+  response.status(HTTP_OK).json(await adminProductsService.update(request.params.id, request.body));
+}
+
+export async function addProductImages(request: IdRequest, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await adminProductsService.addImages(request.params.id, uploadedFiles(request)));
+}
+
+export async function setProductImages(request: IdRequest, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await adminProductsService.setImages(request.params.id, request.body.imageUrls));
 }
 
 export async function setProductActive(request: IdRequest, response: Response): Promise<void> {

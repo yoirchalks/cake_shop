@@ -8,11 +8,16 @@
       type="file"
       [accept]="accept()"
       [required]="required()"
+      [multiple]="multiple()"
       (change)="onChange($event)"
     />
     <span class="picker-button" aria-hidden="true">{{ 'FILE_SELECTOR.CHOOSE' | translate }}</span>
     <span class="file-name" [class.empty]="!fileName()" aria-hidden="true">
-      {{ fileName() || ('FILE_SELECTOR.NO_FILE' | translate) }}
+      @if (fileCount() > 1) {
+        {{ 'FILE_SELECTOR.FILE_COUNT' | translate: { count: fileCount() } }}
+      } @else {
+        {{ fileName() || ('FILE_SELECTOR.NO_FILE' | translate) }}
+      }
     </span>
   </span>
 </label>

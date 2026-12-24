@@ -1,0 +1,55 @@
+<div class="images">
+  <ul class="thumbs">
+    @for (url of product().imageUrls; track url; let first = $first; let count = $count) {
+      <li>
+        <img [src]="url" alt="" width="160" height="120" />
+        @if (first) {
+          <span class="cover">{{ 'ADMIN.PRODUCTS.IMAGES.COVER' | translate }}</span>
+        } @else {
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="busy()"
+            [attr.aria-label]="
+              'ADMIN.PRODUCTS.IMAGES.MAKE_COVER_LABEL'
+                | translate: { position: $index + 1, name: product().name.en }
+            "
+            (click)="makeCover(url)"
+          >
+            {{ 'ADMIN.PRODUCTS.IMAGES.MAKE_COVER' | translate }}
+          </button>
+        }
+        @if (count > 1) {
+          <button
+            type="button"
+            class="secondary-button delete-button"
+            [disabled]="busy()"
+            [attr.aria-label]="
+              'ADMIN.PRODUCTS.IMAGES.REMOVE_LABEL'
+                | translate: { position: $index + 1, name: product().name.en }
+            "
+            (click)="removeImage(url)"
+          >
+            {{ 'ADMIN.PRODUCTS.IMAGES.REMOVE' | translate }}
+          </button>
+        }
+      </li>
+    }
+  </ul>
+  @if (remaining() > 0) {
+    <app-file-selector
+      [label]="'ADMIN.PRODUCTS.IMAGES.ADD' | translate"
+      name="extra-images"
+      [accept]="imageTypes"
+      [multiple]="true"
+      (filesSelected)="onFilesSelected($event)"
+    />
+  } @else {
+    <p class="hint">{{ 'ADMIN.PRODUCTS.IMAGES.FULL' | translate: { max: maxImages } }}</p>
+  }
+  @if (imageError()) {
+    <p class="error" role="alert">
+      {{ 'ADMIN.PRODUCTS.IMAGES.ADD_ERROR' | translate: { count: remaining() } }}
+    </p>
+  }
+</div>

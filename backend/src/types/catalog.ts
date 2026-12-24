@@ -12,11 +12,11 @@ export interface ProductDto {
   slug: string;
   name: BilingualText;
   description: BilingualText;
-  // Built from the recipe's ingredient names.
-  ingredients: BilingualText;
   allergens: Allergen[];
   allergenNote: BilingualText | null;
+  // The cover, which is also imageUrls[0].
   imageUrl: string;
+  imageUrls: string[];
   fixedSize: string;
   priceNis: number;
   featured: boolean;
@@ -25,6 +25,8 @@ export interface ProductDto {
 }
 
 export interface AdminProductDto extends ProductDto {
+  // Built from the recipe's ingredient names; shown to admins only.
+  ingredients: BilingualText;
   active: boolean;
   deducedAllergens: Allergen[];
   allergenOverride: boolean;

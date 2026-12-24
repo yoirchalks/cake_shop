@@ -53,6 +53,14 @@ export const productUpdateSchema = z.object(productFields).partial();
 
 export const productLabelInputSchema = z.object({ nameEn: shortText, nameHe: shortText });
 
+// The product's images in their new order; any left out are deleted.
+export const productImagesSchema = z.object({
+  imageUrls: z
+    .array(z.string().min(1))
+    .min(1)
+    .refine((urls) => new Set(urls).size === urls.length, { message: 'Each image may appear only once' }),
+});
+
 export const productActiveSchema = z.object({ active: z.boolean() });
 
 const ingredientFields = {
@@ -96,6 +104,7 @@ export const deliveryStreetUpdateSchema = z.object(deliveryStreetFields).partial
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
+export type ProductImagesInput = z.infer<typeof productImagesSchema>;
 export type ProductLabelInput = z.infer<typeof productLabelInputSchema>;
 export type IngredientInput = z.infer<typeof ingredientInputSchema>;
 export type IngredientUpdateInput = z.infer<typeof ingredientUpdateSchema>;

@@ -1,4 +1,5 @@
 {
   "CHOOSE": "Choose file",
-  "NO_FILE": "No file chosen"
+  "NO_FILE": "No file chosen",
+  "FILE_COUNT": "{{count}} files chosen"
 }

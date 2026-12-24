@@ -7,3 +7,4 @@ export const IMAGE_EXTENSIONS: Record<string, string> = {
   'image/webp': '.webp',
   'image/avif': '.avif',
 };
+export const MAX_PRODUCT_IMAGES = 8;

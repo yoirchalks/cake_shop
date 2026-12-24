@@ -19,6 +19,7 @@ import {
 } from '../../../shared/catalog-filter';
 import { CatalogFilters } from '../../../shared/components/catalog-filters/catalog-filters';
 import { LabelPicker } from '../label-picker/label-picker';
+import { ProductImages } from '../product-images/product-images';
 
 export interface CatalogProduct extends AdminProduct {
   panId: string | null;
@@ -28,7 +29,14 @@ export type StatusFilter = 'all' | 'active' | 'inactive';
 
 @Component({
   selector: 'app-product-carousel',
-  imports: [TranslatePipe, BilingualPipe, AllergenEditor, CatalogFilters, LabelPicker],
+  imports: [
+    TranslatePipe,
+    BilingualPipe,
+    AllergenEditor,
+    CatalogFilters,
+    LabelPicker,
+    ProductImages,
+  ],
   templateUrl: './product-carousel.html',
   styleUrls: ['../../admin-panel.css', './product-carousel.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -44,6 +52,8 @@ export class ProductCarousel {
   readonly remove = output<AdminProduct>();
   readonly saveAllergens = output<{ product: AdminProduct; settings: AllergenSettings }>();
   readonly saveLabels = output<{ product: AdminProduct; settings: LabelSettings }>();
+  readonly addImages = output<{ product: AdminProduct; files: File[] }>();
+  readonly setImages = output<{ product: AdminProduct; imageUrls: string[] }>();
 
   protected readonly allergenKey = allergenKey;
   protected readonly editingId = signal<string | null>(null);
