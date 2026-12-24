@@ -4,6 +4,8 @@ const modelReceiptSchema = z.object({
   vendor: z.string().nullable(),
   date: z.string().nullable(),
   currency: z.string().nullable(),
+  subtotal: z.string().nullable(),
+  taxes: z.array(z.object({ amount: z.string(), rate: z.string().nullable() })),
   total: z.string().nullable(),
   items: z.array(
     z.object({
@@ -18,6 +20,9 @@ export interface ScannedReceipt {
   vendor: string | null;
   date: string | null;
   currency: string | null;
+  subtotal: number | null;
+  tax: number | null;
+  taxRate: number | null;
   total: number | null;
   items: { description: string; quantity: number | null; total: number }[];
 }
@@ -29,11 +34,21 @@ const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 export function parseScannedReceipt(content: string): ScannedReceipt {
   const receipt = modelReceiptSchema.parse(JSON.parse(content));
   const currency = receipt.currency?.trim().toUpperCase() || null;
+  const subtotal = receipt.subtotal === null ? null : parseReceiptAmount(receipt.subtotal);
+  const total = receipt.total === null ? null : parseReceiptAmount(receipt.total);
+  const taxes = receipt.taxes.flatMap((tax) => {
+    const amount = parseReceiptAmount(tax.amount);
+    return amount === null ? [] : [{ amount, rate: tax.rate === null ? null : parsePercent(tax.rate) }];
+  });
+  const tax = taxes.length ? roundToAgorot(taxes.reduce((sum, line) => sum + line.amount, 0)) : null;
   return {
     vendor: receipt.vendor?.trim() || null,
     date: receipt.date ? parseReceiptDate(receipt.date, currency === 'USD') : null,
     currency,
-    total: receipt.total === null ? null : parseReceiptAmount(receipt.total),
+    subtotal,
+    tax,
+    taxRate: taxRate(taxes, subtotal, total),
+    total,
     items: receipt.items.flatMap((item) => {
       const description = item.description.trim();
       const total = parseReceiptAmount(item.total);
@@ -60,6 +75,32 @@ export function parseReceiptAmount(text: string): number | null {
         ? Number(whole + fraction)
         : Number(`${whole || '0'}.${fraction || '0'}`);
   return roundToAgorot(negative ? -amount : amount);
+}
+
+function parsePercent(text: string): number | null {
+  const match = text.match(/\d+(?:[.,]\d+)?/);
+  return match ? Number(match[0].replace(',', '.')) : null;
+}
+
+// Prefer the printed rate of a single tax line. Otherwise divide the printed tax by the amount
+// before tax: the subtotal, or, when tax is included in the prices, the total less the tax.
+export function taxRate(
+  taxes: { amount: number; rate: number | null }[],
+  subtotal: number | null,
+  total: number | null,
+): number | null {
+  if (taxes.length === 0) {
+    return null;
+  }
+  if (taxes.length === 1 && taxes[0].rate !== null) {
+    return taxes[0].rate;
+  }
+  const tax = taxes.reduce((sum, line) => sum + line.amount, 0);
+  const beforeTax = subtotal ?? (total === null ? null : total - tax);
+  if (!beforeTax || beforeTax <= 0) {
+    return null;
+  }
+  return Math.round((tax / beforeTax) * 10000) / 100;
 }
 
 export function parseReceiptDate(text: string, monthFirst = false): string | null {

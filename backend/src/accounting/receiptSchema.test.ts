@@ -4,6 +4,7 @@ import {
   parseReceiptDate,
   parseScannedReceipt,
   saveReceiptRequestSchema,
+  taxRate,
 } from './receiptSchema.js';
 
 describe('parseScannedReceipt', () => {
@@ -13,6 +14,8 @@ describe('parseScannedReceipt', () => {
         vendor: ' שופרסל דיל ',
         date: '2026-12-18',
         currency: 'ils',
+        subtotal: null,
+        taxes: [{ amount: '7.31', rate: '18%' }],
         total: '₪47.90',
         items: [
           { description: 'קמח לבן 1 ק"ג', quantity: 2, total: '9.80' },
@@ -28,6 +31,9 @@ describe('parseScannedReceipt', () => {
       vendor: 'שופרסל דיל',
       date: '2026-12-18',
       currency: 'ILS',
+      subtotal: null,
+      tax: 7.31,
+      taxRate: 18,
       total: 47.9,
       items: [
         { description: 'קמח לבן 1 ק"ג', quantity: 2, total: 9.8 },
@@ -43,6 +49,8 @@ describe('parseScannedReceipt', () => {
         vendor: null,
         date: 'yesterday',
         currency: null,
+        subtotal: null,
+        taxes: [],
         total: null,
         items: [],
       }),
@@ -57,6 +65,8 @@ describe('parseScannedReceipt', () => {
         vendor: null,
         date: '11/24/2025',
         currency: 'usd',
+        subtotal: '$14,77',
+        taxes: [{ amount: '$1,26', rate: null }],
         total: '$16,03',
         items: [{ description: 'Grilled Chicken Sandwich', quantity: null, total: '$8,99' }],
       }),
@@ -64,6 +74,8 @@ describe('parseScannedReceipt', () => {
 
     expect(receipt.date).toBe('2025-11-24');
     expect(receipt.total).toBe(16.03);
+    expect(receipt.tax).toBe(1.26);
+    expect(receipt.taxRate).toBe(8.53);
     expect(receipt.items[0].total).toBe(8.99);
   });
 
@@ -92,6 +104,38 @@ describe('parseReceiptAmount', () => {
     expect(parseReceiptAmount('1.80-')).toBe(-1.8);
     expect(parseReceiptAmount('(1.80)')).toBe(-1.8);
     expect(parseReceiptAmount('n/a')).toBeNull();
+  });
+});
+
+describe('taxRate', () => {
+  it('uses the printed rate of a single tax line', () => {
+    expect(taxRate([{ amount: 1.26, rate: 8.5 }], 14.77, 16.03)).toBe(8.5);
+  });
+
+  it('divides the printed tax by the subtotal, not by the total less the subtotal', () => {
+    expect(taxRate([{ amount: 1.26, rate: null }], 14.77, 19.03)).toBe(8.53);
+  });
+
+  it('adds every tax line', () => {
+    expect(
+      taxRate(
+        [
+          { amount: 6, rate: 6 },
+          { amount: 2, rate: 2 },
+        ],
+        100,
+        108,
+      ),
+    ).toBe(8);
+  });
+
+  it('uses the total less the tax when the tax is included in the prices', () => {
+    expect(taxRate([{ amount: 18, rate: null }], null, 118)).toBe(18);
+  });
+
+  it('gives no rate without a printed tax or an amount before tax', () => {
+    expect(taxRate([], 14.77, 16.03)).toBeNull();
+    expect(taxRate([{ amount: 1.26, rate: null }], null, null)).toBeNull();
   });
 });
 

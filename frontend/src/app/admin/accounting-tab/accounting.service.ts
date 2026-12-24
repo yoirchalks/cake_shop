@@ -9,6 +9,9 @@ export interface ScannedReceipt {
   vendor: string | null;
   date: string | null;
   currency: string | null;
+  subtotal: number | null;
+  tax: number | null;
+  taxRate: number | null;
   total: number | null;
   items: { description: string; quantity: number | null; total: number }[];
 }
