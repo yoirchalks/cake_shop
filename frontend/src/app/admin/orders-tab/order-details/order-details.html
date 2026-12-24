@@ -31,6 +31,9 @@
     <section>
       <h4>{{ 'ADMIN.ORDERS.TIMES' | translate }}</h4>
       <p class="muted">
+        {{ 'ADMIN.ORDERS.PAID_WITH' | translate: { method: (paymentMethodKey(order().paymentMethod) | translate) } }}
+      </p>
+      <p class="muted">
         {{ 'ADMIN.ORDERS.CREATED_AT' | translate: { date: (order().createdAt | localDate: locale() : true) } }}
       </p>
       @if (order().paidAt; as paidAt) {
@@ -46,6 +49,11 @@
   <app-order-items [order]="order()" />
 
   <div class="transitions">
+    @if (order().canMarkPaid) {
+      <button type="button" class="primary-button" [disabled]="busy()" (click)="markCashPaid.emit()">
+        {{ 'ADMIN.ORDERS.MARK_CASH_PAID' | translate: { total: order().totalNis } }}
+      </button>
+    }
     @for (next of order().allowedStatusTransitions; track next) {
       <button
         type="button"

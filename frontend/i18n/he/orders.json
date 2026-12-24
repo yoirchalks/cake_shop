@@ -12,7 +12,12 @@
     "awaiting_payment": "תשלום ממתין",
     "approved": "שולם",
     "failed": "התשלום נכשל",
-    "refunded": "הוחזר"
+    "refunded": "הוחזר",
+    "cash_due": "לתשלום במזומן"
+  },
+  "PAYMENT_METHOD": {
+    "cash": "מזומן",
+    "paypal": "PayPal"
   },
   "METHOD": {
     "delivery": "משלוח",

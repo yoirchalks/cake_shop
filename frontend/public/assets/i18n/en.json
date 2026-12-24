@@ -25,8 +25,8 @@
       "METHOD": "Delivery or pickup",
       "SHOWN": "Orders shown",
       "SHOWN_DETAIL": "{{count}} to prepare",
-      "PENDING": "Awaiting payment",
-      "PENDING_DETAIL": "Not counted in ingredients",
+      "CASH_DUE": "Cash to collect",
+      "CASH_DUE_DETAIL": "{{count}} cash orders not yet paid",
       "REVENUE": "Paid revenue",
       "REVENUE_DETAIL": "Paid orders that are not cancelled",
       "LOADING": "Loading…",
@@ -36,7 +36,7 @@
       "TOTAL": "Total",
       "TOGGLE_LABEL": "Show details of order {{id}}",
       "EMPTY": "No orders match the filters.",
-      "CANCEL_CONFIRM": "Cancel order {{id}}? If it was paid, the full amount is refunded through PayPal. This cannot be undone.",
+      "CANCEL_CONFIRM": "Cancel order {{id}}? A PayPal payment is refunded in full through PayPal; cash must be returned by hand. This cannot be undone.",
       "CONTACT": "Customer",
       "GUEST": "Guest",
       "ACCOUNT": "Registered customer",
@@ -46,6 +46,8 @@
       "TIMES": "Timeline",
       "CREATED_AT": "Placed {{date}}",
       "PAID_AT": "Paid {{date}}",
+      "PAID_WITH": "Payment: {{method}}",
+      "MARK_CASH_PAID": "Cash received (₪{{total}})",
       "MOVE_TO": "Mark as {{status}}",
       "NO_TRANSITIONS": "No further status changes.",
       "AWAITING_PAYMENT_HINT": "Confirmed automatically once the customer pays."
@@ -437,8 +439,14 @@
     "PHONE": "Phone",
     "EMAIL": "Email",
     "EMAIL_HINT": "Your confirmation is sent here; you also need it to look up your order.",
+    "PAYMENT_METHOD": "Payment",
+    "PREFERRED": "Preferred",
+    "PAYMENT_HINT": {
+      "cash": "Pay in cash when you pick up or receive your cakes.",
+      "paypal": "Pay online with PayPal or a card on the next page."
+    },
     "SUMMARY": "Order summary",
-    "PRICE_NOTE": "The final price is calculated by the shop when you place the order. You pay on the next page.",
+    "PRICE_NOTE": "The final price is calculated by the shop when you place the order.",
     "SUBMIT": "Place order",
     "SUBMITTING": "Placing order…",
     "ERRORS": {
@@ -566,6 +574,10 @@
     "TITLE": "Order #{{id}}",
     "PLACED": "Placed {{date}}",
     "THANK_YOU": "Thank you! Your payment was received and your order is confirmed.",
+    "CASH_DUE": {
+      "pickup": "Your order is confirmed. Please have ₪{{total}} in cash ready at pickup.",
+      "delivery": "Your order is confirmed. Please have ₪{{total}} in cash ready when your cakes are delivered."
+    },
     "CANCELLED": "This order was cancelled.",
     "CUTOFF_PASSED_UNPAID": "The ordering deadline passed before this order was paid, so it can no longer be paid.",
     "PAYMENT_TITLE": "Payment",
@@ -602,7 +614,12 @@
       "awaiting_payment": "Payment pending",
       "approved": "Paid",
       "failed": "Payment failed",
-      "refunded": "Refunded"
+      "refunded": "Refunded",
+      "cash_due": "Cash due"
+    },
+    "PAYMENT_METHOD": {
+      "cash": "Cash",
+      "paypal": "PayPal"
     },
     "METHOD": {
       "delivery": "Delivery",

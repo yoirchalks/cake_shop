@@ -111,6 +111,10 @@ export async function updateOrderStatus(request: IdRequest, response: Response):
   response.status(HTTP_OK).json(await adminOrdersService.updateStatus(request.params.id, request.body));
 }
 
+export async function markOrderCashPaid(request: IdRequest, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await adminOrdersService.markCashPaid(request.params.id));
+}
+
 export async function getProduction(request: Request, response: Response): Promise<void> {
   const { friday } = parseOrThrow(productionQuerySchema, request.query);
   response.status(HTTP_OK).json(await productionService.getProductionList(friday));

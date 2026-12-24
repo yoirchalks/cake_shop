@@ -27,6 +27,11 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const PAYMENT_STATUSES = ['awaiting_payment', 'approved', 'failed', 'refunded'] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
+export const PAYMENT_METHODS = ['cash', 'paypal'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+// Offered first and preselected at checkout.
+export const PREFERRED_PAYMENT_METHOD: PaymentMethod = 'cash';
+
 export const FULFILLMENT_METHODS = ['delivery', 'pickup'] as const;
 export type FulfillmentMethod = (typeof FULFILLMENT_METHODS)[number];
 
@@ -90,6 +95,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   status: OrderStatus;
+  paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   friday: FridayDetails;
   fulfillment: {
@@ -114,12 +120,14 @@ export interface Order {
 
 export interface AdminOrder extends Order {
   allowedStatusTransitions: OrderStatus[];
+  canMarkPaid: boolean;
 }
 
 export interface CreateOrderInput {
   items: { productId: string; quantity: number }[];
   friday: string;
   fulfillment: FulfillmentInput;
+  paymentMethod: PaymentMethod;
   contactName: string;
   contactPhone: string;
   guestEmail?: string;
@@ -135,8 +143,23 @@ export function orderStatusKey(status: OrderStatus): string {
   return `ORDERS.STATUS.${status}`;
 }
 
-export function paymentStatusKey(status: PaymentStatus): string {
-  return `ORDERS.PAYMENT.${status}`;
+export function paymentStatusKey(status: PaymentStatus, method: PaymentMethod = 'paypal'): string {
+  return method === 'cash' && status === 'awaiting_payment'
+    ? 'ORDERS.PAYMENT.cash_due'
+    : `ORDERS.PAYMENT.${status}`;
+}
+
+export function paymentMethodKey(method: PaymentMethod): string {
+  return `ORDERS.PAYMENT_METHOD.${method}`;
+}
+
+// A cash order is confirmed when placed and paid by hand at pickup or delivery.
+export function isCashDue(order: Order): boolean {
+  return (
+    order.paymentMethod === 'cash' &&
+    order.paymentStatus === 'awaiting_payment' &&
+    order.status !== 'cancelled'
+  );
 }
 
 export function fulfillmentMethodKey(method: FulfillmentMethod): string {

@@ -9,6 +9,11 @@ const FULFILLMENT_TEXT = {
   he: { pickup: 'איסוף', delivery: 'משלוח אל' },
 } as const;
 
+const HANDOVER_TEXT = {
+  en: { pickup: 'pickup', delivery: 'delivery' },
+  he: { pickup: 'האיסוף', delivery: 'המשלוח' },
+} as const;
+
 function fulfillmentLine(order: OrderDto): string {
   const locale = order.locale;
   const labels = FULFILLMENT_TEXT[locale];
@@ -24,7 +29,7 @@ function fulfillmentLine(order: OrderDto): string {
 export function sendOrderConfirmation(order: OrderDto): Promise<void> {
   const locale = order.locale;
   return sendEmail({
-    kind: 'order-confirmation',
+    kind: order.paymentMethod === 'cash' ? 'cash-order-confirmation' : 'order-confirmation',
     to: order.contact.email,
     locale,
     values: {
@@ -36,6 +41,7 @@ export function sendOrderConfirmation(order: OrderDto): Promise<void> {
       fulfillment: fulfillmentLine(order),
       items: order.items.map((item) => `${item.quantity} × ${item.name[locale]} (${item.fixedSize}) — ₪${item.lineTotalNis}`).join('\n'),
       total: String(order.totalNis),
+      handover: HANDOVER_TEXT[locale][order.fulfillment.method],
     },
   });
 }

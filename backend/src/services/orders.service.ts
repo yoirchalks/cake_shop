@@ -3,15 +3,13 @@ import { prisma } from '../lib/prisma.js';
 import { env } from '../config/env.js';
 import { HTTP_BAD_REQUEST, HTTP_CONFLICT, HTTP_NOT_FOUND, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
 import { dbDateToIso, fridayToDbDate, isFridayStillOpen, isOrderableFriday } from '../domain/friday.js';
-import {
-  FRIDAY_CHANGEABLE_STATUSES,
-  FULFILLMENT_CHANGEABLE_STATUSES,
-} from '../domain/orderStatus.js';
+import { FRIDAY_CHANGEABLE_STATUSES, canChangeFulfillment } from '../domain/orderStatus.js';
 import { computeOrderTotals } from '../domain/pricing.js';
 import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toOrder, type OrderWithRelations } from '../utils/orderMappers.js';
 import { ownsOrder, type OrderCaller } from '../utils/orderCaller.js';
 import { isPickupConfigured } from './fulfillment.service.js';
+import { sendOrderConfirmation } from './orderEmails.service.js';
 import type { OrderDto } from '../types/order.js';
 import type { CreateOrderInput, FulfillmentInput, UpdateOrderInput } from '../vals/order.js';
 
@@ -117,11 +115,19 @@ export async function create(caller: OrderCaller, input: CreateOrderInput, now =
       selectedFriday: fridayToDbDate(input.friday),
       ...fulfillment,
       ...totals,
+      paymentMethod: input.paymentMethod,
+      // Cash is collected at handover, so the order goes ahead without waiting for it.
+      status: input.paymentMethod === 'cash' ? 'confirmed' : 'awaiting_payment',
       items: { create: lines },
     },
     include: ORDER_INCLUDE,
   });
-  return toOrder(order);
+  const result = toOrder(order);
+  if (result.paymentMethod === 'cash') {
+    // The order is already placed; a mail failure must not turn it into an error.
+    await sendOrderConfirmation(result).catch((error: unknown) => console.error('Order confirmation email failed', error));
+  }
+  return result;
 }
 
 export async function listForUser(userId: string): Promise<OrderDto[]> {
@@ -149,8 +155,7 @@ export async function update(caller: OrderCaller, orderId: string, input: Update
     data.selectedFriday = fridayToDbDate(input.friday);
   }
   if (input.fulfillment !== undefined) {
-    // The fee can change the total, which is fixed once payment is made.
-    if (!FULFILLMENT_CHANGEABLE_STATUSES.includes(order.status)) throw orderLocked();
+    if (!canChangeFulfillment(order)) throw orderLocked();
     const fulfillment = await resolveFulfillment(input.fulfillment);
     Object.assign(data, fulfillment, computeOrderTotals(order.items, input.fulfillment.method, env.DELIVERY_FEE_NIS));
     // A PayPal order opened for the old total must not be capturable for this one.

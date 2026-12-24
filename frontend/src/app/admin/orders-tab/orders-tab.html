@@ -57,9 +57,9 @@
       <small>{{ 'ADMIN.ORDERS.SHOWN_DETAIL' | translate: { count: summary().toPrepare } }}</small>
     </article>
     <article class="summary-card">
-      <span>{{ 'ADMIN.ORDERS.PENDING' | translate }}</span>
-      <strong>{{ summary().awaitingPayment }}</strong>
-      <small>{{ 'ADMIN.ORDERS.PENDING_DETAIL' | translate }}</small>
+      <span>{{ 'ADMIN.ORDERS.CASH_DUE' | translate }}</span>
+      <strong>₪{{ summary().cashDueNis }}</strong>
+      <small>{{ 'ADMIN.ORDERS.CASH_DUE_DETAIL' | translate: { count: summary().cashDueCount } }}</small>
     </article>
     <article class="summary-card">
       <span>{{ 'ADMIN.ORDERS.REVENUE' | translate }}</span>
@@ -117,7 +117,11 @@
                 </td>
                 <td>{{ methodKey(order.fulfillment.method) | translate }}</td>
                 <td>
-                  <app-order-badges [status]="order.status" [paymentStatus]="order.paymentStatus" />
+                  <app-order-badges
+                    [status]="order.status"
+                    [paymentStatus]="order.paymentStatus"
+                    [paymentMethod]="order.paymentMethod"
+                  />
                 </td>
                 <td>₪{{ order.totalNis }}</td>
               </tr>
@@ -128,6 +132,7 @@
                       [order]="order"
                       [busy]="busyId() === order.id"
                       (transition)="transition(order, $event)"
+                      (markCashPaid)="markCashPaid(order)"
                     />
                   </td>
                 </tr>

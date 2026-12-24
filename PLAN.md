@@ -21,7 +21,7 @@ Reference guides: [UI.md](https://github.com/yoirchalks/online_decals_shop_monor
 - Each cake product has one fixed size; record its size and define one recipe per product, with ingredient quantities for one cake.
 - Offer delivery only in Gilo and pickup at a separately configured location. Validate delivery addresses against the Gilo service area.
 - Use NIS for prices.
-- Take payment through PayPal: the server creates a PayPal order for the stored total and captures it after the buyer approves. Use a PayPal sandbox app outside production; production requires live PayPal credentials.
+- Take payment in cash (preferred and preselected; confirmed when placed, recorded as paid by an admin at handover) or through PayPal: the server creates a PayPal order for the stored total and captures it after the buyer approves. Use a PayPal sandbox app outside production; production requires live PayPal credentials.
 - Calculate prices and validate payment and fulfillment state on the server.
 
 ## 2. Build the Storefront
@@ -52,7 +52,7 @@ Reference guides: [UI.md](https://github.com/yoirchalks/online_decals_shop_monor
 - Provide a role-protected admin area where admins can add, edit, and deactivate bilingual cake products, manage recipes, and review orders.
 - Let admins define each recipe as ingredient quantities and units for one cake of that product's fixed size.
 - For a selected Friday, multiply each recipe by the number of ordered cakes and combine matching ingredients into a production/shopping list. Keep units explicit and convert compatible units before adding totals.
-- Count orders with approved payment that are not cancelled; exclude awaiting-payment and cancelled orders. Do not add a waste/safety buffer.
+- Count orders with approved payment, and confirmed cash orders whose cash is collected at handover, that are not cancelled; exclude unpaid PayPal orders and cancelled orders. Do not add a waste/safety buffer.
 - Recalculate totals when eligible orders or quantities change.
 - Show each order's items and options, customer contact details, selected Friday, Hebrew date/parasha, payment state, and fulfillment status.
 - Support filtering by Friday and status, and allow only valid status transitions.

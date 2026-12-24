@@ -25,7 +25,15 @@ import {
 import { QuantityStepper } from '../shared/components/quantity-stepper/quantity-stepper';
 import { orderErrorKey } from '../shared/api-error';
 import { injectLocale } from '../shared/locale';
-import { DeliveryStreet, FridayDetails, FulfillmentInfo } from '../shared/models/order';
+import {
+  DeliveryStreet,
+  FridayDetails,
+  FulfillmentInfo,
+  PAYMENT_METHODS,
+  PaymentMethod,
+  paymentMethodKey,
+  PREFERRED_PAYMENT_METHOD,
+} from '../shared/models/order';
 import { BilingualPipe } from '../shared/pipes/bilingual';
 import { LocalDatePipe } from '../shared/pipes/local-date';
 import { AuthService } from '../shared/services/auth.service';
@@ -74,10 +82,14 @@ export class Checkout {
   protected readonly submitting = signal(false);
   protected readonly submitted = signal(false);
   protected readonly errorKey = signal<string | null>(null);
+  protected readonly paymentMethods = PAYMENT_METHODS;
+  protected readonly preferredPaymentMethod = PREFERRED_PAYMENT_METHOD;
+  protected readonly paymentMethodKey = paymentMethodKey;
 
   protected readonly fulfillment = createFulfillmentForm(this.formBuilder);
   protected readonly form = this.formBuilder.group({
     friday: ['', Validators.required],
+    paymentMethod: this.formBuilder.control<PaymentMethod>(PREFERRED_PAYMENT_METHOD),
     name: ['', [Validators.required, Validators.maxLength(MAX_NAME_LENGTH)]],
     phone: ['', [Validators.required, Validators.pattern(PHONE_PATTERN)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(MAX_EMAIL_LENGTH)]],
@@ -176,6 +188,7 @@ export class Checkout {
         items: this.cart.items().map((line) => ({ productId: line.productId, quantity: line.quantity })),
         friday: value.friday,
         fulfillment: toFulfillmentInput(this.fulfillment),
+        paymentMethod: value.paymentMethod,
         contactName: value.name.trim(),
         contactPhone: value.phone.trim(),
         guestEmail,

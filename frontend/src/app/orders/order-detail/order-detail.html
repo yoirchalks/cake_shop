@@ -13,7 +13,11 @@
         <h1>{{ 'ORDER.TITLE' | translate: { id: shortId() } }}</h1>
         <p class="muted">{{ 'ORDER.PLACED' | translate: { date: (order.createdAt | localDate: locale() : true) } }}</p>
       </div>
-      <app-order-badges [status]="order.status" [paymentStatus]="order.paymentStatus" />
+      <app-order-badges
+        [status]="order.status"
+        [paymentStatus]="order.paymentStatus"
+        [paymentMethod]="order.paymentMethod"
+      />
     </div>
 
     @if (errorKey(); as key) {
@@ -25,6 +29,11 @@
 
     @if (order.paymentStatus === 'approved' && order.status !== 'cancelled') {
       <p class="notice spaced" role="status">{{ 'ORDER.THANK_YOU' | translate }}</p>
+    }
+    @if (cashDue()) {
+      <p class="notice spaced" role="status">
+        {{ 'ORDER.CASH_DUE.' + order.fulfillment.method | translate: { total: order.totalNis } }}
+      </p>
     }
     @if (order.status === 'cancelled') {
       <p class="notice spaced">{{ 'ORDER.CANCELLED' | translate }}</p>

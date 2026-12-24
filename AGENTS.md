@@ -18,7 +18,7 @@
 - Follow existing project conventions once they exist. Do not invent patterns when a relevant convention already exists in the reference or repository.
 - Report uncertainty or missing decisions explicitly; do not silently choose a requirement with a major implementation effect.
 - Preserve server-authoritative prices, totals, payment state, fulfillment state, and cutoff rules.
-- Payments go through PayPal (Orders v2): the server creates and captures each PayPal order for the stored total. Never collect card data in this app; PayPal's buttons and windows handle it.
+- Payments are cash (preferred, preselected at checkout) or PayPal (Orders v2). A cash order is confirmed when placed and an admin records the cash when it is handed over. For PayPal, the server creates and captures each PayPal order for the stored total. Never collect card data in this app; PayPal's buttons and windows handle it.
 - Commit changes in small, logical steps: one coherent change per commit.
 - Commit completed, verified changes without asking for confirmation.
 - Never circumvent tests or hooks (e.g. `--no-verify`, skipping or weakening tests, disabling checks) without explicit permission.
@@ -67,7 +67,7 @@ Apply these to new and changed code. Do not refactor existing code to match them
 - Each cake product has one fixed size and one recipe for one cake.
 - Delivery is limited to Gilo; pickup is at a separately configured location.
 - Guest checkout is supported.
-- Count only paid, approved, non-cancelled orders in ingredient totals.
+- Count only non-cancelled orders that are paid, or confirmed cash orders awaiting payment at handover, in ingredient totals.
 - Convert compatible units before combining matching recipe ingredients.
 - Do not add waste or safety buffers.
 - Keep payment and order status as separate state machines.

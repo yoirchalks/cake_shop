@@ -25,7 +25,11 @@
                 {{ order.friday.parasha | bilingual: locale() }}
               </span>
             </span>
-            <app-order-badges [status]="order.status" [paymentStatus]="order.paymentStatus" />
+            <app-order-badges
+              [status]="order.status"
+              [paymentStatus]="order.paymentStatus"
+              [paymentMethod]="order.paymentMethod"
+            />
             <strong class="total">₪{{ order.totalNis }}</strong>
           </a>
         </li>

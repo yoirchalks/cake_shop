@@ -1,6 +1,6 @@
 import type { Order, OrderItem, User } from '@prisma/client';
 import { dbDateToIso, describeFriday } from '../domain/friday.js';
-import { allowedAdminTransitions } from '../domain/orderStatus.js';
+import { allowedAdminTransitions, isCashDue } from '../domain/orderStatus.js';
 import type { AdminOrderDto, OrderDto } from '../types/order.js';
 
 export type OrderWithRelations = Order & { items: OrderItem[]; user: Pick<User, 'email'> | null };
@@ -11,6 +11,7 @@ export function toOrder(order: OrderWithRelations): OrderDto {
   return {
     id: order.id,
     status: order.status,
+    paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     friday: describeFriday(dbDateToIso(order.selectedFriday)),
     fulfillment: {
@@ -49,5 +50,9 @@ export function toOrder(order: OrderWithRelations): OrderDto {
 }
 
 export function toAdminOrder(order: OrderWithRelations): AdminOrderDto {
-  return { ...toOrder(order), allowedStatusTransitions: allowedAdminTransitions(order.status, order.fulfillmentMethod) };
+  return {
+    ...toOrder(order),
+    allowedStatusTransitions: allowedAdminTransitions(order.status, order.fulfillmentMethod),
+    canMarkPaid: isCashDue(order),
+  };
 }

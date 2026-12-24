@@ -91,6 +91,15 @@ legend {
   gap: 0.15rem;
 }
 
+.preferred {
+  margin-inline-start: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0.75rem;
+}
+
 .friday-option small {
   color: var(--color-text-muted);
 }

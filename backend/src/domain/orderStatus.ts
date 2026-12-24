@@ -1,4 +1,6 @@
-import type { FulfillmentMethod, OrderStatus, PaymentStatus } from '@prisma/client';
+import type { FulfillmentMethod, OrderStatus, PaymentMethod, PaymentStatus, Prisma } from '@prisma/client';
+
+type PaymentState = { status: OrderStatus; paymentMethod: PaymentMethod; paymentStatus: PaymentStatus };
 
 // `awaiting_payment` -> `confirmed` happens only through payment approval, never by an admin.
 const ADMIN_ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
@@ -27,7 +29,17 @@ export function canAdminTransition(status: OrderStatus, next: OrderStatus, metho
 
 // The Friday can move while the cakes aren't being made yet; the price never changes after payment.
 export const FRIDAY_CHANGEABLE_STATUSES: readonly OrderStatus[] = ['awaiting_payment', 'confirmed'];
-export const FULFILLMENT_CHANGEABLE_STATUSES: readonly OrderStatus[] = ['awaiting_payment'];
+
+// The fee can change the total, so only orders nobody has paid for yet may change fulfillment.
+export function canChangeFulfillment(order: PaymentState): boolean {
+  if (order.status === 'awaiting_payment') return true;
+  return isCashDue(order) && order.status === 'confirmed';
+}
+
+// A cash order is confirmed when placed and paid by hand at pickup or delivery.
+export function isCashDue(order: PaymentState): boolean {
+  return order.paymentMethod === 'cash' && order.paymentStatus === 'awaiting_payment' && order.status !== 'cancelled';
+}
 
 const PAYMENT_TRANSITIONS: Record<PaymentStatus, readonly PaymentStatus[]> = {
   awaiting_payment: ['approved', 'failed'],
@@ -45,3 +57,9 @@ export const PAYABLE_PAYMENT_STATUSES: PaymentStatus[] = ['awaiting_payment', 'f
 
 // Only these orders count toward ingredient totals.
 export const PRODUCTION_ORDER_STATUSES: OrderStatus[] = ['confirmed', 'preparing', 'ready', 'out_for_delivery', 'completed'];
+
+// Paid orders, plus cash orders whose payment is collected at handover.
+export const PRODUCTION_ORDER_WHERE: Prisma.OrderWhereInput = {
+  status: { in: PRODUCTION_ORDER_STATUSES },
+  OR: [{ paymentStatus: 'approved' }, { paymentMethod: 'cash', paymentStatus: 'awaiting_payment' }],
+};

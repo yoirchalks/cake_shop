@@ -90,6 +90,28 @@
         <p class="muted" role="status">{{ 'CHECKOUT.LOADING' | translate }}</p>
       }
 
+      <section class="panel">
+        <fieldset class="fridays">
+          <legend>{{ 'CHECKOUT.PAYMENT_METHOD' | translate }}</legend>
+          <div class="friday-options">
+            @for (method of paymentMethods; track method) {
+              <label class="friday-option">
+                <input type="radio" formControlName="paymentMethod" [value]="method" />
+                <span>
+                  <strong>
+                    {{ paymentMethodKey(method) | translate }}
+                    @if (method === preferredPaymentMethod) {
+                      <span class="preferred">{{ 'CHECKOUT.PREFERRED' | translate }}</span>
+                    }
+                  </strong>
+                  <small>{{ 'CHECKOUT.PAYMENT_HINT.' + method | translate }}</small>
+                </span>
+              </label>
+            }
+          </div>
+        </fieldset>
+      </section>
+
       <section class="panel" aria-labelledby="contact-title">
         <h2 id="contact-title">{{ 'CHECKOUT.CONTACT' | translate }}</h2>
         @if (!auth.user()) {

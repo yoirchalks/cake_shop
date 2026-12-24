@@ -1,4 +1,4 @@
-import type { FulfillmentMethod, Locale, OrderStatus, PaymentStatus } from '@prisma/client';
+import type { FulfillmentMethod, Locale, OrderStatus, PaymentMethod, PaymentStatus } from '@prisma/client';
 import type { BilingualText } from './common.js';
 import type { FridayDetails } from '../domain/friday.js';
 
@@ -14,6 +14,7 @@ export interface OrderItemDto {
 export interface OrderDto {
   id: string;
   status: OrderStatus;
+  paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
   friday: FridayDetails;
   fulfillment: {
@@ -33,4 +34,5 @@ export interface OrderDto {
 
 export interface AdminOrderDto extends OrderDto {
   allowedStatusTransitions: OrderStatus[];
+  canMarkPaid: boolean;
 }

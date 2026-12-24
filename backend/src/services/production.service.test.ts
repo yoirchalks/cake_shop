@@ -20,8 +20,8 @@ describe('production list query', () => {
       expect.objectContaining({
         where: {
           selectedFriday: new Date('2026-12-25T00:00:00.000Z'),
-          paymentStatus: 'approved',
           status: { in: ['confirmed', 'preparing', 'ready', 'out_for_delivery', 'completed'] },
+          OR: [{ paymentStatus: 'approved' }, { paymentMethod: 'cash', paymentStatus: 'awaiting_payment' }],
         },
       }),
     );

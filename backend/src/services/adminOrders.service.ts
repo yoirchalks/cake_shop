@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { HTTP_BAD_GATEWAY, HTTP_CONFLICT, HTTP_NOT_FOUND } from '../constants/http.js';
 import { fridayToDbDate } from '../domain/friday.js';
-import { canAdminTransition } from '../domain/orderStatus.js';
+import { canAdminTransition, isCashDue } from '../domain/orderStatus.js';
 import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toAdminOrder } from '../utils/orderMappers.js';
 import { refundPayment } from './payments.service.js';
@@ -42,7 +42,11 @@ export async function updateStatus(orderId: string, input: UpdateOrderStatusInpu
   }
 
   if (input.status === 'cancelled' && order.paymentStatus === 'approved') {
-    await refundAndCancel(order.id, order.paypalCaptureId);
+    if (order.paymentMethod === 'cash') {
+      await cancelPaidCash(order.id);
+    } else {
+      await refundAndCancel(order.id, order.paypalCaptureId);
+    }
     return get(orderId);
   }
 
@@ -55,6 +59,30 @@ export async function updateStatus(orderId: string, input: UpdateOrderStatusInpu
     throw new ApiError(HTTP_CONFLICT, 'ORDER_CHANGED', 'The order changed; reload and try again');
   }
   return get(orderId);
+}
+
+// Recorded when the admin has taken the cash at pickup or delivery.
+export async function markCashPaid(orderId: string, now = new Date()): Promise<AdminOrderDto> {
+  const order = await prisma.order.findUnique({ where: { id: orderId } });
+  if (!order) throw new ApiError(HTTP_NOT_FOUND, 'NOT_FOUND', 'Order not found');
+  if (!isCashDue(order)) throw new ApiError(HTTP_CONFLICT, 'ORDER_NOT_PAYABLE', 'This order has no cash payment due');
+
+  const updated = await prisma.order.updateMany({
+    where: { id: orderId, paymentMethod: 'cash', paymentStatus: 'awaiting_payment', status: order.status },
+    data: { paymentStatus: 'approved', paidAt: now },
+  });
+  if (updated.count !== 1) {
+    throw new ApiError(HTTP_CONFLICT, 'ORDER_CHANGED', 'The order changed; reload and try again');
+  }
+  return get(orderId);
+}
+
+// The cash is handed back in person; the app only records it.
+async function cancelPaidCash(orderId: string): Promise<void> {
+  await prisma.order.updateMany({
+    where: { id: orderId, paymentMethod: 'cash', paymentStatus: 'approved' },
+    data: { status: 'cancelled', paymentStatus: 'refunded' },
+  });
 }
 
 // Money first: if PayPal refuses, the order stays as it was so the admin can retry.

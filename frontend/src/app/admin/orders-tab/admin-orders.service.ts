@@ -36,6 +36,10 @@ export class AdminOrdersService {
     });
   }
 
+  markCashPaid(id: string): Observable<AdminOrder> {
+    return this.http.post<AdminOrder>(`${API_URL}/orders/${encodeURIComponent(id)}/cash-paid`, {});
+  }
+
   production(friday: string): Observable<ProductionSummary> {
     return this.http.get<ProductionSummary>(`${API_URL}/production`, {
       params: new HttpParams().set('friday', friday),

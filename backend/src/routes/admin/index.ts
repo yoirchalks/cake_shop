@@ -51,6 +51,7 @@ router.get('/orders', adminController.listOrders);
 router.get('/orders/:id', adminController.getOrder);
 // See ADMIN_ORDER_TRANSITIONS in domain/orderStatus.ts.
 router.patch('/orders/:id/status', validateBody(updateOrderStatusSchema), adminController.updateOrderStatus);
+router.post('/orders/:id/cash-paid', adminController.markOrderCashPaid);
 
 router.get('/reviews', adminController.listReviews);
 router.patch('/reviews/:id/hidden', validateBody(reviewHiddenSchema), adminController.setReviewHidden);

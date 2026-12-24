@@ -7,7 +7,7 @@ const refundPayment = vi.hoisted(() => vi.fn());
 vi.mock('./payments.service.js', () => ({ refundPayment }));
 vi.mock('../utils/orderMappers.js', () => ({ ORDER_INCLUDE: {}, toAdminOrder: (order: unknown) => order }));
 
-const { updateStatus } = await import('./adminOrders.service.js');
+const { markCashPaid, updateStatus } = await import('./adminOrders.service.js');
 
 describe('admin status updates', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -48,5 +48,51 @@ describe('admin status updates', () => {
     refundPayment.mockRejectedValueOnce(new Error('declined'));
     await expect(updateStatus('o1', { status: 'cancelled' })).rejects.toMatchObject({ code: 'REFUND_FAILED' });
     expect(prismaMock.order.updateMany).not.toHaveBeenCalled();
+  });
+});
+
+describe('cash orders', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  const cashDue = { id: 'o1', status: 'confirmed', fulfillmentMethod: 'pickup', paymentMethod: 'cash', paymentStatus: 'awaiting_payment' };
+  const paidAt = new Date('2026-12-25T09:00:00Z');
+
+  it('records the cash as paid', async () => {
+    prismaMock.order.findUnique.mockResolvedValue(cashDue);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
+    await markCashPaid('o1', paidAt);
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({
+      where: { id: 'o1', paymentMethod: 'cash', paymentStatus: 'awaiting_payment', status: 'confirmed' },
+      data: { paymentStatus: 'approved', paidAt },
+    });
+  });
+
+  it('refuses to mark PayPal, paid, or cancelled orders as cash paid', async () => {
+    for (const order of [
+      { ...cashDue, paymentMethod: 'paypal' },
+      { ...cashDue, paymentStatus: 'approved' },
+      { ...cashDue, status: 'cancelled' },
+    ]) {
+      prismaMock.order.findUnique.mockResolvedValue(order);
+      await expect(markCashPaid('o1', paidAt)).rejects.toMatchObject({ code: 'ORDER_NOT_PAYABLE' });
+    }
+    expect(prismaMock.order.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('cancels a paid cash order without a PayPal refund', async () => {
+    prismaMock.order.findUnique.mockResolvedValue({ ...cashDue, paymentStatus: 'approved', paypalCaptureId: null });
+    await updateStatus('o1', { status: 'cancelled' });
+    expect(refundPayment).not.toHaveBeenCalled();
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({
+      where: { id: 'o1', paymentMethod: 'cash', paymentStatus: 'approved' },
+      data: { status: 'cancelled', paymentStatus: 'refunded' },
+    });
+  });
+
+  it('cancels an unpaid cash order without touching its payment', async () => {
+    prismaMock.order.findUnique.mockResolvedValue(cashDue);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
+    await updateStatus('o1', { status: 'cancelled' });
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({ where: { id: 'o1', status: 'confirmed' }, data: { status: 'cancelled' } });
   });
 });

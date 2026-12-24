@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { catchError, finalize, of } from 'rxjs';
+import { catchError, finalize, Observable, of } from 'rxjs';
 import { orderErrorKey } from '../../shared/api-error';
 import { OrderBadges } from '../../shared/components/order-badges/order-badges';
 import { injectLocale } from '../../shared/locale';
@@ -9,6 +9,7 @@ import {
   AdminOrder,
   FridayDetails,
   FULFILLMENT_METHODS,
+  isCashDue,
   FulfillmentMethod,
   fulfillmentMethodKey,
   ORDER_STATUSES,
@@ -89,9 +90,11 @@ export class OrdersTab {
     const paid = orders.filter(
       (order) => order.paymentStatus === 'approved' && order.status !== 'cancelled',
     );
+    const cashDue = orders.filter(isCashDue);
     return {
       count: orders.length,
-      awaitingPayment: orders.filter((order) => order.status === 'awaiting_payment').length,
+      cashDueCount: cashDue.length,
+      cashDueNis: cashDue.reduce((sum, order) => sum + order.totalNis, 0),
       toPrepare: orders.filter((order) => order.status === 'confirmed' || order.status === 'preparing')
         .length,
       revenue: paid.reduce((sum, order) => sum + order.totalNis, 0),
@@ -156,10 +159,17 @@ export class OrdersTab {
     ) {
       return;
     }
+    this.apply(order, this.ordersService.updateStatus(order.id, next));
+  }
+
+  protected markCashPaid(order: AdminOrder): void {
+    this.apply(order, this.ordersService.markCashPaid(order.id));
+  }
+
+  private apply(order: AdminOrder, request: Observable<AdminOrder>): void {
     this.busyId.set(order.id);
     this.actionErrorKey.set(null);
-    this.ordersService
-      .updateStatus(order.id, next)
+    request
       .pipe(
         finalize(() => this.busyId.set(null)),
         takeUntilDestroyed(this.destroyRef),

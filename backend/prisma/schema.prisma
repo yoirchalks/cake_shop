@@ -24,6 +24,11 @@ enum PaymentStatus {
   refunded
 }
 
+enum PaymentMethod {
+  paypal
+  cash
+}
+
 enum OrderStatus {
   awaiting_payment
   confirmed
@@ -233,6 +238,7 @@ model Order {
   deliveryHouseNo   String?
   deliveryApartment String?
   deliveryNotes     String?
+  paymentMethod     PaymentMethod     @default(paypal)
   paymentStatus     PaymentStatus     @default(awaiting_payment)
   status            OrderStatus       @default(awaiting_payment)
   subtotalNis       Int

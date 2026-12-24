@@ -36,6 +36,7 @@ import {
   FridayDetails,
   fulfillmentMethodKey,
   FulfillmentInfo,
+  isCashDue,
   Order,
   PaymentConfig,
   shortOrderId,
@@ -119,6 +120,7 @@ export class OrderDetail {
     const order = this.order();
     return (
       order?.status === 'awaiting_payment' &&
+      order.paymentMethod === 'paypal' &&
       order.paymentStatus !== 'approved' &&
       order.paymentStatus !== 'refunded' &&
       this.beforeCutoff()
@@ -128,9 +130,16 @@ export class OrderDetail {
     const status = this.order()?.status;
     return (status === 'awaiting_payment' || status === 'confirmed') && this.beforeCutoff();
   });
-  protected readonly canChangeFulfillment = computed(
-    () => this.order()?.status === 'awaiting_payment' && this.beforeCutoff(),
-  );
+  protected readonly cashDue = computed(() => {
+    const order = this.order();
+    return order !== null && isCashDue(order);
+  });
+  // The fee can change the total, so only orders nobody has paid for yet may change fulfillment.
+  protected readonly canChangeFulfillment = computed(() => {
+    const status = this.order()?.status;
+    const unpaid = status === 'awaiting_payment' || (status === 'confirmed' && this.cashDue());
+    return unpaid && this.beforeCutoff();
+  });
   protected readonly cutoffPassedUnpaid = computed(
     () => this.order()?.status === 'awaiting_payment' && !this.beforeCutoff(),
   );

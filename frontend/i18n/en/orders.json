@@ -12,7 +12,12 @@
     "awaiting_payment": "Payment pending",
     "approved": "Paid",
     "failed": "Payment failed",
-    "refunded": "Refunded"
+    "refunded": "Refunded",
+    "cash_due": "Cash due"
+  },
+  "PAYMENT_METHOD": {
+    "cash": "Cash",
+    "paypal": "PayPal"
   },
   "METHOD": {
     "delivery": "Delivery",

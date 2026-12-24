@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FulfillmentMethod, OrderStatus, PaymentStatus } from '@prisma/client';
+import { FulfillmentMethod, OrderStatus, PaymentMethod, PaymentStatus } from '@prisma/client';
 import { MAX_NAME_LENGTH, emailSchema, localeSchema, phoneSchema } from './auth.js';
 
 const MAX_QUANTITY = 50;
@@ -29,6 +29,7 @@ export const createOrderSchema = z.object({
     .max(MAX_ITEMS),
   friday: isoDate,
   fulfillment: fulfillmentSchema,
+  paymentMethod: z.enum(PaymentMethod).default('paypal'),
   contactName: z.string().trim().min(1).max(MAX_NAME_LENGTH).optional(),
   contactPhone: phoneSchema.optional(),
   guestEmail: emailSchema.optional(),

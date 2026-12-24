@@ -1,0 +1,12 @@
+Subject: Your cake order is confirmed
+
+Hi {{name}},
+
+Thank you! Order {{orderId}} is confirmed. Please have ₪{{total}} in cash ready at {{handover}}.
+
+Friday: {{friday}} ({{hebrewDate}}, {{parasha}})
+{{fulfillment}}
+
+{{items}}
+
+Total: ₪{{total}}

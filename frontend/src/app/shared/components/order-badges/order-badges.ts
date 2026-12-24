@@ -1,6 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { OrderStatus, orderStatusKey, PaymentStatus, paymentStatusKey } from '../../models/order';
+import {
+  OrderStatus,
+  orderStatusKey,
+  PaymentMethod,
+  PaymentStatus,
+  paymentStatusKey,
+} from '../../models/order';
 
 @Component({
   selector: 'app-order-badges',
@@ -12,7 +18,8 @@ import { OrderStatus, orderStatusKey, PaymentStatus, paymentStatusKey } from '..
 export class OrderBadges {
   readonly status = input.required<OrderStatus>();
   readonly paymentStatus = input.required<PaymentStatus>();
+  readonly paymentMethod = input.required<PaymentMethod>();
 
   protected readonly statusKey = computed(() => orderStatusKey(this.status()));
-  protected readonly paymentKey = computed(() => paymentStatusKey(this.paymentStatus()));
+  protected readonly paymentKey = computed(() => paymentStatusKey(this.paymentStatus(), this.paymentMethod()));
 }

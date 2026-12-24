@@ -1,0 +1,12 @@
+Subject: ההזמנה שלך אושרה
+
+שלום {{name}},
+
+תודה! ההזמנה {{orderId}} אושרה. נא להכין ₪{{total}} במזומן ב{{handover}}.
+
+יום שישי: {{friday}} ({{hebrewDate}}, {{parasha}})
+{{fulfillment}}
+
+{{items}}
+
+סה"כ: ₪{{total}}

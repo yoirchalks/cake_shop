@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedAdminTransitions, canAdminTransition, canPaymentTransition } from './orderStatus.js';
+import { allowedAdminTransitions, canAdminTransition, canChangeFulfillment, canPaymentTransition, isCashDue } from './orderStatus.js';
 
 describe('order status transitions', () => {
   it('never lets an admin confirm an unpaid order', () => {
@@ -36,5 +36,25 @@ describe('payment status transitions', () => {
   it('never re-approves or fails an approved payment', () => {
     expect(canPaymentTransition('approved', 'approved')).toBe(false);
     expect(canPaymentTransition('approved', 'failed')).toBe(false);
+  });
+});
+
+describe('cash orders', () => {
+  const cashDue = { status: 'confirmed', paymentMethod: 'cash', paymentStatus: 'awaiting_payment' } as const;
+
+  it('lets an unpaid cash order change fulfillment until the cash is taken', () => {
+    expect(canChangeFulfillment(cashDue)).toBe(true);
+    expect(canChangeFulfillment({ ...cashDue, paymentStatus: 'approved' })).toBe(false);
+    expect(canChangeFulfillment({ ...cashDue, status: 'preparing' })).toBe(false);
+  });
+
+  it('keeps a paid PayPal order fixed', () => {
+    expect(canChangeFulfillment({ status: 'confirmed', paymentMethod: 'paypal', paymentStatus: 'approved' })).toBe(false);
+  });
+
+  it('owes cash only while the order is live and unpaid', () => {
+    expect(isCashDue(cashDue)).toBe(true);
+    expect(isCashDue({ ...cashDue, status: 'cancelled' })).toBe(false);
+    expect(isCashDue({ ...cashDue, paymentMethod: 'paypal' })).toBe(false);
   });
 });

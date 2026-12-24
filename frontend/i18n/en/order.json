@@ -3,6 +3,10 @@
   "TITLE": "Order #{{id}}",
   "PLACED": "Placed {{date}}",
   "THANK_YOU": "Thank you! Your payment was received and your order is confirmed.",
+  "CASH_DUE": {
+    "pickup": "Your order is confirmed. Please have ₪{{total}} in cash ready at pickup.",
+    "delivery": "Your order is confirmed. Please have ₪{{total}} in cash ready when your cakes are delivered."
+  },
   "CANCELLED": "This order was cancelled.",
   "CUTOFF_PASSED_UNPAID": "The ordering deadline passed before this order was paid, so it can no longer be paid.",
   "PAYMENT_TITLE": "Payment",

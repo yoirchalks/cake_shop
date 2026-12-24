@@ -16,8 +16,14 @@
   "PHONE": "Phone",
   "EMAIL": "Email",
   "EMAIL_HINT": "Your confirmation is sent here; you also need it to look up your order.",
+  "PAYMENT_METHOD": "Payment",
+  "PREFERRED": "Preferred",
+  "PAYMENT_HINT": {
+    "cash": "Pay in cash when you pick up or receive your cakes.",
+    "paypal": "Pay online with PayPal or a card on the next page."
+  },
   "SUMMARY": "Order summary",
-  "PRICE_NOTE": "The final price is calculated by the shop when you place the order. You pay on the next page.",
+  "PRICE_NOTE": "The final price is calculated by the shop when you place the order.",
   "SUBMIT": "Place order",
   "SUBMITTING": "Placing order…",
   "ERRORS": {

@@ -1,6 +1,6 @@
 import { prisma } from '../lib/prisma.js';
 import { describeFriday, fridayToDbDate, type FridayDetails } from '../domain/friday.js';
-import { PRODUCTION_ORDER_STATUSES } from '../domain/orderStatus.js';
+import { PRODUCTION_ORDER_WHERE } from '../domain/orderStatus.js';
 import { buildProductionList } from '../domain/production.js';
 import type { BilingualText } from '../types/common.js';
 import type { IngredientUnit } from '../domain/units.js';
@@ -21,8 +21,7 @@ export async function getProductionList(friday: string): Promise<ProductionListD
   const orders = await prisma.order.findMany({
     where: {
       selectedFriday: fridayToDbDate(friday),
-      paymentStatus: 'approved',
-      status: { in: PRODUCTION_ORDER_STATUSES },
+      ...PRODUCTION_ORDER_WHERE,
     },
     select: { items: { select: { productId: true, nameEn: true, nameHe: true, quantity: true } } },
   });
