@@ -65,6 +65,16 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
+.with-tax {
+  white-space: nowrap;
+}
+
+.add-tax {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .totals {
   display: flex;
   flex-wrap: wrap;

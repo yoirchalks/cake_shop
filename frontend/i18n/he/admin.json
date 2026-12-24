@@ -277,6 +277,8 @@
       "SUBTOTAL": "סכום לפני מס",
       "TAX": "מס",
       "TAX_RATE": "מס ({{rate}}%)",
+      "ADD_TAX": "הוספת מס ({{rate}}%) לשורות שנבחרו",
+      "WITH_TAX": "כולל מס",
       "RECEIPT_TOTAL": "סה\"כ בקבלה",
       "SELECTED_TOTAL": "נבחרו ({{count}} שורות)",
       "ADD_LINE": "הוספת שורה",

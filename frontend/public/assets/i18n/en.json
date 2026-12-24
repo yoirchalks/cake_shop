@@ -278,6 +278,8 @@
         "SUBTOTAL": "Subtotal",
         "TAX": "Tax",
         "TAX_RATE": "Tax ({{rate}}%)",
+        "ADD_TAX": "Add tax ({{rate}}%) to the selected lines",
+        "WITH_TAX": "With tax",
         "RECEIPT_TOTAL": "Receipt total",
         "SELECTED_TOTAL": "Selected ({{count}} lines)",
         "ADD_LINE": "Add line",

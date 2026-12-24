@@ -43,6 +43,7 @@ export class ReceiptScanner {
   protected readonly form = this.formBuilder.group({
     vendor: [''],
     purchasedOn: ['', Validators.required],
+    addTax: [false],
     items: this.formBuilder.array([this.createItem()]),
   });
 
@@ -53,8 +54,18 @@ export class ReceiptScanner {
   protected readonly selectedItems = computed(() =>
     (this.formValue().items ?? []).filter((item) => item.selected),
   );
+  protected readonly taxRate = computed(() => this.scanned()?.taxRate ?? null);
+  protected readonly taxAdded = computed(
+    () => !!this.formValue().addTax && this.taxRate() !== null,
+  );
+  private readonly appliedTaxRate = computed(() => (this.taxAdded() ? (this.taxRate() ?? 0) : 0));
+  protected readonly lineAmountsWithTax = computed(() =>
+    (this.formValue().items ?? []).map((item) =>
+      item.selected ? this.withTax(item.amountNis ?? 0) : null,
+    ),
+  );
   protected readonly selectedTotal = computed(() =>
-    this.selectedItems().reduce((sum, item) => sum + (item.amountNis ?? 0), 0),
+    this.lineAmountsWithTax().reduce<number>((sum, amount) => sum + (amount ?? 0), 0),
   );
   protected readonly foreignCurrency = computed(() => {
     const currency = this.scanned()?.currency;
@@ -127,7 +138,7 @@ export class ReceiptScanner {
       .map((item) => ({
         description: item.description.trim(),
         quantity: item.quantity,
-        amountNis: Math.round((item.amountNis ?? 0) * 100) / 100,
+        amountNis: this.withTax(item.amountNis ?? 0),
       }));
 
     this.errorKey.set(null);
@@ -173,7 +184,12 @@ export class ReceiptScanner {
     this.form.patchValue({
       vendor: receipt.vendor ?? '',
       purchasedOn: receipt.date ?? todayInJerusalem(),
+      addTax: taxAddedOnTop(receipt),
     });
+  }
+
+  private withTax(amount: number): number {
+    return Math.round(amount * (1 + this.appliedTaxRate() / 100) * 100) / 100;
   }
 
   private createItem(
@@ -196,6 +212,18 @@ export class ReceiptScanner {
       this.previewUrl.set(null);
     }
   }
+}
+
+// Tax is charged on top of the line prices when the total exceeds the subtotal by at least the tax.
+// Otherwise, for example with VAT already included in the prices, the lines are kept as printed.
+function taxAddedOnTop({ subtotal, tax, taxRate, total }: ScannedReceipt): boolean {
+  return (
+    subtotal !== null &&
+    tax !== null &&
+    taxRate !== null &&
+    total !== null &&
+    total - subtotal >= tax - 0.01
+  );
 }
 
 function todayInJerusalem(): string {

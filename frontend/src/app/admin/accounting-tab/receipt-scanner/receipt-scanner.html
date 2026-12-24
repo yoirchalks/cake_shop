@@ -72,6 +72,9 @@
               <th scope="col">{{ 'ADMIN.ACCOUNTING.DESCRIPTION' | translate }}</th>
               <th scope="col">{{ 'ADMIN.ACCOUNTING.RECEIPT.QUANTITY' | translate }}</th>
               <th scope="col">{{ 'ADMIN.ACCOUNTING.AMOUNT' | translate }}</th>
+              @if (taxAdded()) {
+                <th scope="col">{{ 'ADMIN.ACCOUNTING.RECEIPT.WITH_TAX' | translate }}</th>
+              }
               <th scope="col">
                 <span class="visually-hidden">{{
                   'ADMIN.ACCOUNTING.RECEIPT.ACTIONS' | translate
@@ -125,6 +128,14 @@
                     "
                   />
                 </td>
+                @if (taxAdded()) {
+                  <td class="with-tax">
+                    @let amount = lineAmountsWithTax()[index];
+                    @if (amount !== null) {
+                      ₪{{ amount | number: '1.2-2' }}
+                    }
+                  </td>
+                }
                 <td>
                   <button
                     type="button"
@@ -181,6 +192,15 @@
           <dd>₪{{ selectedTotal() | number: '1.2-2' }}</dd>
         </div>
       </dl>
+
+      @if (taxRate(); as rate) {
+        <label class="add-tax">
+          <input class="item-checkbox" type="checkbox" formControlName="addTax" />
+          <span>{{
+            'ADMIN.ACCOUNTING.RECEIPT.ADD_TAX' | translate: { rate: rate | number: '1.0-2' }
+          }}</span>
+        </label>
+      }
 
       @if (incomplete()) {
         <p class="error-message" role="alert">
