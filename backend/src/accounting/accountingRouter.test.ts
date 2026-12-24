@@ -7,14 +7,27 @@ const findUser = vi.fn();
 const createReceipt = vi.fn();
 const createIncome = vi.fn();
 const createExpense = vi.fn();
-vi.mock('../lib/prisma.js', () => ({
-  prisma: {
+const updateIncome = vi.fn();
+const updateExpense = vi.fn();
+const deleteIncome = vi.fn();
+const deleteExpense = vi.fn();
+const countExpenses = vi.fn();
+const deleteReceipt = vi.fn();
+vi.mock('../lib/prisma.js', () => {
+  const prisma = {
     user: { findUnique: findUser },
-    receipt: { create: createReceipt },
-    income: { create: createIncome },
-    expense: { create: createExpense },
-  },
-}));
+    receipt: { create: createReceipt, delete: deleteReceipt },
+    income: { create: createIncome, update: updateIncome, delete: deleteIncome },
+    expense: {
+      create: createExpense,
+      update: updateExpense,
+      delete: deleteExpense,
+      count: countExpenses,
+    },
+    $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
+  };
+  return { prisma };
+});
 
 const { accountingRouter } = await import('./accountingRouter.js');
 const { errorHandler } = await import('../middleware/error.js');
@@ -43,9 +56,9 @@ const receipt = {
   items: [{ description: 'Flour', quantity: 2, amountNis: 9.8 }],
 };
 
-function post(path: string, body: unknown, token?: string) {
+function post(path: string, body: unknown, token?: string, method = 'POST') {
   return fetch(`${baseUrl}${path}`, {
-    method: 'POST',
+    method,
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -128,5 +141,72 @@ describe('manual accounting entries', () => {
       expect((await post('/entries', invalid, token)).status).toBe(400);
     }
     expect(createIncome).not.toHaveBeenCalled();
+  });
+});
+
+describe('editing and deleting entries', () => {
+  const update = { description: 'Flour', amountNis: 12.5, date: '2026-12-21' };
+  const adminToken = () => signToken({ sub: 'a1', role: 'admin' });
+
+  it('requires an admin', async () => {
+    expect((await post('/entries/income/i1', update, undefined, 'PATCH')).status).toBe(401);
+    findUser.mockResolvedValue({ id: 'c1', role: 'customer' });
+    const customer = signToken({ sub: 'c1', role: 'customer' });
+    expect((await post('/entries/income/i1', update, customer, 'PATCH')).status).toBe(403);
+    expect((await post('/entries/expense/e1', undefined, customer, 'DELETE')).status).toBe(403);
+    expect(updateIncome).not.toHaveBeenCalled();
+    expect(deleteExpense).not.toHaveBeenCalled();
+  });
+
+  it('updates income and expenses', async () => {
+    findUser.mockResolvedValue({ id: 'a1', role: 'admin' });
+    updateIncome.mockResolvedValue({ id: 'i1' });
+    updateExpense.mockResolvedValue({ id: 'e1' });
+    const day = new Date('2026-12-21T00:00:00Z');
+
+    expect((await post('/entries/income/i1', update, adminToken(), 'PATCH')).status).toBe(200);
+    expect(updateIncome).toHaveBeenCalledWith({
+      where: { id: 'i1' },
+      data: { description: 'Flour', amountNis: 12.5, receivedOn: day },
+    });
+    expect((await post('/entries/expense/e1', update, adminToken(), 'PATCH')).status).toBe(200);
+    expect(updateExpense).toHaveBeenCalledWith({
+      where: { id: 'e1' },
+      data: { description: 'Flour', amountNis: 12.5, spentOn: day },
+    });
+  });
+
+  it('rejects an unknown kind or invalid body', async () => {
+    findUser.mockResolvedValue({ id: 'a1', role: 'admin' });
+    updateIncome.mockClear();
+
+    expect((await post('/entries/refund/x1', update, adminToken(), 'PATCH')).status).toBe(400);
+    expect((await post('/entries/refund/x1', undefined, adminToken(), 'DELETE')).status).toBe(400);
+    expect(
+      (await post('/entries/income/i1', { ...update, amountNis: 0 }, adminToken(), 'PATCH')).status,
+    ).toBe(400);
+    expect(updateIncome).not.toHaveBeenCalled();
+  });
+
+  it('deletes income', async () => {
+    findUser.mockResolvedValue({ id: 'a1', role: 'admin' });
+    deleteIncome.mockResolvedValue({ id: 'i1' });
+
+    expect((await post('/entries/income/i1', undefined, adminToken(), 'DELETE')).status).toBe(204);
+    expect(deleteIncome).toHaveBeenCalledWith({ where: { id: 'i1' } });
+  });
+
+  it('removes a receipt once its last expense is deleted', async () => {
+    findUser.mockResolvedValue({ id: 'a1', role: 'admin' });
+    deleteExpense.mockResolvedValue({ id: 'e1', receiptId: 'r1' });
+    deleteReceipt.mockClear();
+
+    countExpenses.mockResolvedValueOnce(1);
+    expect((await post('/entries/expense/e1', undefined, adminToken(), 'DELETE')).status).toBe(204);
+    expect(deleteReceipt).not.toHaveBeenCalled();
+
+    countExpenses.mockResolvedValueOnce(0);
+    expect((await post('/entries/expense/e1', undefined, adminToken(), 'DELETE')).status).toBe(204);
+    expect(deleteReceipt).toHaveBeenCalledWith({ where: { id: 'r1' } });
   });
 });

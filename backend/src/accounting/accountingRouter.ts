@@ -1,6 +1,6 @@
 import express, { Router } from 'express';
 import { DateTime } from 'luxon';
-import { HTTP_BAD_REQUEST, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
+import { HTTP_BAD_REQUEST, HTTP_NO_CONTENT, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
 import { prisma } from '../lib/prisma.js';
 import { requireAuth } from '../middleware/auth.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
@@ -9,6 +9,8 @@ import { OllamaError } from '../lib/ollama.js';
 import { readReceipt } from './ollamaReceiptReader.js';
 import { ADMIN_VISIBLE_ORDER_WHERE } from '../domain/orderStatus.js';
 import {
+  entryParamsSchema,
+  entryUpdateRequestSchema,
   manualEntryRequestSchema,
   saveReceiptRequestSchema,
   scanReceiptRequestSchema,
@@ -83,6 +85,54 @@ accountingRouter.post('/entries', async (request, response) => {
       : await prisma.expense.create({ data: { description, amountNis, spentOn: day } });
 
   response.status(201).json(entry);
+});
+
+function parseEntryParams(params: unknown) {
+  const parsed = entryParamsSchema.safeParse(params);
+  if (!parsed.success) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'INVALID_REQUEST', 'Invalid entry');
+  }
+  return parsed.data;
+}
+
+accountingRouter.patch('/entries/:kind/:id', async (request, response) => {
+  const { kind, id } = parseEntryParams(request.params);
+  const parsed = entryUpdateRequestSchema.safeParse(request.body);
+  if (!parsed.success) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'INVALID_REQUEST', 'Invalid request body');
+  }
+
+  const { description, amountNis, date } = parsed.data;
+  const day = new Date(`${date}T00:00:00Z`);
+  const entry =
+    kind === 'income'
+      ? await prisma.income.update({
+          where: { id },
+          data: { description, amountNis, receivedOn: day },
+        })
+      : await prisma.expense.update({
+          where: { id },
+          data: { description, amountNis, spentOn: day },
+        });
+
+  response.json(entry);
+});
+
+accountingRouter.delete('/entries/:kind/:id', async (request, response) => {
+  const { kind, id } = parseEntryParams(request.params);
+  if (kind === 'income') {
+    await prisma.income.delete({ where: { id } });
+  } else {
+    await prisma.$transaction(async (tx) => {
+      const expense = await tx.expense.delete({ where: { id } });
+      // A receipt with no lines left no longer records anything.
+      if (expense.receiptId && (await tx.expense.count({ where: { receiptId: expense.receiptId } })) === 0) {
+        await tx.receipt.delete({ where: { id: expense.receiptId } });
+      }
+    });
+  }
+
+  response.status(HTTP_NO_CONTENT).end();
 });
 
 accountingRouter.get('/summary', async (_request, response) => {

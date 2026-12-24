@@ -99,3 +99,10 @@ export const manualEntryRequestSchema = z.object({
   amountNis: amountNis.refine((value) => value > 0, { message: 'Amount must be positive' }),
   date: z.string().regex(isoDate),
 });
+
+export const entryUpdateRequestSchema = manualEntryRequestSchema.omit({ kind: true });
+
+export const entryParamsSchema = z.object({
+  kind: z.enum(['income', 'expense']),
+  id: z.string().min(1),
+});
