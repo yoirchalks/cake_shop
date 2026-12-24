@@ -77,4 +77,16 @@ export class AccountingService {
   addEntry(request: ManualEntryRequest): Observable<unknown> {
     return this.http.post(`${API_URL}/entries`, request);
   }
+
+  updateEntry(
+    kind: EntryKind,
+    id: string,
+    request: Omit<ManualEntryRequest, 'kind'>,
+  ): Observable<unknown> {
+    return this.http.patch(`${API_URL}/entries/${kind}/${encodeURIComponent(id)}`, request);
+  }
+
+  deleteEntry(kind: EntryKind, id: string): Observable<unknown> {
+    return this.http.delete(`${API_URL}/entries/${kind}/${encodeURIComponent(id)}`);
+  }
 }

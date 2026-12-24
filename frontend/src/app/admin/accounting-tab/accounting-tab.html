@@ -82,35 +82,5 @@
   <app-manual-entry (saved)="loadSummary()" />
   <app-receipt-scanner (saved)="loadSummary()" />
 
-  <div class="table-card">
-    <h3>{{ 'ADMIN.ACCOUNTING.RECENT' | translate }}</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>{{ 'ADMIN.ACCOUNTING.DATE' | translate }}</th>
-          <th>{{ 'ADMIN.ACCOUNTING.DESCRIPTION' | translate }}</th>
-          <th>{{ 'ADMIN.ACCOUNTING.VENDOR' | translate }}</th>
-          <th>{{ 'ADMIN.ACCOUNTING.AMOUNT' | translate }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (transaction of summary()?.recentTransactions ?? []; track transaction.id) {
-          <tr>
-            <td>{{ transaction.date }}</td>
-            <td dir="auto">{{ transaction.description }}</td>
-            <td dir="auto">{{ transaction.vendor }}</td>
-            @if (transaction.kind === 'income') {
-              <td class="income">+₪{{ transaction.amountNis | number: '1.2-2' }}</td>
-            } @else {
-              <td class="expense">-₪{{ transaction.amountNis | number: '1.2-2' }}</td>
-            }
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="4">{{ 'ADMIN.ACCOUNTING.NO_TRANSACTIONS' | translate }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
+  <app-transaction-list [transactions]="summary()?.recentTransactions ?? []" (changed)="loadSummary()" />
 </section>

@@ -3,16 +3,6 @@
   background: var(--color-accent-soft);
 }
 
-.income {
-  color: var(--color-primary);
-  font-weight: 700;
-}
-
-.expense {
-  color: var(--color-text-muted);
-  font-weight: 700;
-}
-
 .error-message {
   color: var(--color-primary);
   font-weight: 700;

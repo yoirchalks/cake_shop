@@ -11,10 +11,11 @@ import { AdminOrdersService } from '../orders-tab/admin-orders.service';
 import { AccountingService, AccountingSummary, CashDueOrder } from './accounting.service';
 import { ManualEntry } from './manual-entry/manual-entry';
 import { ReceiptScanner } from './receipt-scanner/receipt-scanner';
+import { TransactionList } from './transaction-list/transaction-list';
 
 @Component({
   selector: 'app-accounting-tab',
-  imports: [TranslatePipe, DecimalPipe, LocalDatePipe, ReceiptScanner, ManualEntry],
+  imports: [TranslatePipe, DecimalPipe, LocalDatePipe, ReceiptScanner, ManualEntry, TransactionList],
   templateUrl: './accounting-tab.html',
   styleUrls: ['../admin-panel.css', './accounting-tab.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
