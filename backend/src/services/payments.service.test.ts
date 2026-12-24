@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { CustomError } from '@paypal/paypal-server-sdk';
 
 const prismaMock = vi.hoisted(() => ({
-  order: { findUnique: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() },
+  order: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() },
 }));
 const paypalMock = vi.hoisted(() => ({
   isPaypalConfigured: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock('../lib/paypal.js', () => paypalMock);
 vi.mock('../config/env.js', () => ({ env: { PAYPAL_CLIENT_ID: 'client-id' } }));
 vi.mock('./orderEmails.service.js', () => ({ sendOrderConfirmation }));
 
-const { capturePaypalOrder, createPaypalOrder, getPaymentConfig } = await import('./payments.service.js');
+const { cancelLapsedPaypalOrders, capturePaypalOrder, createPaypalOrder, getPaymentConfig } = await import('./payments.service.js');
 const { createPaypalOrderSchema } = await import('../vals/order.js');
 
 const beforeCutoff = DateTime.fromISO('2026-12-23T23:59:00', { zone: 'Asia/Jerusalem' }).toJSDate();
@@ -234,5 +234,49 @@ describe('capture PayPal order', () => {
   it('refuses when no PayPal payment was started', async () => {
     prismaMock.order.findUnique.mockResolvedValue(order({ paypalOrderId: null }));
     await expect(capturePaypalOrder(guest, 'o1', beforeCutoff)).rejects.toMatchObject({ code: 'ORDER_NOT_PAYABLE' });
+  });
+});
+
+describe('lapsed PayPal orders', () => {
+  const lapsedWhere = { id: 'o1', status: 'awaiting_payment', paymentStatus: { in: ['awaiting_payment', 'failed'] }, paypalOrderId: 'PP1' };
+
+  it('leaves unpaid orders alone just before the cutoff', async () => {
+    prismaMock.order.findMany.mockResolvedValue([order()]);
+    await expect(cancelLapsedPaypalOrders(beforeCutoff)).resolves.toBe(0);
+    expect(paypalMock.paypalOrders.getOrder).not.toHaveBeenCalled();
+    expect(prismaMock.order.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('cancels an unpaid order just after the cutoff', async () => {
+    prismaMock.order.findMany.mockResolvedValue([order()]);
+    paypalMock.paypalOrders.getOrder.mockResolvedValue({ result: { id: 'PP1', status: 'APPROVED' } });
+    await expect(cancelLapsedPaypalOrders(afterCutoff)).resolves.toBe(1);
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({ where: lapsedWhere, data: { status: 'cancelled' } });
+  });
+
+  it('cancels without asking PayPal when no payment was started', async () => {
+    prismaMock.order.findMany.mockResolvedValue([order({ paypalOrderId: null })]);
+    await cancelLapsedPaypalOrders(afterCutoff);
+    expect(paypalMock.paypalOrders.getOrder).not.toHaveBeenCalled();
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith({
+      where: { ...lapsedWhere, paypalOrderId: null },
+      data: { status: 'cancelled' },
+    });
+  });
+
+  it('records a capture that was never saved instead of cancelling', async () => {
+    prismaMock.order.findMany.mockResolvedValue([order()]);
+    paypalMock.paypalOrders.getOrder.mockResolvedValue(paypalOrder('COMPLETED'));
+    await expect(cancelLapsedPaypalOrders(afterCutoff)).resolves.toBe(0);
+    expect(prismaMock.order.updateMany).toHaveBeenCalledWith(expect.objectContaining({ data: { ...approvedData, paidAt: afterCutoff } }));
+    expect(prismaMock.order.updateMany).not.toHaveBeenCalledWith(expect.objectContaining({ data: { status: 'cancelled' } }));
+  });
+
+  it('keeps the order for the next run when PayPal cannot be reached', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    prismaMock.order.findMany.mockResolvedValue([order()]);
+    paypalMock.paypalOrders.getOrder.mockRejectedValue(new Error('timeout'));
+    await expect(cancelLapsedPaypalOrders(afterCutoff)).resolves.toBe(0);
+    expect(prismaMock.order.updateMany).not.toHaveBeenCalled();
   });
 });

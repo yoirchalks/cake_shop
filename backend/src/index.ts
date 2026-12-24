@@ -12,6 +12,7 @@ import { UPLOADS_URL_PATH } from './constants/upload.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { globalRateLimiter } from './middleware/rateLimit.js';
 import apiRouter from './routes/index.js';
+import { startLapsedOrderJob } from './jobs/lapsedOrders.js';
 
 const JSON_BODY_LIMIT = '100kb';
 const TRUSTED_PROXY_HOPS = 1;
@@ -53,4 +54,5 @@ app.use(errorHandler);
 
 app.listen(env.PORT, () => {
   console.log(`GreatCakes API listening on http://localhost:${env.PORT}`);
+  startLapsedOrderJob();
 });

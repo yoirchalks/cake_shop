@@ -216,6 +216,32 @@ async function settleCaptured(order: Order, paypalOrderId: string, paypalOrder: 
   await sendOrderConfirmation(result).catch((error: unknown) => console.error('Order confirmation email failed', error));
 }
 
+// PayPal orders still unpaid when their Friday's cutoff passes are cancelled; they were never made.
+export async function cancelLapsedPaypalOrders(now = new Date()): Promise<number> {
+  const unpaid = await prisma.order.findMany({
+    where: { paymentMethod: 'paypal', status: 'awaiting_payment', paymentStatus: { in: PAYABLE_PAYMENT_STATUSES } },
+  });
+  let cancelled = 0;
+  for (const order of unpaid) {
+    if (isFridayStillOpen(dbDateToIso(order.selectedFriday), now)) continue;
+    // A capture we never recorded (e.g. a dropped response) means the customer did pay.
+    if (order.paypalOrderId) {
+      try {
+        if (isPaypalConfigured() && (await reconcileCompleted(order, order.paypalOrderId, now))) continue;
+      } catch (error) {
+        console.error('Could not check PayPal before cancelling a lapsed order; will retry', { orderId: order.id, error });
+        continue;
+      }
+    }
+    const updated = await prisma.order.updateMany({
+      where: { id: order.id, status: 'awaiting_payment', paymentStatus: { in: PAYABLE_PAYMENT_STATUSES }, paypalOrderId: order.paypalOrderId },
+      data: { status: 'cancelled' },
+    });
+    cancelled += updated.count;
+  }
+  return cancelled;
+}
+
 // Returns only once PayPal has accepted the refund (or had already refunded the capture).
 export async function refundPayment(captureId: string): Promise<void> {
   let status: RefundStatus | undefined;
