@@ -5,8 +5,15 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const findUser = vi.fn();
 const createReceipt = vi.fn();
+const createIncome = vi.fn();
+const createExpense = vi.fn();
 vi.mock('../lib/prisma.js', () => ({
-  prisma: { user: { findUnique: findUser }, receipt: { create: createReceipt } },
+  prisma: {
+    user: { findUnique: findUser },
+    receipt: { create: createReceipt },
+    income: { create: createIncome },
+    expense: { create: createExpense },
+  },
 }));
 
 const { accountingRouter } = await import('./accountingRouter.js');
@@ -54,6 +61,7 @@ describe('accountingRouter access control', () => {
       (await post('/receipts/scan', { imageBase64: 'x', mimeType: 'image/jpeg' })).status,
     ).toBe(401);
     expect((await post('/receipts', receipt)).status).toBe(401);
+    expect((await post('/entries', {})).status).toBe(401);
     expect(createReceipt).not.toHaveBeenCalled();
   });
 
@@ -73,5 +81,52 @@ describe('accountingRouter access control', () => {
     expect((await post('/receipts', { ...receipt, items: [] }, token)).status).toBe(400);
     expect((await post('/receipts', receipt, token)).status).toBe(201);
     expect(createReceipt).toHaveBeenCalledOnce();
+  });
+});
+
+describe('manual accounting entries', () => {
+  const entry = { kind: 'income', description: 'Catering', amountNis: 250.5, date: '2026-12-20' };
+
+  it('forbids customers', async () => {
+    findUser.mockResolvedValue({ id: 'c1', role: 'customer' });
+    const response = await post('/entries', entry, signToken({ sub: 'c1', role: 'customer' }));
+
+    expect(response.status).toBe(403);
+    expect(createIncome).not.toHaveBeenCalled();
+  });
+
+  it('records income and expenses on the given day', async () => {
+    findUser.mockResolvedValue({ id: 'a1', role: 'admin' });
+    createIncome.mockResolvedValue({ id: 'i1' });
+    createExpense.mockResolvedValue({ id: 'e1' });
+    const token = signToken({ sub: 'a1', role: 'admin' });
+
+    expect((await post('/entries', entry, token)).status).toBe(201);
+    expect(createIncome).toHaveBeenCalledWith({
+      data: { description: 'Catering', amountNis: 250.5, receivedOn: new Date('2026-12-20T00:00:00Z') },
+    });
+
+    expect((await post('/entries', { ...entry, kind: 'expense' }, token)).status).toBe(201);
+    expect(createExpense).toHaveBeenCalledWith({
+      data: { description: 'Catering', amountNis: 250.5, spentOn: new Date('2026-12-20T00:00:00Z') },
+    });
+  });
+
+  it('rejects invalid entries', async () => {
+    findUser.mockResolvedValue({ id: 'a1', role: 'admin' });
+    const token = signToken({ sub: 'a1', role: 'admin' });
+    createIncome.mockClear();
+
+    for (const invalid of [
+      { ...entry, kind: 'refund' },
+      { ...entry, description: '  ' },
+      { ...entry, amountNis: 0 },
+      { ...entry, amountNis: -5 },
+      { ...entry, amountNis: 1.234 },
+      { ...entry, date: '20/12/2026' },
+    ]) {
+      expect((await post('/entries', invalid, token)).status).toBe(400);
+    }
+    expect(createIncome).not.toHaveBeenCalled();
   });
 });

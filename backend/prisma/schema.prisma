@@ -314,3 +314,13 @@ model Expense {
 
   @@index([spentOn])
 }
+
+model Income {
+  id          String   @id @default(cuid())
+  description String
+  amountNis   Decimal  @db.Decimal(10, 2)
+  receivedOn  DateTime @db.Date
+  createdAt   DateTime @default(now())
+
+  @@index([receivedOn])
+}

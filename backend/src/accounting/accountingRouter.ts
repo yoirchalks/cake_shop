@@ -7,7 +7,12 @@ import { requireAdmin } from '../middleware/requireAdmin.js';
 import { ApiError } from '../utils/apiError.js';
 import { OllamaError } from '../lib/ollama.js';
 import { readReceipt } from './ollamaReceiptReader.js';
-import { saveReceiptRequestSchema, scanReceiptRequestSchema } from './receiptSchema.js';
+import { ADMIN_VISIBLE_ORDER_WHERE } from '../domain/orderStatus.js';
+import {
+  manualEntryRequestSchema,
+  saveReceiptRequestSchema,
+  scanReceiptRequestSchema,
+} from './receiptSchema.js';
 
 const shopZone = 'Asia/Jerusalem';
 
@@ -64,13 +69,29 @@ accountingRouter.post('/receipts', async (request, response) => {
   response.status(201).json(receipt);
 });
 
+accountingRouter.post('/entries', async (request, response) => {
+  const parsed = manualEntryRequestSchema.safeParse(request.body);
+  if (!parsed.success) {
+    throw new ApiError(HTTP_BAD_REQUEST, 'INVALID_REQUEST', 'Invalid request body');
+  }
+
+  const { kind, description, amountNis, date } = parsed.data;
+  const day = new Date(`${date}T00:00:00Z`);
+  const entry =
+    kind === 'income'
+      ? await prisma.income.create({ data: { description, amountNis, receivedOn: day } })
+      : await prisma.expense.create({ data: { description, amountNis, spentOn: day } });
+
+  response.status(201).json(entry);
+});
+
 accountingRouter.get('/summary', async (_request, response) => {
   const monthStart = DateTime.now().setZone(shopZone).startOf('month');
   const nextMonthStart = monthStart.plus({ months: 1 });
   const monthStartDate = new Date(`${monthStart.toISODate()}T00:00:00Z`);
   const nextMonthStartDate = new Date(`${nextMonthStart.toISODate()}T00:00:00Z`);
 
-  const [revenue, expenses, recentExpenses] = await Promise.all([
+  const [revenue, incomes, expenses, recentExpenses, recentIncomes, cashDueOrders] = await Promise.all([
     prisma.order.aggregate({
       _sum: { totalNis: true },
       where: {
@@ -82,6 +103,10 @@ accountingRouter.get('/summary', async (_request, response) => {
         },
       },
     }),
+    prisma.income.aggregate({
+      _sum: { amountNis: true },
+      where: { receivedOn: { gte: monthStartDate, lt: nextMonthStartDate } },
+    }),
     prisma.expense.aggregate({
       _sum: { amountNis: true },
       where: { spentOn: { gte: monthStartDate, lt: nextMonthStartDate } },
@@ -91,22 +116,59 @@ accountingRouter.get('/summary', async (_request, response) => {
       take: 20,
       include: { receipt: { select: { vendor: true } } },
     }),
+    prisma.income.findMany({
+      orderBy: [{ receivedOn: 'desc' }, { createdAt: 'desc' }],
+      take: 20,
+    }),
+    prisma.order.findMany({
+      where: {
+        AND: [ADMIN_VISIBLE_ORDER_WHERE],
+        paymentMethod: 'cash',
+        paymentStatus: 'awaiting_payment',
+        status: { not: 'cancelled' },
+      },
+      orderBy: [{ selectedFriday: 'asc' }, { createdAt: 'asc' }],
+      select: { id: true, contactName: true, selectedFriday: true, totalNis: true },
+    }),
   ]);
 
-  const revenueNis = revenue._sum.totalNis ?? 0;
+  const revenueNis =
+    Math.round(((revenue._sum.totalNis ?? 0) + (incomes._sum.amountNis?.toNumber() ?? 0)) * 100) /
+    100;
   const expensesNis = expenses._sum.amountNis?.toNumber() ?? 0;
+  const recentTransactions = [
+    ...recentExpenses.map((expense) => ({
+      id: expense.id,
+      kind: 'expense' as const,
+      description: expense.description,
+      vendor: expense.receipt?.vendor ?? null,
+      amountNis: expense.amountNis.toNumber(),
+      date: expense.spentOn.toISOString().slice(0, 10),
+      createdAt: expense.createdAt.toISOString(),
+    })),
+    ...recentIncomes.map((income) => ({
+      id: income.id,
+      kind: 'income' as const,
+      description: income.description,
+      vendor: null,
+      amountNis: income.amountNis.toNumber(),
+      date: income.receivedOn.toISOString().slice(0, 10),
+      createdAt: income.createdAt.toISOString(),
+    })),
+  ]
+    .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 20);
 
   response.json({
     revenueNis,
     expensesNis,
     netNis: Math.round((revenueNis - expensesNis) * 100) / 100,
-    recentExpenses: recentExpenses.map((expense) => ({
-      id: expense.id,
-      description: expense.description,
-      vendor: expense.receipt?.vendor ?? null,
-      quantity: expense.quantity?.toNumber() ?? null,
-      amountNis: expense.amountNis.toNumber(),
-      spentOn: expense.spentOn.toISOString().slice(0, 10),
+    recentTransactions,
+    cashDueOrders: cashDueOrders.map((order) => ({
+      id: order.id,
+      contactName: order.contactName,
+      friday: order.selectedFriday.toISOString().slice(0, 10),
+      totalNis: order.totalNis,
     })),
   });
 });

@@ -92,3 +92,10 @@ export const saveReceiptRequestSchema = z.object({
 });
 
 export type SaveReceiptRequest = z.infer<typeof saveReceiptRequestSchema>;
+
+export const manualEntryRequestSchema = z.object({
+  kind: z.enum(['income', 'expense']),
+  description: z.string().trim().min(1).max(300),
+  amountNis: amountNis.refine((value) => value > 0, { message: 'Amount must be positive' }),
+  date: z.string().regex(isoDate),
+});
