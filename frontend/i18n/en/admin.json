@@ -305,6 +305,33 @@
     "CANCEL": "Cancel",
     "NAMES_REQUIRED": "Enter the name in both English and Hebrew."
   },
+  "PAN_SIZES": {
+    "MANAGE_TITLE": "Pan sizes",
+    "LIST_TITLE": "Available pans",
+    "EMPTY": "No pan sizes yet.",
+    "NONE_YET": "Add a pan size under “Pan sizes” before adding a product.",
+    "ADD_TITLE": "Add a pan size",
+    "NAME_EN": "English name",
+    "NAME_HE": "Hebrew name",
+    "SHAPE": "Shape",
+    "SHAPES": {
+      "round": "Round",
+      "ring": "Ring (bundt)",
+      "rect": "Rectangular or square"
+    },
+    "DIAMETER": "Diameter (cm)",
+    "WIDTH": "Width (cm)",
+    "LENGTH": "Length (cm)",
+    "HEIGHT": "Height (cm)",
+    "ADD_BUTTON": "Add pan size",
+    "FIELDS_ERROR": "Enter both names and whole-centimetre dimensions from 1 to 100.",
+    "DUPLICATE": "A pan with this name or these dimensions already exists.",
+    "SAVE_ERROR": "The pan size could not be saved. Please try again.",
+    "DELETE": "Delete",
+    "DELETE_LABEL": "Delete pan size {{name}}",
+    "DELETE_CONFIRM": "Delete the pan size {{name}}?",
+    "DELETE_ERROR": "The pan size could not be deleted. Please try again."
+  },
   "PRODUCTION": {
     "TITLE": "Ingredient list",
     "PRINT": "Print",
@@ -357,7 +384,8 @@
     "INGREDIENT_NOT_FOUND": "One of the ingredients no longer exists. Reload the page and try again.",
     "NOT_FOUND": "This item no longer exists. Reload the page.",
     "TOO_MANY_IMAGES": "A product can have at most 8 images.",
-    "UNKNOWN_IMAGE": "The product's images changed. Reload the page and try again."
+    "UNKNOWN_IMAGE": "The product's images changed. Reload the page and try again.",
+    "PAN_SIZE_IN_USE": "Products still use this pan size. Change their size first, then delete it."
   },
   "REVIEWS": {
     "EYEBROW": "Customers",

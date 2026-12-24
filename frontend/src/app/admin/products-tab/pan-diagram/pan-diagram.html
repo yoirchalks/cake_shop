@@ -9,7 +9,7 @@
     'ADMIN.PRODUCTS.PAN.DIAGRAM_LABEL'
       | translate
         : {
-            pan: 'PAN_SIZES.' + panSize.id | translate,
+            pan: panSize.name | bilingual: locale(),
             length: panSize.lengthCm,
             width: panSize.widthCm,
             height: panSize.heightCm,

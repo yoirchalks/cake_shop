@@ -19,6 +19,7 @@ import {
   TagMatch,
 } from '../../../shared/catalog-filter';
 import { CatalogFilters } from '../../../shared/components/catalog-filters/catalog-filters';
+import { PanSize } from '../../../shared/pan-sizes';
 import { LabelPicker } from '../label-picker/label-picker';
 import { ProductImages } from '../product-images/product-images';
 import {
@@ -29,7 +30,7 @@ import {
 } from '../product-details';
 
 export interface CatalogProduct extends AdminProduct {
-  panId: string | null;
+  pan: PanSize | null;
 }
 
 export type StatusFilter = 'all' | 'active' | 'inactive';
@@ -54,6 +55,7 @@ export class ProductCarousel {
   readonly busyId = input<string | null>(null);
   readonly categories = input.required<ProductLabel[]>();
   readonly tags = input.required<ProductLabel[]>();
+  readonly pans = input.required<readonly PanSize[]>();
 
   readonly toggleActive = output<AdminProduct>();
   readonly toggleFeatured = output<AdminProduct>();
@@ -99,10 +101,11 @@ export class ProductCarousel {
       tags: this.tagFilter(),
       tagMatch: this.tagMatch(),
     };
+    const pans = this.pans();
     const matches = this.products().filter(
       (product) =>
         (status === 'all' || product.active === (status === 'active')) &&
-        matchesCatalogFilters(product, filters),
+        matchesCatalogFilters(product, filters, pans),
     );
     return sortCatalog(matches, this.sort(), this.locale());
   });

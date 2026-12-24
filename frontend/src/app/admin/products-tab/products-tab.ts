@@ -34,7 +34,11 @@ import {
   PRODUCT_IMAGE_TYPES,
   validProductImages,
 } from './product-images-rules';
-import { findPanSize, PAN_SIZES, panSizeLabel } from '../../shared/pan-sizes';
+import { findPanSize, PanSize } from '../../shared/pan-sizes';
+import { PanSizesService } from '../../shared/services/pan-sizes.service';
+import { PanSizeManager } from './pan-size-manager/pan-size-manager';
+import { injectLocale } from '../../shared/locale';
+import { BilingualPipe } from '../../shared/pipes/bilingual';
 
 function emptyLabels(): LabelSettings {
   return { categoryId: OTHER_CATEGORY_ID, tagIds: [] };
@@ -55,8 +59,10 @@ function emptyDraft() {
   imports: [
     FormsModule,
     TranslatePipe,
+    BilingualPipe,
     FileSelector,
     PanDiagram,
+    PanSizeManager,
     ProductCarousel,
     AllergenEditor,
     LabelPicker,
@@ -68,23 +74,26 @@ function emptyDraft() {
 })
 export class ProductsTab {
   private readonly api = inject(AdminProductsService);
+  private readonly panSizesApi = inject(PanSizesService);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly fileSelector = viewChild.required(FileSelector);
 
   protected readonly imageTypes = PRODUCT_IMAGE_TYPES;
   protected readonly maxImages = MAX_PRODUCT_IMAGES;
-  protected readonly panSizes = PAN_SIZES;
-  protected readonly panId = signal(PAN_SIZES[0].id);
-  protected readonly selectedPan = computed(
-    () => PAN_SIZES.find((pan) => pan.id === this.panId()) ?? PAN_SIZES[0],
-  );
+  protected readonly locale = injectLocale();
+  protected readonly panSizes = signal<PanSize[]>([]);
+  private readonly panId = signal<string | null>(null);
+  protected readonly selectedPan = computed<PanSize | undefined>(() => {
+    const pans = this.panSizes();
+    return pans.find((pan) => pan.id === this.panId()) ?? pans[0];
+  });
 
   private readonly productList = signal<AdminProduct[]>([]);
   protected readonly products = computed<CatalogProduct[]>(() =>
     this.productList().map((product) => ({
       ...product,
-      panId: findPanSize(product.fixedSize)?.id ?? null,
+      pan: findPanSize(this.panSizes(), product.fixedSize) ?? null,
     })),
   );
 
@@ -113,6 +122,13 @@ export class ProductsTab {
   protected loadProducts(): void {
     this.loadLabels('category');
     this.loadLabels('tag');
+    this.panSizesApi
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (pans) => this.panSizes.set(pans),
+        error: () => this.loadFailed.set(true),
+      });
     this.api
       .list()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -143,9 +159,12 @@ export class ProductsTab {
     this.labelsOf(kind).update((labels) => [...labels, label]);
   }
 
-  protected panLabel(id: string): string {
-    const pan = PAN_SIZES.find((size) => size.id === id);
-    return pan ? panSizeLabel(pan) : '';
+  protected panAdded(pan: PanSize): void {
+    this.panSizes.update((pans) => [...pans, pan]);
+  }
+
+  protected panRemoved(pan: PanSize): void {
+    this.panSizes.update((pans) => pans.filter((item) => item.id !== pan.id));
   }
 
   protected onAddToggle(event: Event): void {
@@ -169,15 +188,17 @@ export class ProductsTab {
       fields[key] = fields[key].trim();
     }
     const images = this.images;
+    const pan = this.selectedPan();
     const allergens = normalizeAllergens(this.allergenSettings());
     const fieldsMissing =
+      !pan ||
       Object.values(fields).some((value) => !value) ||
       price === null ||
       !Number.isInteger(price) ||
       price <= 0;
     this.noteError.set(!allergens);
     this.fieldsError.set(fieldsMissing);
-    if (!allergens || fieldsMissing || !images.length || this.saving()) {
+    if (!allergens || fieldsMissing || !pan || !images.length || this.saving()) {
       this.imageError.set(!images.length);
       return;
     }
@@ -190,7 +211,7 @@ export class ProductsTab {
           ...fields,
           ...allergens,
           ...this.labelSettings(),
-          fixedSize: panSizeLabel(this.selectedPan()),
+          fixedSize: pan.label,
           priceNis: price,
         },
         images,

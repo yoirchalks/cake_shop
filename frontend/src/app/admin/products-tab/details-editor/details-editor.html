@@ -39,9 +39,9 @@
         @if (legacySize(); as size) {
           <option [value]="size" selected>{{ size }}</option>
         }
-        @for (pan of panOptions; track pan.id) {
-          <option [value]="pan.value" [selected]="pan.value === details().fixedSize">
-            {{ 'PAN_SIZES.' + pan.id | translate }} · {{ pan.value }}
+        @for (pan of pans(); track pan.id) {
+          <option [value]="pan.label" [selected]="pan.label === details().fixedSize">
+            {{ pan.name | bilingual: locale() }} · {{ pan.label }}
           </option>
         }
       </select>

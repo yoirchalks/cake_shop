@@ -18,7 +18,9 @@ import {
 import { CatalogFilters } from '../shared/components/catalog-filters/catalog-filters';
 import { injectLocale } from '../shared/locale';
 import { Product } from '../shared/models/order';
+import { PanSize } from '../shared/pan-sizes';
 import { CartService } from '../shared/services/cart.service';
+import { PanSizesService } from '../shared/services/pan-sizes.service';
 import { ShopService } from '../shared/services/shop.service';
 import { ProductCard } from './product-card/product-card';
 
@@ -33,10 +35,12 @@ type LoadState = 'loading' | 'ready' | 'error';
 })
 export class Storefront {
   private readonly shop = inject(ShopService);
+  private readonly panSizes = inject(PanSizesService);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly cart = inject(CartService);
 
   protected readonly products = signal<Product[]>([]);
+  protected readonly pans = signal<PanSize[]>([]);
   protected readonly state = signal<LoadState>('loading');
   protected readonly query = signal('');
   protected readonly size = signal('');
@@ -53,7 +57,10 @@ export class Storefront {
       tags: this.tags(),
       tagMatch: this.tagMatch(),
     };
-    const matches = this.products().filter((product) => matchesCatalogFilters(product, filters));
+    const pans = this.pans();
+    const matches = this.products().filter((product) =>
+      matchesCatalogFilters(product, filters, pans),
+    );
     return sortCatalog(matches, this.sort(), this.locale());
   });
 
@@ -63,6 +70,11 @@ export class Storefront {
 
   protected load(): void {
     this.state.set('loading');
+    // Without pan names the size filter only offers "Other", so the catalog still works.
+    this.panSizes
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (pans) => this.pans.set(pans), error: () => this.pans.set([]) });
     this.shop
       .products()
       .pipe(takeUntilDestroyed(this.destroyRef))

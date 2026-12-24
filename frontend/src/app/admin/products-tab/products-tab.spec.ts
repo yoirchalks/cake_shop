@@ -10,6 +10,28 @@ import { ProductsTab } from './products-tab';
 const URL = `${API_BASE_URL}/admin/products`;
 const CATEGORIES_URL = `${API_BASE_URL}/admin/categories`;
 const TAGS_URL = `${API_BASE_URL}/admin/tags`;
+const PAN_SIZES_URL = `${API_BASE_URL}/pan-sizes`;
+
+const pans = [
+  {
+    id: 'english-cake',
+    name: { en: 'English cake pan', he: 'תבנית אינגליש קייק' },
+    shape: 'rect',
+    widthCm: 11,
+    lengthCm: 25,
+    heightCm: 7,
+    label: '25×11×7 cm',
+  },
+  {
+    id: 'round-24',
+    name: { en: 'Round 24 cm', he: 'עגולה 24 ס״מ' },
+    shape: 'round',
+    widthCm: 24,
+    lengthCm: 24,
+    heightCm: 6,
+    label: 'Ø24×6 cm',
+  },
+];
 
 const categories = [
   { id: 'other', name: { en: 'Other', he: 'אחר' } },
@@ -62,6 +84,7 @@ describe('ProductsTab', () => {
     fixture.detectChanges();
     http.expectOne(CATEGORIES_URL).flush(categories);
     http.expectOne(TAGS_URL).flush(tags);
+    http.expectOne(PAN_SIZES_URL).flush(pans);
     http.expectOne(URL).flush([cake]);
     fixture.detectChanges();
     return { fixture, element: fixture.nativeElement as HTMLElement };

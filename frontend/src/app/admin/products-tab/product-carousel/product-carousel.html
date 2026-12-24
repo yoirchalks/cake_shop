@@ -3,6 +3,7 @@
     <h3 id="catalog-title">{{ 'ADMIN.PRODUCTS.CATALOG' | translate }}</h3>
     <app-catalog-filters
       [products]="products()"
+      [pans]="pans()"
       [query]="query()"
       [size]="size()"
       (queryChange)="setQuery($event)"
@@ -89,8 +90,8 @@
               <span class="tag">{{ label.name | bilingual: locale() }}</span>
             }
             <span class="tag">
-              @if (product.panId) {
-                {{ 'PAN_SIZES.' + product.panId | translate }} ·
+              @if (product.pan; as pan) {
+                {{ pan.name | bilingual: locale() }} ·
               }
               <bdi>{{ product.fixedSize }}</bdi>
             </span>
@@ -178,7 +179,7 @@
           }
           @if (detailsEditingId() === product.id) {
             <div class="allergen-edit">
-              <app-details-editor [(details)]="detailsDraft" />
+              <app-details-editor [pans]="pans()" [(details)]="detailsDraft" />
               @if (detailsError()) {
                 <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.FIELDS_ERROR' | translate }}</p>
               }

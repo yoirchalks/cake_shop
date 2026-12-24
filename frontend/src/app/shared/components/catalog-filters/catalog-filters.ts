@@ -11,6 +11,7 @@ import {
   TagMatch,
 } from '../../catalog-filter';
 import { injectLocale } from '../../locale';
+import { PanSize } from '../../pan-sizes';
 import { BilingualPipe } from '../../pipes/bilingual';
 
 @Component({
@@ -22,6 +23,7 @@ import { BilingualPipe } from '../../pipes/bilingual';
 })
 export class CatalogFilters {
   readonly products = input.required<readonly FilterableProduct[]>();
+  readonly pans = input.required<readonly PanSize[]>();
   readonly query = model('');
   readonly size = model('');
   readonly category = model('');
@@ -33,7 +35,7 @@ export class CatalogFilters {
   protected readonly otherSize = OTHER_SIZE;
   protected readonly sorts = CATALOG_SORTS;
   protected readonly tagMatches = TAG_MATCHES;
-  protected readonly sizeOptions = computed(() => catalogSizeOptions(this.products()));
+  protected readonly sizeOptions = computed(() => catalogSizeOptions(this.products(), this.pans()));
   protected readonly labelOptions = computed(() =>
     catalogLabelOptions(this.products(), this.locale()),
   );

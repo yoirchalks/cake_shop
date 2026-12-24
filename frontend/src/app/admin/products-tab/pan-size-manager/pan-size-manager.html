@@ -1,0 +1,100 @@
+<div class="pan-size-manager">
+  <section class="pan-list" aria-labelledby="pan-list-title">
+    <h4 id="pan-list-title">{{ 'ADMIN.PAN_SIZES.LIST_TITLE' | translate }}</h4>
+    <ul>
+      @for (pan of pans(); track pan.id) {
+        <li>
+          <span class="pan-name">{{ pan.name | bilingual: locale() }}</span>
+          <bdi class="pan-label" dir="ltr">{{ pan.label }}</bdi>
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="busyId() === pan.id"
+            [attr.aria-label]="
+              'ADMIN.PAN_SIZES.DELETE_LABEL' | translate: { name: pan.name | bilingual: locale() }
+            "
+            (click)="remove(pan)"
+          >
+            {{ 'ADMIN.PAN_SIZES.DELETE' | translate }}
+          </button>
+        </li>
+      } @empty {
+        <li class="hint">{{ 'ADMIN.PAN_SIZES.EMPTY' | translate }}</li>
+      }
+    </ul>
+    @if (listErrorKey(); as key) {
+      <p class="error" role="alert">{{ key | translate }}</p>
+    }
+  </section>
+
+  <form class="pan-form" (submit)="submit($event)">
+    <h4>{{ 'ADMIN.PAN_SIZES.ADD_TITLE' | translate }}</h4>
+    <label>
+      <span>{{ 'ADMIN.PAN_SIZES.NAME_EN' | translate }}</span>
+      <input [value]="draft().nameEn" (input)="setName('nameEn', $event)" required />
+    </label>
+    <label>
+      <span>{{ 'ADMIN.PAN_SIZES.NAME_HE' | translate }}</span>
+      <input dir="rtl" [value]="draft().nameHe" (input)="setName('nameHe', $event)" required />
+    </label>
+    <label>
+      <span>{{ 'ADMIN.PAN_SIZES.SHAPE' | translate }}</span>
+      <select (change)="setShape($event)">
+        @for (shape of shapes; track shape) {
+          <option [value]="shape" [selected]="draft().shape === shape">
+            {{ 'ADMIN.PAN_SIZES.SHAPES.' + shape | translate }}
+          </option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>
+        {{ (isRect() ? 'ADMIN.PAN_SIZES.WIDTH' : 'ADMIN.PAN_SIZES.DIAMETER') | translate }}
+      </span>
+      <input
+        type="number"
+        min="1"
+        [max]="maxCm"
+        step="1"
+        [value]="draft().widthCm ?? ''"
+        (input)="setDimension('widthCm', $event)"
+        required
+      />
+    </label>
+    @if (isRect()) {
+      <label>
+        <span>{{ 'ADMIN.PAN_SIZES.LENGTH' | translate }}</span>
+        <input
+          type="number"
+          min="1"
+          [max]="maxCm"
+          step="1"
+          [value]="draft().lengthCm ?? ''"
+          (input)="setDimension('lengthCm', $event)"
+          required
+        />
+      </label>
+    }
+    <label>
+      <span>{{ 'ADMIN.PAN_SIZES.HEIGHT' | translate }}</span>
+      <input
+        type="number"
+        min="1"
+        [max]="maxCm"
+        step="1"
+        [value]="draft().heightCm ?? ''"
+        (input)="setDimension('heightCm', $event)"
+        required
+      />
+    </label>
+    @if (preview(); as pan) {
+      <app-pan-diagram class="preview" [pan]="pan" />
+    }
+    @if (formErrorKey(); as key) {
+      <p class="error" role="alert">{{ key | translate }}</p>
+    }
+    <button type="submit" class="secondary-button" [disabled]="saving()">
+      {{ 'ADMIN.PAN_SIZES.ADD_BUTTON' | translate }}
+    </button>
+  </form>
+</div>

@@ -1,8 +1,29 @@
 import { TestBed } from '@angular/core/testing';
 import { provideTranslateService, TranslateLoader } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { PAN_SIZES, panSizeLabel } from '../../../shared/pan-sizes';
+import { PanSize } from '../../../shared/pan-sizes';
 import { CatalogProduct, ProductCarousel } from './product-carousel';
+
+const pans: PanSize[] = [
+  {
+    id: 'english-cake',
+    name: { en: 'English cake pan', he: 'תבנית אינגליש קייק' },
+    shape: 'rect',
+    widthCm: 11,
+    lengthCm: 25,
+    heightCm: 7,
+    label: '25×11×7 cm',
+  },
+  {
+    id: 'round-24',
+    name: { en: 'Round 24 cm', he: 'עגולה 24 ס״מ' },
+    shape: 'round',
+    widthCm: 24,
+    lengthCm: 24,
+    heightCm: 6,
+    label: 'Ø24×6 cm',
+  },
+];
 
 function product(
   id: string,
@@ -13,7 +34,7 @@ function product(
   category = { id: 'other', name: { en: 'Other', he: 'אחר' } },
   tags: CatalogProduct['tags'] = [],
 ): CatalogProduct {
-  const pan = PAN_SIZES.find((size) => size.id === panId);
+  const pan = pans.find((size) => size.id === panId) ?? null;
   return {
     id,
     slug: id,
@@ -27,13 +48,13 @@ function product(
     overrideAllergens: [],
     imageUrl: `/img/${id}.png`,
     imageUrls: [`/img/${id}.png`],
-    fixedSize: pan ? panSizeLabel(pan) : '18 cm',
+    fixedSize: pan?.label ?? '18 cm',
     priceNis,
     category,
     tags,
     active,
     featured: false,
-    panId,
+    pan,
   };
 }
 
@@ -64,6 +85,7 @@ describe('ProductCarousel', () => {
     fixture.componentRef.setInput('products', products);
     fixture.componentRef.setInput('categories', [cheesecakes]);
     fixture.componentRef.setInput('tags', [glutenFree, vegan]);
+    fixture.componentRef.setInput('pans', pans);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const featured = () => element.querySelector('.feature-card h4')?.textContent?.trim();

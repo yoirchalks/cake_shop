@@ -70,10 +70,10 @@
         <div class="field-row">
           <label>
             <span>{{ 'ADMIN.PRODUCTS.SIZE' | translate }}</span>
-            <select name="pan" [value]="panId()" (change)="setPan($event)">
-              @for (pan of panSizes; track pan.id) {
-                <option [value]="pan.id" [selected]="pan.id === panId()">
-                  {{ 'PAN_SIZES.' + pan.id | translate }} · {{ panLabel(pan.id) }}
+            <select name="pan" (change)="setPan($event)">
+              @for (pan of panSizes(); track pan.id) {
+                <option [value]="pan.id" [selected]="pan.id === selectedPan()?.id">
+                  {{ pan.name | bilingual: locale() }} · {{ pan.label }}
                 </option>
               }
             </select>
@@ -83,10 +83,14 @@
             <input name="price" type="number" min="1" step="1" [(ngModel)]="draft.price" required />
           </label>
         </div>
-        <div class="pan-preview">
-          <app-pan-diagram [pan]="selectedPan()" />
-          <p class="hint">{{ 'ADMIN.PRODUCTS.PAN.HINT' | translate }}</p>
-        </div>
+        @if (selectedPan(); as pan) {
+          <div class="pan-preview">
+            <app-pan-diagram [pan]="pan" />
+            <p class="hint">{{ 'ADMIN.PRODUCTS.PAN.HINT' | translate }}</p>
+          </div>
+        } @else {
+          <p class="hint">{{ 'ADMIN.PAN_SIZES.NONE_YET' | translate }}</p>
+        }
       </div>
 
       <div class="form-actions">
@@ -111,6 +115,15 @@
     </div>
   </details>
 
+  <details class="add-panel">
+    <summary>{{ 'ADMIN.PAN_SIZES.MANAGE_TITLE' | translate }}</summary>
+    <app-pan-size-manager
+      [pans]="panSizes()"
+      (added)="panAdded($event)"
+      (removed)="panRemoved($event)"
+    />
+  </details>
+
   @if (loadFailed()) {
     <p class="error" role="alert">
       {{ 'ADMIN.PRODUCTS.LOAD_ERROR' | translate }}
@@ -127,6 +140,7 @@
     [busyId]="busyId()"
     [categories]="categories()"
     [tags]="tags()"
+    [pans]="panSizes()"
     (toggleActive)="toggleActive($event)"
     (toggleFeatured)="toggleFeatured($event)"
     (remove)="deleteProduct($event)"

@@ -1,5 +1,5 @@
 import { BilingualText, Locale, ProductLabel } from './models/order';
-import { findPanSize, PAN_SIZES } from './pan-sizes';
+import { findPanSize, PanSize } from './pan-sizes';
 
 // Size filter value for products whose size is not one of the known pans.
 export const OTHER_SIZE = 'other';
@@ -30,7 +30,7 @@ export interface CatalogFilterValues {
 }
 
 export interface SizeOptions {
-  pans: string[];
+  pans: PanSize[];
   hasOther: boolean;
 }
 
@@ -39,14 +39,17 @@ export interface LabelOptions {
   tags: ProductLabel[];
 }
 
-export function sizeFilterValue(fixedSize: string): string {
-  return findPanSize(fixedSize)?.id ?? OTHER_SIZE;
+export function sizeFilterValue(fixedSize: string, pans: readonly PanSize[]): string {
+  return findPanSize(pans, fixedSize)?.id ?? OTHER_SIZE;
 }
 
-export function catalogSizeOptions(products: readonly FilterableProduct[]): SizeOptions {
-  const used = new Set(products.map((product) => sizeFilterValue(product.fixedSize)));
+export function catalogSizeOptions(
+  products: readonly FilterableProduct[],
+  pans: readonly PanSize[],
+): SizeOptions {
+  const used = new Set(products.map((product) => sizeFilterValue(product.fixedSize, pans)));
   return {
-    pans: PAN_SIZES.filter((pan) => used.has(pan.id)).map((pan) => pan.id),
+    pans: pans.filter((pan) => used.has(pan.id)),
     hasOther: used.has(OTHER_SIZE),
   };
 }
@@ -82,12 +85,13 @@ export function catalogLabelOptions(
 export function matchesCatalogFilters(
   product: FilterableProduct,
   { query, size, category, tags, tagMatch }: CatalogFilterValues,
+  pans: readonly PanSize[],
 ): boolean {
   const text = query.trim().toLocaleLowerCase();
   const hasTag = (id: string) => product.tags.some((item) => item.id === id);
   const searchable = [product.name, product.category.name, ...product.tags.map((tag) => tag.name)];
   return (
-    (!size || sizeFilterValue(product.fixedSize) === size) &&
+    (!size || sizeFilterValue(product.fixedSize, pans) === size) &&
     (!category || product.category.id === category) &&
     (!tags.length || (tagMatch === 'all' ? tags.every(hasTag) : tags.some(hasTag))) &&
     (!text ||

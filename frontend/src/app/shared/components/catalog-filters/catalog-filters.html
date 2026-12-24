@@ -24,9 +24,9 @@
     <span class="visually-hidden">{{ 'CATALOG.SIZE_FILTER' | translate }}</span>
     <select (change)="setSize($event)">
       <option value="" [selected]="!size()">{{ 'CATALOG.SIZE_ALL' | translate }}</option>
-      @for (panId of sizeOptions().pans; track panId) {
-        <option [value]="panId" [selected]="size() === panId">
-          {{ 'PAN_SIZES.' + panId | translate }}
+      @for (pan of sizeOptions().pans; track pan.id) {
+        <option [value]="pan.id" [selected]="size() === pan.id">
+          {{ pan.name | bilingual: locale() }}
         </option>
       }
       @if (sizeOptions().hasOther) {

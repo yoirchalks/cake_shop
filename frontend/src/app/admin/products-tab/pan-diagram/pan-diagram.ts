@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { injectLocale } from '../../../shared/locale';
+import { BilingualPipe } from '../../../shared/pipes/bilingual';
 import { PanSize } from '../../../shared/pan-sizes';
 
 const DRAW_WIDTH = 180;
@@ -11,7 +13,7 @@ const RULER_HEIGHT = 16;
 
 @Component({
   selector: 'app-pan-diagram',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, BilingualPipe],
   templateUrl: './pan-diagram.html',
   styleUrl: './pan-diagram.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,6 +21,7 @@ const RULER_HEIGHT = 16;
 export class PanDiagram {
   readonly pan = input.required<PanSize>();
 
+  protected readonly locale = injectLocale();
   protected readonly originX = ORIGIN_X;
   protected readonly originY = ORIGIN_Y;
   protected readonly rulerHeight = RULER_HEIGHT;
