@@ -5,6 +5,8 @@ set -euo pipefail
 
 TOKEN_FILE="${OLLAMA_TUNNEL_TOKEN_FILE:-$HOME/.config/cake-shop/ollama-tunnel-token}"
 OLLAMA_PORT="${OLLAMA_PORT:-11434}"
+# Must match OLLAMA_URL in .railway/railway.ts.
+TUNNEL_URL="${OLLAMA_TUNNEL_URL:-https://tortile-inculcative-johnathan.ngrok-free.dev}"
 
 if [[ ! -s "$TOKEN_FILE" ]]; then
   mkdir -p "$(dirname "$TOKEN_FILE")"
@@ -32,4 +34,4 @@ on_http_request:
             host: localhost
 EOF
 
-ngrok http "$OLLAMA_PORT" --traffic-policy-file "$policy_file"
+ngrok http "$OLLAMA_PORT" --url "$TUNNEL_URL" --traffic-policy-file "$policy_file"
