@@ -15,7 +15,11 @@ Copy all text exactly as printed, in its original language and script. Never tra
 - items: every purchased line.
   quantity is the count or weight if printed, otherwise null. total is the line amount actually charged.
   Include discounts as separate items with a negative total. Do not include subtotal, VAT, change, or payment lines.
-Amounts are plain numbers without currency symbols or thousands separators.`;
+Amounts are plain numbers without currency symbols or thousands separators.
+Amounts are almost always printed with two decimal places (agorot or cents), and the decimal point is often small, faint, or printed as a comma.
+Always keep the decimal point: 8.99 or 8,99 is 8.99, never 899. Write a comma decimal separator as a point.
+If a number looks like it has no decimal point but its last two digits would be agorot or cents, put the decimal point before them.
+Check that the item totals add up to the receipt total (after discounts); if they do not, re-read the decimal points.`;
 
 export function readReceipt(imageBase64: string): Promise<ScannedReceipt> {
   return readImageWithOllama(prompt, imageBase64, scannedReceiptJsonSchema, parseScannedReceipt);
