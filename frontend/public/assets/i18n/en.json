@@ -519,11 +519,11 @@
   "LANDING": {
     "NOW_TAKING": "Now taking orders for Shabbat {{parasha}}",
     "HEADING": "Homemade cakes for your Shabbat table",
-    "LEAD": "Baked fresh every Friday from family recipes. Pick your favourites and we'll have them ready for Shabbat.",
+    "LEAD": "Baked fresh every Thursday from family recipes. Pick your favourites and we'll have them ready for Shabbat.",
     "ENTER_SHOP": "Enter the shop",
     "ORDER_BY": "Order by",
     "PERKS": {
-      "FRESH": "Baked fresh on Friday",
+      "FRESH": "Baked fresh on Thursday",
       "DELIVERY": "Pickup or delivery in Gilo",
       "GUEST": "Order without an account"
     },
