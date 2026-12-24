@@ -1,0 +1,53 @@
+:host {
+  display: block;
+  margin-block-end: 1.5rem;
+}
+
+.entry-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.kind-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kind-choice legend {
+  margin-block-end: 0.5rem;
+  font-weight: 700;
+}
+
+.kind-choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.kind-choice input {
+  accent-color: var(--color-primary);
+}
+
+.status-message:empty {
+  display: none;
+}
+
+.error-message {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: end;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}

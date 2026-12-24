@@ -1,0 +1,53 @@
+<section class="form-card" aria-labelledby="manual-entry-title">
+  <div>
+    <h3 id="manual-entry-title">{{ 'ADMIN.ACCOUNTING.MANUAL.TITLE' | translate }}</h3>
+    <p>{{ 'ADMIN.ACCOUNTING.MANUAL.HINT' | translate }}</p>
+  </div>
+
+  <form class="entry-form" [formGroup]="form" (ngSubmit)="save()">
+    <fieldset class="kind-choice">
+      <legend>{{ 'ADMIN.ACCOUNTING.MANUAL.KIND' | translate }}</legend>
+      <label>
+        <input type="radio" formControlName="kind" value="expense" />
+        {{ 'ADMIN.ACCOUNTING.MANUAL.EXPENSE' | translate }}
+      </label>
+      <label>
+        <input type="radio" formControlName="kind" value="income" />
+        {{ 'ADMIN.ACCOUNTING.MANUAL.INCOME' | translate }}
+      </label>
+    </fieldset>
+
+    <div class="field-row">
+      <label>
+        <span>{{ 'ADMIN.ACCOUNTING.DESCRIPTION' | translate }}</span>
+        <input type="text" dir="auto" maxlength="300" formControlName="description" required />
+      </label>
+      <label>
+        <span>{{ 'ADMIN.ACCOUNTING.MANUAL.AMOUNT' | translate }}</span>
+        <input type="number" min="0.01" step="0.01" formControlName="amountNis" required />
+      </label>
+      <label>
+        <span>{{ 'ADMIN.ACCOUNTING.DATE' | translate }}</span>
+        <input type="date" formControlName="date" required />
+      </label>
+    </div>
+
+    <p class="status-message" role="status">
+      @if (savedMessageKey(); as message) {
+        {{ message | translate }}
+      }
+    </p>
+    @if (incomplete()) {
+      <p class="error-message" role="alert">{{ 'ADMIN.ACCOUNTING.MANUAL.INCOMPLETE' | translate }}</p>
+    }
+    @if (errorKey(); as error) {
+      <p class="error-message" role="alert">{{ error | translate }}</p>
+    }
+
+    <div class="form-actions">
+      <button type="submit" class="primary-button" [disabled]="saving()">
+        {{ 'ADMIN.ACCOUNTING.MANUAL.SAVE' | translate }}
+      </button>
+    </div>
+  </form>
+</section>

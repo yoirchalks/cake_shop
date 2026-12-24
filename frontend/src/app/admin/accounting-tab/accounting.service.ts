@@ -20,20 +20,37 @@ export interface SaveReceiptRequest {
   items: { description: string; quantity: number | null; amountNis: number }[];
 }
 
-export interface ExpenseSummary {
+export type EntryKind = 'income' | 'expense';
+
+export interface ManualEntryRequest {
+  kind: EntryKind;
+  description: string;
+  amountNis: number;
+  date: string;
+}
+
+export interface TransactionSummary {
   id: string;
+  kind: EntryKind;
   description: string;
   vendor: string | null;
-  quantity: number | null;
   amountNis: number;
-  spentOn: string;
+  date: string;
+}
+
+export interface CashDueOrder {
+  id: string;
+  contactName: string;
+  friday: string;
+  totalNis: number;
 }
 
 export interface AccountingSummary {
   revenueNis: number;
   expensesNis: number;
   netNis: number;
-  recentExpenses: ExpenseSummary[];
+  recentTransactions: TransactionSummary[];
+  cashDueOrders: CashDueOrder[];
 }
 
 @Injectable({
@@ -55,5 +72,9 @@ export class AccountingService {
 
   saveReceipt(request: SaveReceiptRequest): Observable<unknown> {
     return this.http.post(`${API_URL}/receipts`, request);
+  }
+
+  addEntry(request: ManualEntryRequest): Observable<unknown> {
+    return this.http.post(`${API_URL}/entries`, request);
   }
 }

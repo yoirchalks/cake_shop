@@ -31,6 +31,55 @@
     </article>
   </div>
 
+  <div class="table-card">
+    <h3>{{ 'ADMIN.ACCOUNTING.CASH_DUE' | translate }}</h3>
+    @if (cashErrorKey(); as error) {
+      <p class="error-message" role="alert">{{ error | translate }}</p>
+    }
+    <table>
+      <thead>
+        <tr>
+          <th>{{ 'ADMIN.ACCOUNTING.ORDER' | translate }}</th>
+          <th>{{ 'ADMIN.ACCOUNTING.CUSTOMER' | translate }}</th>
+          <th>{{ 'ADMIN.ACCOUNTING.FRIDAY' | translate }}</th>
+          <th>{{ 'ADMIN.ACCOUNTING.AMOUNT' | translate }}</th>
+          <th>
+            <span class="visually-hidden">{{ 'ADMIN.ACCOUNTING.ACTIONS' | translate }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of summary()?.cashDueOrders ?? []; track order.id) {
+          <tr>
+            <td dir="ltr">{{ shortOrderId(order.id) }}</td>
+            <td dir="auto">{{ order.contactName }}</td>
+            <td>{{ order.friday | localDate: locale() }}</td>
+            <td>₪{{ order.totalNis | number: '1.0-2' }}</td>
+            <td>
+              <button
+                type="button"
+                class="primary-button"
+                [disabled]="busyOrderId() === order.id"
+                [attr.aria-label]="
+                  'ADMIN.ACCOUNTING.CASH_RECEIVED_LABEL'
+                    | translate: { id: shortOrderId(order.id), name: order.contactName }
+                "
+                (click)="markCashPaid(order)"
+              >
+                {{ 'ADMIN.ACCOUNTING.CASH_RECEIVED' | translate }}
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5">{{ 'ADMIN.ACCOUNTING.NO_CASH_DUE' | translate }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <app-manual-entry (saved)="loadSummary()" />
   <app-receipt-scanner (saved)="loadSummary()" />
 
   <div class="table-card">
@@ -45,16 +94,20 @@
         </tr>
       </thead>
       <tbody>
-        @for (expense of summary()?.recentExpenses ?? []; track expense.id) {
+        @for (transaction of summary()?.recentTransactions ?? []; track transaction.id) {
           <tr>
-            <td>{{ expense.spentOn }}</td>
-            <td dir="auto">{{ expense.description }}</td>
-            <td dir="auto">{{ expense.vendor }}</td>
-            <td class="expense">-₪{{ expense.amountNis | number: '1.2-2' }}</td>
+            <td>{{ transaction.date }}</td>
+            <td dir="auto">{{ transaction.description }}</td>
+            <td dir="auto">{{ transaction.vendor }}</td>
+            @if (transaction.kind === 'income') {
+              <td class="income">+₪{{ transaction.amountNis | number: '1.2-2' }}</td>
+            } @else {
+              <td class="expense">-₪{{ transaction.amountNis | number: '1.2-2' }}</td>
+            }
           </tr>
         } @empty {
           <tr>
-            <td colspan="4">{{ 'ADMIN.ACCOUNTING.NO_EXPENSES' | translate }}</td>
+            <td colspan="4">{{ 'ADMIN.ACCOUNTING.NO_TRANSACTIONS' | translate }}</td>
           </tr>
         }
       </tbody>
