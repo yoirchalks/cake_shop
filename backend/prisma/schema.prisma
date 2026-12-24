@@ -67,6 +67,12 @@ enum Allergen {
   sulphites
 }
 
+enum PanShape {
+  round
+  ring
+  rect
+}
+
 enum Unit {
   g
   kg
@@ -149,6 +155,20 @@ model ProductTag {
   nameHe    String        @unique
   products  CakeProduct[]
   createdAt DateTime      @default(now())
+}
+
+// Admin-managed baking pans; a product stores its pan's label as fixedSize.
+model PanSize {
+  id        String   @id @default(cuid())
+  nameEn    String   @unique
+  nameHe    String   @unique
+  shape     PanShape
+  // Top-view outer dimensions and depth; round pans have lengthCm equal to widthCm.
+  widthCm   Int
+  lengthCm  Int
+  heightCm  Int
+  label     String   @unique
+  createdAt DateTime @default(now())
 }
 
 model CakeProduct {

@@ -1,11 +1,12 @@
 import { z } from 'zod';
-import { Allergen, Unit } from '@prisma/client';
+import { Allergen, PanShape, Unit } from '@prisma/client';
 
 const MAX_SHORT_TEXT = 120;
 const MAX_LONG_TEXT = 4000;
 const MAX_PRICE_NIS = 100_000;
 const MAX_RECIPE_QUANTITY = 1_000_000;
 const MAX_GRAMS_PER_CUP = 2000;
+const MAX_PAN_CM = 100;
 
 const shortText = z.string().trim().min(1).max(MAX_SHORT_TEXT);
 const longText = z.string().trim().min(1).max(MAX_LONG_TEXT);
@@ -52,6 +53,21 @@ export const productInputSchema = z.object({
 export const productUpdateSchema = z.object(productFields).partial();
 
 export const productLabelInputSchema = z.object({ nameEn: shortText, nameHe: shortText });
+
+const panCm = z.number().int().positive().max(MAX_PAN_CM);
+
+// A round pan's length is its diameter, so it is taken from widthCm.
+export const panSizeInputSchema = z
+  .object({
+    nameEn: shortText,
+    nameHe: shortText,
+    shape: z.enum(PanShape),
+    widthCm: panCm,
+    lengthCm: panCm.optional(),
+    heightCm: panCm,
+  })
+  .refine((pan) => pan.shape !== 'rect' || pan.lengthCm !== undefined, { path: ['lengthCm'] })
+  .transform((pan) => ({ ...pan, lengthCm: pan.shape === 'rect' ? (pan.lengthCm ?? pan.widthCm) : pan.widthCm }));
 
 // The product's images in their new order; any left out are deleted.
 export const productImagesSchema = z.object({
@@ -106,6 +122,7 @@ export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
 export type ProductImagesInput = z.infer<typeof productImagesSchema>;
 export type ProductLabelInput = z.infer<typeof productLabelInputSchema>;
+export type PanSizeInput = z.infer<typeof panSizeInputSchema>;
 export type IngredientInput = z.infer<typeof ingredientInputSchema>;
 export type IngredientUpdateInput = z.infer<typeof ingredientUpdateSchema>;
 export type RecipeInput = z.infer<typeof recipeInputSchema>;

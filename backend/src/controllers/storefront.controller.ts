@@ -5,6 +5,7 @@ import * as deliveryStreetsService from '../services/deliveryStreets.service.js'
 import { getFulfillmentInfo } from '../services/fulfillment.service.js';
 import { getPaymentConfig as readPaymentConfig } from '../services/payments.service.js';
 import { getPrincipal } from '../middleware/auth.js';
+import * as panSizesService from '../services/panSizes.service.js';
 import * as productsService from '../services/products.service.js';
 import * as reviewsService from '../services/reviews.service.js';
 
@@ -33,6 +34,10 @@ export async function saveMyReview(request: SlugRequest, response: Response): Pr
 export async function deleteMyReview(request: SlugRequest, response: Response): Promise<void> {
   await reviewsService.deleteMine(request.params.slug, getPrincipal(request).id);
   response.status(HTTP_NO_CONTENT).send();
+}
+
+export async function listPanSizes(_request: Request, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await panSizesService.list());
 }
 
 export function listFridays(_request: Request, response: Response): void {

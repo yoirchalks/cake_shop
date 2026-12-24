@@ -1,7 +1,7 @@
-import type { CakeProduct, DeliveryStreet, Ingredient, Prisma, ProductCategory, ProductTag } from '@prisma/client';
+import type { CakeProduct, DeliveryStreet, Ingredient, PanSize, Prisma, ProductCategory, ProductTag } from '@prisma/client';
 import { env } from '../config/env.js';
 import { ALLERGEN_ORDER, deduceAllergens, effectiveAllergens } from '../domain/allergens.js';
-import type { AdminProductDto, DeliveryStreetDto, ProductDto, ProductLabelDto } from '../types/catalog.js';
+import type { AdminProductDto, DeliveryStreetDto, PanSizeDto, ProductDto, ProductLabelDto } from '../types/catalog.js';
 
 // Stored as a server path; prefixed so a frontend on another origin can load it.
 export function publicImageUrl(imageUrl: string): string {
@@ -69,4 +69,16 @@ export function toAdminProduct(product: ProductWithRecipe): AdminProductDto {
 
 export function toDeliveryStreet(street: DeliveryStreet): DeliveryStreetDto {
   return { id: street.id, name: { en: street.nameEn, he: street.nameHe }, active: street.active };
+}
+
+export function toPanSize(pan: PanSize): PanSizeDto {
+  return {
+    id: pan.id,
+    name: { en: pan.nameEn, he: pan.nameHe },
+    shape: pan.shape,
+    widthCm: pan.widthCm,
+    lengthCm: pan.lengthCm,
+    heightCm: pan.heightCm,
+    label: pan.label,
+  };
 }

@@ -5,6 +5,7 @@ import * as adminOrdersService from '../services/adminOrders.service.js';
 import * as adminProductsService from '../services/adminProducts.service.js';
 import * as deliveryStreetsService from '../services/deliveryStreets.service.js';
 import * as ingredientsService from '../services/ingredients.service.js';
+import * as panSizesService from '../services/panSizes.service.js';
 import * as productLabelsService from '../services/productLabels.service.js';
 import * as productionService from '../services/production.service.js';
 import * as recipesService from '../services/recipes.service.js';
@@ -52,6 +53,19 @@ export async function listCategories(_request: Request, response: Response): Pro
 
 export async function createCategory(request: Request, response: Response): Promise<void> {
   response.status(HTTP_CREATED).json(await productLabelsService.createCategory(request.body));
+}
+
+export async function listPanSizes(_request: Request, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await panSizesService.list());
+}
+
+export async function createPanSize(request: Request, response: Response): Promise<void> {
+  response.status(HTTP_CREATED).json(await panSizesService.create(request.body));
+}
+
+export async function deletePanSize(request: IdRequest, response: Response): Promise<void> {
+  await panSizesService.remove(request.params.id);
+  response.status(HTTP_NO_CONTENT).send();
 }
 
 export async function listTags(_request: Request, response: Response): Promise<void> {

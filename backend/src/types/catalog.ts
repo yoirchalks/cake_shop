@@ -1,4 +1,4 @@
-import type { Allergen, Unit } from '@prisma/client';
+import type { Allergen, PanShape, Unit } from '@prisma/client';
 import type { BilingualText } from './common.js';
 
 // Used for both product categories and tags.
@@ -48,6 +48,17 @@ export interface RecipeLineDto {
   name: BilingualText;
   quantity: number;
   unit: Unit;
+}
+
+export interface PanSizeDto {
+  id: string;
+  name: BilingualText;
+  shape: PanShape;
+  widthCm: number;
+  lengthCm: number;
+  heightCm: number;
+  // Stored as a product's fixedSize.
+  label: string;
 }
 
 export interface DeliveryStreetDto {

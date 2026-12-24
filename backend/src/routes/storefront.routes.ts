@@ -19,6 +19,7 @@ router.put(
   storefrontController.saveMyReview,
 );
 router.delete('/products/:slug/reviews/mine', requireAuth, reviewRateLimiter, storefrontController.deleteMyReview);
+router.get('/pan-sizes', storefrontController.listPanSizes);
 router.get('/schedule/fridays', storefrontController.listFridays);
 router.get('/fulfillment', storefrontController.getFulfillment);
 router.get('/delivery-streets', storefrontController.listDeliveryStreets);
