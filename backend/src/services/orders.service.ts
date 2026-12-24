@@ -9,7 +9,7 @@ import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toOrder, type OrderWithRelations } from '../utils/orderMappers.js';
 import { ownsOrder, type OrderCaller } from '../utils/orderCaller.js';
 import { isPickupConfigured } from './fulfillment.service.js';
-import { sendOrderConfirmation } from './orderEmails.service.js';
+import { sendOrderConfirmation, sendPaymentPending } from './orderEmails.service.js';
 import type { OrderDto } from '../types/order.js';
 import type { CreateOrderInput, FulfillmentInput, UpdateOrderInput } from '../vals/order.js';
 
@@ -123,10 +123,9 @@ export async function create(caller: OrderCaller, input: CreateOrderInput, now =
     include: ORDER_INCLUDE,
   });
   const result = toOrder(order);
-  if (result.paymentMethod === 'cash') {
-    // The order is already placed; a mail failure must not turn it into an error.
-    await sendOrderConfirmation(result).catch((error: unknown) => console.error('Order confirmation email failed', error));
-  }
+  const send = result.paymentMethod === 'cash' ? sendOrderConfirmation : sendPaymentPending;
+  // The order is already placed; a mail failure must not turn it into an error.
+  await send(result).catch((error: unknown) => console.error('Order email failed', error));
   return result;
 }
 

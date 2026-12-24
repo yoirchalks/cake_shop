@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon';
+import { env } from '../config/env.js';
 import { JERUSALEM_ZONE } from '../domain/scheduling.js';
 import { getFulfillmentInfo } from './fulfillment.service.js';
 import { sendEmail } from './mail.service.js';
@@ -26,22 +27,44 @@ function fulfillmentLine(order: OrderDto): string {
   return `${labels.delivery} ${delivery.street[locale]} ${delivery.houseNumber}${apartment}`;
 }
 
-export function sendOrderConfirmation(order: OrderDto): Promise<void> {
+function formatFriday(order: OrderDto): string {
+  return DateTime.fromISO(order.friday.date, { zone: JERUSALEM_ZONE }).setLocale(order.locale).toLocaleString(DateTime.DATE_FULL);
+}
+
+function orderValues(order: OrderDto): Record<string, string> {
   const locale = order.locale;
+  return {
+    name: order.contact.name,
+    orderId: order.id,
+    friday: formatFriday(order),
+    hebrewDate: order.friday.hebrewDate[locale],
+    parasha: order.friday.parasha[locale],
+    fulfillment: fulfillmentLine(order),
+    items: order.items.map((item) => `${item.quantity} × ${item.name[locale]} (${item.fixedSize}) — ₪${item.lineTotalNis}`).join('\n'),
+    total: String(order.totalNis),
+  };
+}
+
+export function sendOrderConfirmation(order: OrderDto): Promise<void> {
   return sendEmail({
     kind: order.paymentMethod === 'cash' ? 'cash-order-confirmation' : 'order-confirmation',
     to: order.contact.email,
-    locale,
+    locale: order.locale,
+    values: { ...orderValues(order), handover: HANDOVER_TEXT[order.locale][order.fulfillment.method] },
+  });
+}
+
+// Lets a customer who left before paying come back to the order.
+export function sendPaymentPending(order: OrderDto): Promise<void> {
+  const cutoff = DateTime.fromISO(order.friday.cutoffAt, { zone: JERUSALEM_ZONE }).setLocale(order.locale);
+  return sendEmail({
+    kind: 'payment-pending',
+    to: order.contact.email,
+    locale: order.locale,
     values: {
-      name: order.contact.name,
-      orderId: order.id,
-      friday: DateTime.fromISO(order.friday.date, { zone: JERUSALEM_ZONE }).setLocale(locale).toLocaleString(DateTime.DATE_FULL),
-      hebrewDate: order.friday.hebrewDate[locale],
-      parasha: order.friday.parasha[locale],
-      fulfillment: fulfillmentLine(order),
-      items: order.items.map((item) => `${item.quantity} × ${item.name[locale]} (${item.fixedSize}) — ₪${item.lineTotalNis}`).join('\n'),
-      total: String(order.totalNis),
-      handover: HANDOVER_TEXT[locale][order.fulfillment.method],
+      ...orderValues(order),
+      link: new URL(`/orders/${encodeURIComponent(order.id)}`, env.STOREFRONT_URL).toString(),
+      cutoff: cutoff.toLocaleString(DateTime.DATETIME_MED_WITH_WEEKDAY),
     },
   });
 }

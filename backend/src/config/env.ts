@@ -25,6 +25,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(DEFAULT_PORT),
   CORS_ORIGIN: z.string().min(1).default(DEFAULT_CORS_ORIGIN),
   PUBLIC_API_URL: z.string().default(''),
+  // The storefront's address, for links in emails.
+  STOREFRONT_URL: z.string().default(DEFAULT_CORS_ORIGIN),
   PICKUP_ADDRESS_EN: z.string().default(''),
   PICKUP_ADDRESS_HE: z.string().default(''),
   PICKUP_HOURS_EN: z.string().default(''),

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Locale } from '@prisma/client';
 import { env } from '../config/env.js';
 
-export type EmailKind = 'login-otp' | 'password-reset-otp' | 'order-confirmation' | 'cash-order-confirmation';
+export type EmailKind = 'login-otp' | 'password-reset-otp' | 'order-confirmation' | 'cash-order-confirmation' | 'payment-pending';
 
 export interface EmailJob {
   kind: EmailKind;

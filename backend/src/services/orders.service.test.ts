@@ -14,7 +14,8 @@ const envMock = vi.hoisted(() => ({
 vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
 vi.mock('../config/env.js', () => envMock);
 const sendOrderConfirmation = vi.hoisted(() => vi.fn());
-vi.mock('./orderEmails.service.js', () => ({ sendOrderConfirmation }));
+const sendPaymentPending = vi.hoisted(() => vi.fn());
+vi.mock('./orderEmails.service.js', () => ({ sendOrderConfirmation, sendPaymentPending }));
 
 const ordersService = await import('./orders.service.js');
 
@@ -40,6 +41,8 @@ function input(overrides: Record<string, unknown> = {}) {
 describe('order creation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    sendOrderConfirmation.mockResolvedValue(undefined);
+    sendPaymentPending.mockResolvedValue(undefined);
     prismaMock.cakeProduct.findMany.mockResolvedValue([product]);
     prismaMock.deliveryStreet.findFirst.mockResolvedValue({ id: 's1', nameEn: 'HaRav Kook', nameHe: 'הרב קוק', active: true });
     prismaMock.order.create.mockImplementation(({ data }) =>
@@ -76,17 +79,18 @@ describe('order creation', () => {
     });
   });
 
-  it('leaves a PayPal order awaiting payment without a confirmation email', async () => {
+  it('leaves a PayPal order awaiting payment and emails a link to pay it', async () => {
     const order = await ordersService.create(guest, input(), now);
     expect(order).toMatchObject({ status: 'awaiting_payment', paymentMethod: 'paypal', paymentStatus: 'awaiting_payment' });
+    expect(sendPaymentPending).toHaveBeenCalledWith(order);
     expect(sendOrderConfirmation).not.toHaveBeenCalled();
   });
 
   it('confirms a cash order at once, with payment still due, and emails the customer', async () => {
-    sendOrderConfirmation.mockResolvedValue(undefined);
     const order = await ordersService.create(guest, input({ paymentMethod: 'cash' }), now);
     expect(order).toMatchObject({ status: 'confirmed', paymentMethod: 'cash', paymentStatus: 'awaiting_payment', paidAt: null });
     expect(sendOrderConfirmation).toHaveBeenCalledWith(order);
+    expect(sendPaymentPending).not.toHaveBeenCalled();
   });
 
   it('keeps a cash order when its confirmation email fails', async () => {

@@ -1,0 +1,17 @@
+Subject: Complete the payment for your cake order
+
+Hi {{name}},
+
+We saved order {{orderId}}, but it isn't paid yet. It is confirmed only once you pay.
+
+Pay here: {{link}}
+If you ordered as a guest, you will be asked for this email address.
+
+Please pay by {{cutoff}} (Israel time), when orders for this Friday close. After that the order is cancelled.
+
+Friday: {{friday}} ({{hebrewDate}}, {{parasha}})
+{{fulfillment}}
+
+{{items}}
+
+Total: ₪{{total}}
