@@ -49,6 +49,9 @@
           <p class="form-error" role="alert">{{ 'ORDER.PAYMENT_FAILED' | translate }}</p>
         }
         <p class="amount">{{ 'ORDER.AMOUNT_DUE' | translate: { total: order.totalNis } }}</p>
+        <p class="notice">
+          {{ 'ORDER.PAY_BY_CUTOFF' | translate: { cutoff: (order.friday.cutoffAt | localDate: locale() : true) } }}
+        </p>
         @if (paymentLoadFailed()) {
           <p class="form-error" role="alert">{{ 'ORDER.PAYMENT_LOAD_FAILED' | translate }}</p>
         } @else if (paymentConfig(); as config) {

@@ -109,6 +109,15 @@
               </label>
             }
           </div>
+          @if (paymentMethod() === 'paypal') {
+            <p class="notice">
+              @if (selectedFriday(); as friday) {
+                {{ 'CHECKOUT.PAYPAL_WARNING' | translate: { cutoff: (friday.cutoffAt | localDate: locale() : true) } }}
+              } @else {
+                {{ 'CHECKOUT.PAYPAL_WARNING_GENERIC' | translate }}
+              }
+            </p>
+          }
         </fieldset>
       </section>
 

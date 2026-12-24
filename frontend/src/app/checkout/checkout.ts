@@ -99,6 +99,12 @@ export class Checkout {
     this.form.controls.friday.valueChanges.pipe(startWith(this.form.controls.friday.value)),
     { requireSync: true },
   );
+  protected readonly paymentMethod = toSignal(
+    this.form.controls.paymentMethod.valueChanges.pipe(
+      startWith(this.form.controls.paymentMethod.value),
+    ),
+    { requireSync: true },
+  );
   private readonly fulfillmentValue = toSignal(
     this.fulfillment.valueChanges.pipe(startWith(this.fulfillment.getRawValue())),
     { requireSync: true },

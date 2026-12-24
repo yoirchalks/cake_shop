@@ -22,6 +22,8 @@
     "cash": "Pay in cash when you pick up or receive your cakes.",
     "paypal": "Pay online with PayPal or a card on the next page."
   },
+  "PAYPAL_WARNING": "PayPal orders are made only if paid by {{cutoff}} (Israel time). An order not paid by then is cancelled and will not be prepared.",
+  "PAYPAL_WARNING_GENERIC": "PayPal orders are made only if paid by Wednesday 23:59 (Israel time) before the Friday. An order not paid by then is cancelled and will not be prepared.",
   "SUMMARY": "Order summary",
   "PRICE_NOTE": "The final price is calculated by the shop when you place the order.",
   "SUBMIT": "Place order",
