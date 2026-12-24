@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  parseReceiptAmount,
   parseReceiptDate,
   parseScannedReceipt,
   saveReceiptRequestSchema,
@@ -12,12 +13,13 @@ describe('parseScannedReceipt', () => {
         vendor: ' שופרסל דיל ',
         date: '2026-12-18',
         currency: 'ils',
-        total: 47.899999,
+        total: '₪47.90',
         items: [
-          { description: 'קמח לבן 1 ק"ג', quantity: 2, total: 9.8 },
-          { description: 'שמנת מתוקה', quantity: null, total: 39.9 },
-          { description: 'הנחה', quantity: null, total: -1.8 },
-          { description: '  ', quantity: null, total: 0 },
+          { description: 'קמח לבן 1 ק"ג', quantity: 2, total: '9.80' },
+          { description: 'שמנת מתוקה', quantity: null, total: '39,90' },
+          { description: 'הנחה', quantity: null, total: '-1.80' },
+          { description: '  ', quantity: null, total: '0.00' },
+          { description: 'unreadable', quantity: null, total: '—' },
         ],
       }),
     );
@@ -49,9 +51,47 @@ describe('parseScannedReceipt', () => {
     expect(receipt.date).toBeNull();
   });
 
+  it('reads a US receipt with comma decimals and a month-first date', () => {
+    const receipt = parseScannedReceipt(
+      JSON.stringify({
+        vendor: null,
+        date: '11/24/2025',
+        currency: 'usd',
+        total: '$16,03',
+        items: [{ description: 'Grilled Chicken Sandwich', quantity: null, total: '$8,99' }],
+      }),
+    );
+
+    expect(receipt.date).toBe('2025-11-24');
+    expect(receipt.total).toBe(16.03);
+    expect(receipt.items[0].total).toBe(8.99);
+  });
+
   it('rejects output that does not match the schema', () => {
     expect(() => parseScannedReceipt('{"items": "none"}')).toThrow();
     expect(() => parseScannedReceipt('not json')).toThrow();
+  });
+});
+
+describe('parseReceiptAmount', () => {
+  it('reads a point or comma as the decimal separator', () => {
+    expect(parseReceiptAmount('$8.99')).toBe(8.99);
+    expect(parseReceiptAmount('8,99')).toBe(8.99);
+    expect(parseReceiptAmount('12,5')).toBe(12.5);
+    expect(parseReceiptAmount('45')).toBe(45);
+  });
+
+  it('reads thousands separators', () => {
+    expect(parseReceiptAmount('1,234.50')).toBe(1234.5);
+    expect(parseReceiptAmount('1.234,50')).toBe(1234.5);
+    expect(parseReceiptAmount('1,234')).toBe(1234);
+  });
+
+  it('reads negative amounts and rejects text without digits', () => {
+    expect(parseReceiptAmount('-1.80')).toBe(-1.8);
+    expect(parseReceiptAmount('1.80-')).toBe(-1.8);
+    expect(parseReceiptAmount('(1.80)')).toBe(-1.8);
+    expect(parseReceiptAmount('n/a')).toBeNull();
   });
 });
 
@@ -89,6 +129,12 @@ describe('parseReceiptDate', () => {
     expect(parseReceiptDate('18/12/26 10:42')).toBe('2026-12-18');
     expect(parseReceiptDate('3.1.2027')).toBe('2027-01-03');
     expect(parseReceiptDate('2026-12-18')).toBe('2026-12-18');
+  });
+
+  it('falls back to month-first, or prefers it when asked', () => {
+    expect(parseReceiptDate('11/24/2025')).toBe('2025-11-24');
+    expect(parseReceiptDate('05/06/2025')).toBe('2025-06-05');
+    expect(parseReceiptDate('05/06/2025', true)).toBe('2025-05-06');
   });
 
   it('rejects impossible dates', () => {

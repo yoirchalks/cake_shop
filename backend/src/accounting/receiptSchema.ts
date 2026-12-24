@@ -1,54 +1,85 @@
 import * as z from 'zod';
 
-export const scannedReceiptSchema = z.object({
+const modelReceiptSchema = z.object({
   vendor: z.string().nullable(),
   date: z.string().nullable(),
   currency: z.string().nullable(),
-  total: z.number().nullable(),
+  total: z.string().nullable(),
   items: z.array(
     z.object({
       description: z.string(),
       quantity: z.number().nullable(),
-      total: z.number(),
+      total: z.string(),
     }),
   ),
 });
 
-export type ScannedReceipt = z.infer<typeof scannedReceiptSchema>;
+export interface ScannedReceipt {
+  vendor: string | null;
+  date: string | null;
+  currency: string | null;
+  total: number | null;
+  items: { description: string; quantity: number | null; total: number }[];
+}
 
-export const scannedReceiptJsonSchema = z.toJSONSchema(scannedReceiptSchema);
+export const scannedReceiptJsonSchema = z.toJSONSchema(modelReceiptSchema);
 
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
 export function parseScannedReceipt(content: string): ScannedReceipt {
-  const receipt = scannedReceiptSchema.parse(JSON.parse(content));
+  const receipt = modelReceiptSchema.parse(JSON.parse(content));
+  const currency = receipt.currency?.trim().toUpperCase() || null;
   return {
     vendor: receipt.vendor?.trim() || null,
-    date: receipt.date ? parseReceiptDate(receipt.date) : null,
-    currency: receipt.currency?.trim().toUpperCase() || null,
-    total: receipt.total === null ? null : roundToAgorot(receipt.total),
-    items: receipt.items
-      .map((item) => ({
-        description: item.description.trim(),
-        quantity: item.quantity,
-        total: roundToAgorot(item.total),
-      }))
-      .filter((item) => item.description.length > 0),
+    date: receipt.date ? parseReceiptDate(receipt.date, currency === 'USD') : null,
+    currency,
+    total: receipt.total === null ? null : parseReceiptAmount(receipt.total),
+    items: receipt.items.flatMap((item) => {
+      const description = item.description.trim();
+      const total = parseReceiptAmount(item.total);
+      return description && total !== null ? [{ description, quantity: item.quantity, total }] : [];
+    }),
   };
 }
 
-export function parseReceiptDate(text: string): string | null {
-  const iso = text.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-  const dayFirst = text.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/);
-  let parts: [string, string, string];
-  if (iso) {
-    parts = [iso[1], iso[2], iso[3]];
-  } else if (dayFirst) {
-    parts = [dayFirst[3].length === 2 ? `20${dayFirst[3]}` : dayFirst[3], dayFirst[2], dayFirst[1]];
-  } else {
+// The model copies amounts as printed, so the decimal separator may be a point or a comma.
+// A separator followed by exactly three digits is a thousands separator; otherwise it is decimal.
+export function parseReceiptAmount(text: string): number | null {
+  const digits = text.replace(/[^\d.,]/g, '');
+  if (!/\d/.test(digits)) {
     return null;
   }
-  const [year, month, day] = parts.map(Number);
+  const negative = /[-−]|\(.*\)/.test(text);
+  const separatorAt = Math.max(digits.lastIndexOf('.'), digits.lastIndexOf(','));
+  const whole = digits.slice(0, Math.max(separatorAt, 0)).replace(/[.,]/g, '');
+  const fraction = digits.slice(separatorAt + 1);
+  const amount =
+    separatorAt === -1
+      ? Number(digits)
+      : fraction.length === 3
+        ? Number(whole + fraction)
+        : Number(`${whole || '0'}.${fraction || '0'}`);
+  return roundToAgorot(negative ? -amount : amount);
+}
+
+export function parseReceiptDate(text: string, monthFirst = false): string | null {
+  const iso = text.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  const dayFirst = text.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/);
+  if (iso) {
+    return toIsoDate(iso[1], iso[2], iso[3]);
+  }
+  if (!dayFirst) {
+    return null;
+  }
+  const [, a, b, yearText] = dayFirst;
+  const year = yearText.length === 2 ? `20${yearText}` : yearText;
+  const dayFirstDate = toIsoDate(year, b, a);
+  const monthFirstDate = toIsoDate(year, a, b);
+  return monthFirst ? (monthFirstDate ?? dayFirstDate) : (dayFirstDate ?? monthFirstDate);
+}
+
+function toIsoDate(yearText: string, monthText: string, dayText: string): string | null {
+  const [year, month, day] = [yearText, monthText, dayText].map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
   if (
     date.getUTCFullYear() !== year ||
