@@ -224,6 +224,58 @@ describe('ProductsTab', () => {
     expect(element.querySelector('.tag-category')?.textContent).toContain('Cheesecakes');
   });
 
+  it('saves edited name, description, size and price from the featured card', () => {
+    const { fixture, element } = render();
+
+    (element.querySelectorAll('.card-actions .secondary-button')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const editor = element.querySelector('app-details-editor') as HTMLElement;
+    const [nameEn, , price] = Array.from(editor.querySelectorAll('input'));
+    nameEn.value = '  Dark Chocolate Cake ';
+    nameEn.dispatchEvent(new Event('input'));
+    price.value = '175';
+    price.dispatchEvent(new Event('input'));
+    const size = editor.querySelector('select') as HTMLSelectElement;
+    size.value = 'Ø24×6 cm';
+    size.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    (element.querySelector('.edit-actions .primary-button') as HTMLButtonElement).click();
+
+    const request = http.expectOne({ url: `${URL}/p1`, method: 'PUT' });
+    const payload = JSON.parse((request.request.body as FormData).get('payload') as string);
+    expect(payload).toEqual({
+      nameEn: 'Dark Chocolate Cake',
+      nameHe: 'עוגת שוקולד',
+      descriptionEn: 'Rich',
+      descriptionHe: 'עשירה',
+      fixedSize: 'Ø24×6 cm',
+      priceNis: 175,
+    });
+    request.flush({ ...cake, name: { ...cake.name, en: 'Dark Chocolate Cake' }, priceNis: 175 });
+    fixture.detectChanges();
+    expect(element.querySelector('.feature-card h4')?.textContent).toContain('Dark Chocolate Cake');
+    expect(element.querySelector('.feature-card .price')?.textContent).toContain('175');
+  });
+
+  it('does not save details with a blank name or a fractional price', () => {
+    const { fixture, element } = render();
+
+    (element.querySelectorAll('.card-actions .secondary-button')[2] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const [, nameHe, price] = Array.from(
+      element.querySelectorAll<HTMLInputElement>('app-details-editor input'),
+    );
+    nameHe.value = '   ';
+    nameHe.dispatchEvent(new Event('input'));
+    price.value = '12.5';
+    price.dispatchEvent(new Event('input'));
+    (element.querySelector('.edit-actions .primary-button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    http.expectNone({ url: `${URL}/p1`, method: 'PUT' });
+    expect(element.querySelector('.allergen-edit .error')).not.toBeNull();
+  });
+
   it('adds a category to the choices', () => {
     const { fixture, element } = render();
     const form = element.querySelector('app-label-form form') as HTMLFormElement;

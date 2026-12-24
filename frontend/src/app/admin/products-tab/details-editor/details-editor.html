@@ -1,0 +1,61 @@
+<fieldset class="details-editor">
+  <legend>{{ 'ADMIN.PRODUCTS.DETAILS.TITLE' | translate }}</legend>
+
+  <div class="field-row">
+    <label>
+      <span>{{ 'ADMIN.PRODUCTS.NAME_EN' | translate }}</span>
+      <input [value]="details().nameEn" required (input)="setText('nameEn', $event)" />
+    </label>
+    <label>
+      <span>{{ 'ADMIN.PRODUCTS.NAME_HE' | translate }}</span>
+      <input dir="rtl" [value]="details().nameHe" required (input)="setText('nameHe', $event)" />
+    </label>
+  </div>
+  <div class="field-row">
+    <label>
+      <span>{{ 'ADMIN.PRODUCTS.DESCRIPTION_EN' | translate }}</span>
+      <textarea
+        rows="3"
+        [value]="details().descriptionEn"
+        required
+        (input)="setText('descriptionEn', $event)"
+      ></textarea>
+    </label>
+    <label>
+      <span>{{ 'ADMIN.PRODUCTS.DESCRIPTION_HE' | translate }}</span>
+      <textarea
+        rows="3"
+        dir="rtl"
+        [value]="details().descriptionHe"
+        required
+        (input)="setText('descriptionHe', $event)"
+      ></textarea>
+    </label>
+  </div>
+  <div class="field-row">
+    <label>
+      <span>{{ 'ADMIN.PRODUCTS.SIZE' | translate }}</span>
+      <select (change)="setText('fixedSize', $event)">
+        @if (legacySize(); as size) {
+          <option [value]="size" selected>{{ size }}</option>
+        }
+        @for (pan of panOptions; track pan.id) {
+          <option [value]="pan.value" [selected]="pan.value === details().fixedSize">
+            {{ 'PAN_SIZES.' + pan.id | translate }} · {{ pan.value }}
+          </option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>{{ 'ADMIN.PRODUCTS.PRICE' | translate }}</span>
+      <input
+        type="number"
+        min="1"
+        step="1"
+        [value]="details().priceNis ?? ''"
+        required
+        (input)="setPrice($event)"
+      />
+    </label>
+  </div>
+</fieldset>

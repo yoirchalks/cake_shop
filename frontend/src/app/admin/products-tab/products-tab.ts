@@ -25,6 +25,7 @@ import { emptyAllergens, normalizeAllergens } from './allergen-settings';
 import { LabelForm } from './label-form/label-form';
 import { LabelPicker } from './label-picker/label-picker';
 import { PanDiagram } from './pan-diagram/pan-diagram';
+import { ValidProductDetails } from './product-details';
 import { CatalogProduct, ProductCarousel } from './product-carousel/product-carousel';
 import { adminErrorKey } from '../../shared/api-error';
 import { OTHER_CATEGORY_ID } from '../../shared/catalog-filter';
@@ -257,6 +258,18 @@ export class ProductsTab {
       this.productList.update((products) =>
         products.map((item) => (item.id === updated.id ? updated : item)),
       ),
+    );
+  }
+
+  protected saveDetails({
+    product,
+    details,
+  }: {
+    product: AdminProduct;
+    details: ValidProductDetails;
+  }): void {
+    this.runAction(product.id, this.api.update(product.id, details), (updated) =>
+      this.replaceProduct(updated),
     );
   }
 

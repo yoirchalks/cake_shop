@@ -110,6 +110,13 @@
       "ADD": "Add images",
       "FULL": "This product has the maximum of {{max}} images.",
       "ADD_ERROR": "Choose up to {{count}} more JPEG, PNG, WebP or AVIF images."
+    },
+    "DETAILS": {
+      "TITLE": "Name, description, size and price",
+      "EDIT": "Edit details",
+      "EDIT_LABEL": "Edit the details of {{name}}",
+      "SAVE": "Save details",
+      "CANCEL": "Cancel"
     }
   },
   "RECIPES": {

@@ -176,6 +176,27 @@
               </div>
             </div>
           }
+          @if (detailsEditingId() === product.id) {
+            <div class="allergen-edit">
+              <app-details-editor [(details)]="detailsDraft" />
+              @if (detailsError()) {
+                <p class="error" role="alert">{{ 'ADMIN.PRODUCTS.FIELDS_ERROR' | translate }}</p>
+              }
+              <div class="edit-actions">
+                <button type="button" class="secondary-button" (click)="cancelDetailsEdit()">
+                  {{ 'ADMIN.PRODUCTS.DETAILS.CANCEL' | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="primary-button"
+                  [disabled]="busyId() === product.id"
+                  (click)="saveDetailsEdit(product)"
+                >
+                  {{ 'ADMIN.PRODUCTS.DETAILS.SAVE' | translate }}
+                </button>
+              </div>
+            </div>
+          }
           @if (labelEditingId() === product.id) {
             <div class="allergen-edit">
               <app-label-picker
@@ -219,6 +240,18 @@
                 (click)="startLabelEdit(product)"
               >
                 {{ 'ADMIN.LABELS.EDIT' | translate }}
+              </button>
+            }
+            @if (detailsEditingId() !== product.id) {
+              <button
+                type="button"
+                class="secondary-button"
+                [attr.aria-label]="
+                  'ADMIN.PRODUCTS.DETAILS.EDIT_LABEL' | translate: { name: product.name.en }
+                "
+                (click)="startDetailsEdit(product)"
+              >
+                {{ 'ADMIN.PRODUCTS.DETAILS.EDIT' | translate }}
               </button>
             }
             <button

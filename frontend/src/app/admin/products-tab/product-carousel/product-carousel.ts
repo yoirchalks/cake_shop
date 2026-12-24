@@ -10,6 +10,7 @@ import {
   ProductLabel,
 } from '../admin-products.service';
 import { AllergenEditor } from '../allergen-editor/allergen-editor';
+import { DetailsEditor } from '../details-editor/details-editor';
 import { emptyAllergens, normalizeAllergens } from '../allergen-settings';
 import {
   CatalogSort,
@@ -20,6 +21,12 @@ import {
 import { CatalogFilters } from '../../../shared/components/catalog-filters/catalog-filters';
 import { LabelPicker } from '../label-picker/label-picker';
 import { ProductImages } from '../product-images/product-images';
+import {
+  normalizeDetails,
+  ProductDetails,
+  productDetails,
+  ValidProductDetails,
+} from '../product-details';
 
 export interface CatalogProduct extends AdminProduct {
   panId: string | null;
@@ -33,6 +40,7 @@ export type StatusFilter = 'all' | 'active' | 'inactive';
     TranslatePipe,
     BilingualPipe,
     AllergenEditor,
+    DetailsEditor,
     CatalogFilters,
     LabelPicker,
     ProductImages,
@@ -54,6 +62,7 @@ export class ProductCarousel {
   readonly saveLabels = output<{ product: AdminProduct; settings: LabelSettings }>();
   readonly addImages = output<{ product: AdminProduct; files: File[] }>();
   readonly setImages = output<{ product: AdminProduct; imageUrls: string[] }>();
+  readonly saveDetails = output<{ product: AdminProduct; details: ValidProductDetails }>();
 
   protected readonly allergenKey = allergenKey;
   protected readonly editingId = signal<string | null>(null);
@@ -61,6 +70,16 @@ export class ProductCarousel {
   protected readonly noteError = signal(false);
   protected readonly labelEditingId = signal<string | null>(null);
   protected readonly labelDraft = signal<LabelSettings>({ categoryId: '', tagIds: [] });
+  protected readonly detailsEditingId = signal<string | null>(null);
+  protected readonly detailsDraft = signal<ProductDetails>({
+    nameEn: '',
+    nameHe: '',
+    descriptionEn: '',
+    descriptionHe: '',
+    fixedSize: '',
+    priceNis: null,
+  });
+  protected readonly detailsError = signal(false);
   protected readonly locale = injectLocale();
   protected readonly query = signal('');
   protected readonly status = signal<StatusFilter>('all');
@@ -149,6 +168,7 @@ export class ProductCarousel {
     });
     this.noteError.set(false);
     this.labelEditingId.set(null);
+    this.detailsEditingId.set(null);
     this.editingId.set(product.id);
   }
 
@@ -158,7 +178,29 @@ export class ProductCarousel {
       tagIds: product.tags.map((tag) => tag.id),
     });
     this.editingId.set(null);
+    this.detailsEditingId.set(null);
     this.labelEditingId.set(product.id);
+  }
+
+  protected startDetailsEdit(product: AdminProduct): void {
+    this.detailsDraft.set(productDetails(product));
+    this.detailsError.set(false);
+    this.editingId.set(null);
+    this.labelEditingId.set(null);
+    this.detailsEditingId.set(product.id);
+  }
+
+  protected cancelDetailsEdit(): void {
+    this.detailsEditingId.set(null);
+  }
+
+  protected saveDetailsEdit(product: AdminProduct): void {
+    const details = normalizeDetails(this.detailsDraft());
+    this.detailsError.set(!details);
+    if (details) {
+      this.saveDetails.emit({ product, details });
+      this.detailsEditingId.set(null);
+    }
   }
 
   protected cancelLabelEdit(): void {
@@ -186,6 +228,7 @@ export class ProductCarousel {
   protected go(step: number): void {
     this.editingId.set(null);
     this.labelEditingId.set(null);
+    this.detailsEditingId.set(null);
     const count = this.filtered().length;
     if (count) {
       const position = Math.min(this.index(), count - 1);
