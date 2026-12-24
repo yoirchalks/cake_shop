@@ -8,6 +8,7 @@ import * as ingredientsService from '../services/ingredients.service.js';
 import * as productLabelsService from '../services/productLabels.service.js';
 import * as productionService from '../services/production.service.js';
 import * as recipesService from '../services/recipes.service.js';
+import * as reviewsService from '../services/reviews.service.js';
 import { adminOrderFilterSchema, productionQuerySchema } from '../vals/order.js';
 
 type IdRequest = Request<{ id: string }>;
@@ -123,4 +124,17 @@ export async function exportProductionCsv(request: Request, response: Response):
     .type('text/csv; charset=utf-8')
     .attachment(`ingredients-${friday}.csv`)
     .send(csv);
+}
+
+export async function listReviews(_request: Request, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await reviewsService.listAll());
+}
+
+export async function setReviewHidden(request: IdRequest, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await reviewsService.setHidden(request.params.id, request.body.hidden));
+}
+
+export async function deleteReview(request: IdRequest, response: Response): Promise<void> {
+  await reviewsService.remove(request.params.id);
+  response.status(HTTP_NO_CONTENT).send();
 }

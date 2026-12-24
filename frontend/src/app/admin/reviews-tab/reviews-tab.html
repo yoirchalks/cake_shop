@@ -1,0 +1,73 @@
+<section class="tab-panel" id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">{{ 'ADMIN.REVIEWS.EYEBROW' | translate }}</p>
+      <h2>{{ 'ADMIN.REVIEWS.TITLE' | translate }}</h2>
+    </div>
+    <p class="hint">{{ 'ADMIN.REVIEWS.HINT' | translate }}</p>
+  </div>
+
+  @if (loadFailed()) {
+    <p class="error" role="alert">
+      {{ 'ADMIN.REVIEWS.LOAD_ERROR' | translate }}
+      <button type="button" class="secondary-button" (click)="load()">
+        {{ 'ADMIN.REVIEWS.RETRY' | translate }}
+      </button>
+    </p>
+  }
+  @if (errorKey(); as key) {
+    <p class="error" role="alert">{{ key | translate }}</p>
+  }
+
+  @if (reviews().length) {
+    <ul class="review-list">
+      @for (review of reviews(); track review.id) {
+        <li class="review" [class.hidden-review]="review.hidden">
+          <div class="meta">
+            <strong lang="en">{{ review.product.nameEn }}</strong>
+            <app-star-rating [rating]="review.rating" />
+            <span dir="auto">{{ review.displayName }}</span>
+            <span class="muted" dir="ltr">{{ review.userEmail }}</span>
+            <time class="muted" [attr.datetime]="review.createdAt">
+              {{ review.createdAt | localDate: locale() }}
+            </time>
+            @if (review.hidden) {
+              <span class="tag">{{ 'ADMIN.REVIEWS.HIDDEN' | translate }}</span>
+            }
+          </div>
+          @if (review.comment) {
+            <p class="comment" dir="auto">{{ review.comment }}</p>
+          }
+          <div class="actions">
+            <button
+              type="button"
+              class="secondary-button"
+              [disabled]="busyId() === review.id"
+              [attr.aria-label]="
+                (review.hidden ? 'ADMIN.REVIEWS.SHOW_LABEL' : 'ADMIN.REVIEWS.HIDE_LABEL')
+                  | translate: { name: review.displayName, product: review.product.nameEn }
+              "
+              (click)="toggleHidden(review)"
+            >
+              {{ (review.hidden ? 'ADMIN.REVIEWS.SHOW' : 'ADMIN.REVIEWS.HIDE') | translate }}
+            </button>
+            <button
+              type="button"
+              class="secondary-button delete-button"
+              [disabled]="busyId() === review.id"
+              [attr.aria-label]="
+                'ADMIN.REVIEWS.DELETE_LABEL'
+                  | translate: { name: review.displayName, product: review.product.nameEn }
+              "
+              (click)="remove(review)"
+            >
+              {{ 'ADMIN.REVIEWS.DELETE' | translate }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (loaded()) {
+    <p class="hint">{{ 'ADMIN.REVIEWS.EMPTY' | translate }}</p>
+  }
+</section>

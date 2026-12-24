@@ -18,3 +18,4 @@ export const sessionRateLimiter = limiter(limits.SESSION_RATE_LIMIT_WINDOW_MS, l
 // Order ID + email is an enumeration oracle; keep guessing expensive.
 export const orderLookupRateLimiter = limiter(limits.ORDER_LOOKUP_RATE_LIMIT_WINDOW_MS, limits.ORDER_LOOKUP_RATE_LIMIT_MAX);
 export const paymentRateLimiter = limiter(limits.PAYMENT_RATE_LIMIT_WINDOW_MS, limits.PAYMENT_RATE_LIMIT_MAX);
+export const reviewRateLimiter = limiter(limits.REVIEW_RATE_LIMIT_WINDOW_MS, limits.REVIEW_RATE_LIMIT_MAX);

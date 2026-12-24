@@ -77,18 +77,19 @@ enum Unit {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
+  id            String          @id @default(cuid())
+  email         String          @unique
   passwordHash  String
   fullName      String
   phone         String?
-  role          Role           @default(customer)
-  locale        Locale         @default(en)
+  role          Role            @default(customer)
+  locale        Locale          @default(en)
   orders        Order[]
   refreshTokens RefreshToken[]
   otpCodes      OtpCode[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  reviews       ProductReview[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
 }
 
 model RefreshToken {
@@ -168,10 +169,30 @@ model CakeProduct {
   tags              ProductTag[]
   recipe            RecipeIngredient[]
   orderItems        OrderItem[]
+  reviews           ProductReview[]
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
   @@index([categoryId])
+}
+
+// One per customer per cake, written only after a completed, paid order for it.
+model ProductReview {
+  id          String      @id @default(cuid())
+  productId   String
+  userId      String
+  rating      Int
+  comment     String?
+  displayName String
+  // Set by an admin; hidden reviews are left out of the shop and its averages.
+  hidden      Boolean     @default(false)
+  product     CakeProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([productId, userId])
+  @@index([productId, hidden])
 }
 
 model Ingredient {

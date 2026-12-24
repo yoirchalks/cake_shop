@@ -19,12 +19,21 @@ import { ShopService } from '../../shared/services/shop.service';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import { ImageGallery } from '../image-gallery/image-gallery';
 import { ProductAllergens } from '../product-allergens/product-allergens';
+import { ProductReviews } from '../product-reviews/product-reviews';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
 
 @Component({
   selector: 'app-product-page',
-  imports: [RouterLink, TranslatePipe, BilingualPipe, AddToCart, ImageGallery, ProductAllergens],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    BilingualPipe,
+    AddToCart,
+    ImageGallery,
+    ProductAllergens,
+    ProductReviews,
+  ],
   templateUrl: './product-page.html',
   styleUrl: './product-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

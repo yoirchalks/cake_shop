@@ -1,0 +1,17 @@
+:host {
+  display: inline-block;
+}
+
+.stars {
+  display: inline-flex;
+  gap: 0.1rem;
+  line-height: 1;
+}
+
+.star {
+  color: var(--color-border);
+}
+
+.star.filled {
+  color: var(--color-gold);
+}

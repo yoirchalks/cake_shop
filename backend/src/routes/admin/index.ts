@@ -17,6 +17,7 @@ import {
   recipeInputSchema,
 } from '../../vals/catalog.js';
 import { updateOrderStatusSchema } from '../../vals/order.js';
+import { reviewHiddenSchema } from '../../vals/review.js';
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -50,6 +51,10 @@ router.get('/orders', adminController.listOrders);
 router.get('/orders/:id', adminController.getOrder);
 // See ADMIN_ORDER_TRANSITIONS in domain/orderStatus.ts.
 router.patch('/orders/:id/status', validateBody(updateOrderStatusSchema), adminController.updateOrderStatus);
+
+router.get('/reviews', adminController.listReviews);
+router.patch('/reviews/:id/hidden', validateBody(reviewHiddenSchema), adminController.setReviewHidden);
+router.delete('/reviews/:id', adminController.deleteReview);
 
 router.get('/production', adminController.getProduction);
 router.get('/production.csv', adminController.exportProductionCsv);

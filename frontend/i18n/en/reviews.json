@@ -1,0 +1,31 @@
+{
+  "TITLE": "Reviews",
+  "AVERAGE": "{{rating}} out of 5 · {{count}} reviews",
+  "RATED": "Rated {{rating}} out of {{max}}",
+  "EMPTY": "No reviews yet.",
+  "VERIFIED": "Verified buyer",
+  "SIGN_IN_PROMPT": "Bought this cake?",
+  "SIGN_IN": "Sign in to rate it",
+  "NOT_ELIGIBLE": "You can rate this cake once an order of it has been delivered or picked up.",
+  "WRITE_TITLE": "Rate this cake",
+  "EDIT_TITLE": "Edit your review",
+  "YOUR_REVIEW": "Your review",
+  "YOUR_RATING": "Your rating",
+  "STARS": "{{count}} out of 5 stars",
+  "RATING_REQUIRED": "Choose a rating.",
+  "DISPLAY_NAME": "Name to show",
+  "DISPLAY_NAME_HINT": "Shown next to your review. Your email is never shown.",
+  "NAME_REQUIRED": "Enter a name to show.",
+  "COMMENT": "Comment (optional)",
+  "SUBMIT": "Publish review",
+  "CANCEL": "Cancel",
+  "EDIT": "Edit",
+  "DELETE": "Delete",
+  "LOAD_ERROR": "Reviews could not be loaded.",
+  "RETRY": "Try again",
+  "ERRORS": {
+    "NOT_CONFIRMED_BUYER": "Only customers who received this cake can review it.",
+    "RATE_LIMITED": "Too many changes. Wait a few minutes and try again.",
+    "GENERIC": "Your review could not be saved. Please try again."
+  }
+}

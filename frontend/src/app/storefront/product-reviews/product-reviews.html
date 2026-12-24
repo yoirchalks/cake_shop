@@ -1,0 +1,124 @@
+<section class="reviews" aria-labelledby="reviews-title">
+  <header class="reviews-header">
+    <h2 id="reviews-title">{{ 'REVIEWS.TITLE' | translate }}</h2>
+    @if (summary(); as summary) {
+      @if (summary.averageRating !== null) {
+        <p class="average">
+          <app-star-rating [rating]="summary.averageRating" />
+          <span>
+            {{
+              'REVIEWS.AVERAGE' | translate: { rating: summary.averageRating, count: summary.count }
+            }}
+          </span>
+        </p>
+      }
+    }
+  </header>
+
+  <div class="mine">
+    @if (!user()) {
+      <p class="hint">
+        {{ 'REVIEWS.SIGN_IN_PROMPT' | translate }}
+        <a routerLink="/login">{{ 'REVIEWS.SIGN_IN' | translate }}</a>
+      </p>
+    } @else if (showForm()) {
+      <form class="review-form" [formGroup]="form" (ngSubmit)="submit()">
+        <h3>
+          {{ (myReview() ? 'REVIEWS.EDIT_TITLE' : 'REVIEWS.WRITE_TITLE') | translate }}
+        </h3>
+        <fieldset class="star-input">
+          <legend>{{ 'REVIEWS.YOUR_RATING' | translate }}</legend>
+          @for (star of ratings; track star) {
+            <label [class.filled]="star <= (selectedRating() ?? 0)">
+              <input type="radio" class="visually-hidden" formControlName="rating" [value]="star" />
+              <span aria-hidden="true">★</span>
+              <span class="visually-hidden">
+                {{ 'REVIEWS.STARS' | translate: { count: star } }}
+              </span>
+            </label>
+          }
+        </fieldset>
+        @if (form.controls.rating.touched && form.controls.rating.invalid) {
+          <p class="field-error" role="alert">{{ 'REVIEWS.RATING_REQUIRED' | translate }}</p>
+        }
+        <label class="field">
+          <span>{{ 'REVIEWS.DISPLAY_NAME' | translate }}</span>
+          <input formControlName="displayName" [maxlength]="maxName" autocomplete="nickname" />
+          <small>{{ 'REVIEWS.DISPLAY_NAME_HINT' | translate }}</small>
+        </label>
+        @if (form.controls.displayName.touched && form.controls.displayName.invalid) {
+          <p class="field-error" role="alert">{{ 'REVIEWS.NAME_REQUIRED' | translate }}</p>
+        }
+        <label class="field">
+          <span>{{ 'REVIEWS.COMMENT' | translate }}</span>
+          <textarea
+            formControlName="comment"
+            rows="4"
+            [maxlength]="maxComment"
+            dir="auto"
+          ></textarea>
+        </label>
+        <div class="form-actions">
+          @if (myReview()) {
+            <button type="button" class="secondary-button" (click)="cancel()">
+              {{ 'REVIEWS.CANCEL' | translate }}
+            </button>
+          }
+          <button type="submit" class="primary-button" [disabled]="saving()">
+            {{ 'REVIEWS.SUBMIT' | translate }}
+          </button>
+        </div>
+      </form>
+    } @else if (myReview(); as review) {
+      <div class="my-review">
+        <h3>{{ 'REVIEWS.YOUR_REVIEW' | translate }}</h3>
+        <app-star-rating [rating]="review.rating" />
+        @if (review.comment) {
+          <p dir="auto">{{ review.comment }}</p>
+        }
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="edit()">
+            {{ 'REVIEWS.EDIT' | translate }}
+          </button>
+          <button type="button" class="secondary-button" [disabled]="saving()" (click)="remove()">
+            {{ 'REVIEWS.DELETE' | translate }}
+          </button>
+        </div>
+      </div>
+    } @else if (mine()) {
+      <p class="hint">{{ 'REVIEWS.NOT_ELIGIBLE' | translate }}</p>
+    }
+    @if (errorKey(); as key) {
+      <p class="field-error" role="alert">{{ key | translate }}</p>
+    }
+  </div>
+
+  @if (loadFailed()) {
+    <p class="field-error" role="alert">
+      {{ 'REVIEWS.LOAD_ERROR' | translate }}
+      <button type="button" class="secondary-button" (click)="reload()">
+        {{ 'REVIEWS.RETRY' | translate }}
+      </button>
+    </p>
+  } @else if (summary(); as summary) {
+    <ul class="review-list">
+      @for (review of summary.reviews; track review.id) {
+        <li>
+          <div class="review-meta">
+            <app-star-rating [rating]="review.rating" />
+            <strong dir="auto">{{ review.displayName }}</strong>
+            <span class="badge">{{ 'REVIEWS.VERIFIED' | translate }}</span>
+            <time [attr.datetime]="review.createdAt">
+              {{ review.createdAt | localDate: locale() }}
+            </time>
+          </div>
+          @if (review.comment) {
+            <p dir="auto">{{ review.comment }}</p>
+          }
+        </li>
+      } @empty {
+        <li class="hint">{{ 'REVIEWS.EMPTY' | translate }}</li>
+      }
+    </ul>
+  }
+</section>

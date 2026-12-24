@@ -9,7 +9,8 @@
       "RECIPES": "Recipes",
       "INGREDIENTS": "Ingredients",
       "ACCOUNTING": "Accounting",
-      "STREETS": "Streets"
+      "STREETS": "Streets",
+      "REVIEWS": "Reviews"
     },
     "ORDERS": {
       "EYEBROW": "Friday overview",
@@ -350,6 +351,23 @@
       "NOT_FOUND": "This item no longer exists. Reload the page.",
       "TOO_MANY_IMAGES": "A product can have at most 8 images.",
       "UNKNOWN_IMAGE": "The product's images changed. Reload the page and try again."
+    },
+    "REVIEWS": {
+      "EYEBROW": "Customers",
+      "TITLE": "Manage reviews",
+      "HINT": "Reviews appear in the shop immediately. Hide a review to remove it from the shop and the cake's average.",
+      "LOAD_ERROR": "Reviews could not be loaded.",
+      "RETRY": "Try again",
+      "EMPTY": "No reviews yet.",
+      "HIDDEN": "Hidden from the shop",
+      "HIDE": "Hide",
+      "SHOW": "Show",
+      "HIDE_LABEL": "Hide the review by {{name}} of {{product}}",
+      "SHOW_LABEL": "Show the review by {{name}} of {{product}}",
+      "DELETE": "Delete",
+      "DELETE_LABEL": "Delete the review by {{name}} of {{product}}",
+      "DELETE_CONFIRM": "Delete this review permanently?",
+      "ACTION_ERROR": "The change could not be saved. Please try again."
     }
   },
   "APP": {
@@ -649,6 +667,37 @@
     "NUMBER": "Number",
     "SYMBOL": "Symbol",
     "NOT_PERSONAL": "Does not contain your name or email"
+  },
+  "REVIEWS": {
+    "TITLE": "Reviews",
+    "AVERAGE": "{{rating}} out of 5 · {{count}} reviews",
+    "RATED": "Rated {{rating}} out of {{max}}",
+    "EMPTY": "No reviews yet.",
+    "VERIFIED": "Verified buyer",
+    "SIGN_IN_PROMPT": "Bought this cake?",
+    "SIGN_IN": "Sign in to rate it",
+    "NOT_ELIGIBLE": "You can rate this cake once an order of it has been delivered or picked up.",
+    "WRITE_TITLE": "Rate this cake",
+    "EDIT_TITLE": "Edit your review",
+    "YOUR_REVIEW": "Your review",
+    "YOUR_RATING": "Your rating",
+    "STARS": "{{count}} out of 5 stars",
+    "RATING_REQUIRED": "Choose a rating.",
+    "DISPLAY_NAME": "Name to show",
+    "DISPLAY_NAME_HINT": "Shown next to your review. Your email is never shown.",
+    "NAME_REQUIRED": "Enter a name to show.",
+    "COMMENT": "Comment (optional)",
+    "SUBMIT": "Publish review",
+    "CANCEL": "Cancel",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "LOAD_ERROR": "Reviews could not be loaded.",
+    "RETRY": "Try again",
+    "ERRORS": {
+      "NOT_CONFIRMED_BUYER": "Only customers who received this cake can review it.",
+      "RATE_LIMITED": "Too many changes. Wait a few minutes and try again.",
+      "GENERIC": "Your review could not be saved. Please try again."
+    }
   },
   "SCAN": {
     "IMAGE_FAILED": "This image could not be opened. Try a JPEG or PNG photo.",

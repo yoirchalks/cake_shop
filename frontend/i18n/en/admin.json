@@ -8,7 +8,8 @@
     "RECIPES": "Recipes",
     "INGREDIENTS": "Ingredients",
     "ACCOUNTING": "Accounting",
-    "STREETS": "Streets"
+    "STREETS": "Streets",
+    "REVIEWS": "Reviews"
   },
   "ORDERS": {
     "EYEBROW": "Friday overview",
@@ -349,5 +350,22 @@
     "NOT_FOUND": "This item no longer exists. Reload the page.",
     "TOO_MANY_IMAGES": "A product can have at most 8 images.",
     "UNKNOWN_IMAGE": "The product's images changed. Reload the page and try again."
+  },
+  "REVIEWS": {
+    "EYEBROW": "Customers",
+    "TITLE": "Manage reviews",
+    "HINT": "Reviews appear in the shop immediately. Hide a review to remove it from the shop and the cake's average.",
+    "LOAD_ERROR": "Reviews could not be loaded.",
+    "RETRY": "Try again",
+    "EMPTY": "No reviews yet.",
+    "HIDDEN": "Hidden from the shop",
+    "HIDE": "Hide",
+    "SHOW": "Show",
+    "HIDE_LABEL": "Hide the review by {{name}} of {{product}}",
+    "SHOW_LABEL": "Show the review by {{name}} of {{product}}",
+    "DELETE": "Delete",
+    "DELETE_LABEL": "Delete the review by {{name}} of {{product}}",
+    "DELETE_CONFIRM": "Delete this review permanently?",
+    "ACTION_ERROR": "The change could not be saved. Please try again."
   }
 }

@@ -1,0 +1,9 @@
+<span
+  class="stars"
+  role="img"
+  [attr.aria-label]="'REVIEWS.RATED' | translate: { rating: rating(), max: max }"
+>
+  @for (filled of stars(); track $index) {
+    <span class="star" [class.filled]="filled" aria-hidden="true">★</span>
+  }
+</span>
