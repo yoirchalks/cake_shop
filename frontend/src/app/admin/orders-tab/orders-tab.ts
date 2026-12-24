@@ -15,7 +15,6 @@ import {
   ORDER_STATUSES,
   OrderStatus,
   orderStatusKey,
-  PAYMENT_STATUSES,
   PaymentStatus,
   paymentStatusKey,
   shortOrderId,
@@ -28,6 +27,10 @@ import { OrderDetails } from './order-details/order-details';
 import { ProductionList } from './production-list/production-list';
 
 type LoadState = 'loading' | 'ready' | 'error';
+
+// Unpaid PayPal orders never reach the admin list, so the only unpaid orders shown are cash ones.
+const ADMIN_STATUSES = ORDER_STATUSES.filter((status) => status !== 'awaiting_payment');
+const ADMIN_PAYMENT_STATUSES: PaymentStatus[] = ['awaiting_payment', 'approved', 'refunded'];
 
 @Component({
   selector: 'app-orders-tab',
@@ -43,8 +46,8 @@ export class OrdersTab {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly locale = injectLocale();
-  protected readonly statuses = ORDER_STATUSES;
-  protected readonly paymentStatuses = PAYMENT_STATUSES;
+  protected readonly statuses = ADMIN_STATUSES;
+  protected readonly paymentStatuses = ADMIN_PAYMENT_STATUSES;
   protected readonly methods = FULFILLMENT_METHODS;
   protected readonly statusKey = orderStatusKey;
   protected readonly paymentKey = paymentStatusKey;

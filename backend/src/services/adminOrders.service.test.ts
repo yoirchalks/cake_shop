@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const prismaMock = vi.hoisted(() => ({ order: { findUnique: vi.fn(), updateMany: vi.fn() } }));
+const prismaMock = vi.hoisted(() => ({ order: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() } }));
 vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
 
 const refundPayment = vi.hoisted(() => vi.fn());
 vi.mock('./payments.service.js', () => ({ refundPayment }));
 vi.mock('../utils/orderMappers.js', () => ({ ORDER_INCLUDE: {}, toAdminOrder: (order: unknown) => order }));
 
-const { markCashPaid, updateStatus } = await import('./adminOrders.service.js');
+const { list, markCashPaid, updateStatus } = await import('./adminOrders.service.js');
 
 describe('admin status updates', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -94,5 +94,20 @@ describe('cash orders', () => {
     prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
     await updateStatus('o1', { status: 'cancelled' });
     expect(prismaMock.order.updateMany).toHaveBeenCalledWith({ where: { id: 'o1', status: 'confirmed' }, data: { status: 'cancelled' } });
+  });
+});
+
+describe('admin order list', () => {
+  it('leaves out PayPal orders that were never paid', async () => {
+    prismaMock.order.findMany.mockResolvedValue([]);
+    await list({ status: 'confirmed' });
+    expect(prismaMock.order.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          status: 'confirmed',
+          NOT: { paymentMethod: 'paypal', paymentStatus: { in: ['awaiting_payment', 'failed'] } },
+        }),
+      }),
+    );
   });
 });

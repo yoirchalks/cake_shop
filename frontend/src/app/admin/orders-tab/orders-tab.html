@@ -35,7 +35,7 @@
       <select [value]="paymentStatus()" (change)="setPaymentStatus($event)">
         <option value="">{{ 'ADMIN.ORDERS.ALL' | translate }}</option>
         @for (option of paymentStatuses; track option) {
-          <option [value]="option">{{ paymentKey(option) | translate }}</option>
+          <option [value]="option">{{ paymentKey(option, 'cash') | translate }}</option>
         }
       </select>
     </label>

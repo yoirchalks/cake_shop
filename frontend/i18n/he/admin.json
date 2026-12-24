@@ -48,8 +48,7 @@
     "PAID_WITH": "תשלום: {{method}}",
     "MARK_CASH_PAID": "המזומן התקבל (₪{{total}})",
     "MOVE_TO": "סימון כ{{status}}",
-    "NO_TRANSITIONS": "אין שינויי סטטוס נוספים.",
-    "AWAITING_PAYMENT_HINT": "תאושר אוטומטית לאחר שהלקוח ישלם."
+    "NO_TRANSITIONS": "אין שינויי סטטוס נוספים."
   },
   "PRODUCTS": {
     "EYEBROW": "קטלוג",

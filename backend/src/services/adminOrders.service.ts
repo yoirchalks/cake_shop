@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { HTTP_BAD_GATEWAY, HTTP_CONFLICT, HTTP_NOT_FOUND } from '../constants/http.js';
 import { fridayToDbDate } from '../domain/friday.js';
-import { canAdminTransition, isCashDue } from '../domain/orderStatus.js';
+import { ADMIN_VISIBLE_ORDER_WHERE, canAdminTransition, isCashDue } from '../domain/orderStatus.js';
 import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toAdminOrder } from '../utils/orderMappers.js';
 import { refundPayment } from './payments.service.js';
@@ -11,6 +11,7 @@ import type { AdminOrderFilter, UpdateOrderStatusInput } from '../vals/order.js'
 
 export async function list(filter: AdminOrderFilter): Promise<AdminOrderDto[]> {
   const where: Prisma.OrderWhereInput = {
+    ...ADMIN_VISIBLE_ORDER_WHERE,
     selectedFriday: filter.friday ? fridayToDbDate(filter.friday) : undefined,
     status: filter.status,
     paymentStatus: filter.paymentStatus,

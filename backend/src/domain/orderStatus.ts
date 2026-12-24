@@ -55,6 +55,11 @@ export function canPaymentTransition(status: PaymentStatus, next: PaymentStatus)
 
 export const PAYABLE_PAYMENT_STATUSES: PaymentStatus[] = ['awaiting_payment', 'failed'];
 
+// PayPal orders nobody has paid for stay out of the admin system; the customer can still pay or they lapse at the cutoff.
+export const ADMIN_VISIBLE_ORDER_WHERE: Prisma.OrderWhereInput = {
+  NOT: { paymentMethod: 'paypal', paymentStatus: { in: PAYABLE_PAYMENT_STATUSES } },
+};
+
 // Only these orders count toward ingredient totals.
 export const PRODUCTION_ORDER_STATUSES: OrderStatus[] = ['confirmed', 'preparing', 'ready', 'out_for_delivery', 'completed'];
 

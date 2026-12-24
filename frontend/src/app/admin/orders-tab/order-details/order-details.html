@@ -67,8 +67,5 @@
     } @empty {
       <p class="muted">{{ 'ADMIN.ORDERS.NO_TRANSITIONS' | translate }}</p>
     }
-    @if (order().status === 'awaiting_payment') {
-      <p class="muted">{{ 'ADMIN.ORDERS.AWAITING_PAYMENT_HINT' | translate }}</p>
-    }
   </div>
 </div>

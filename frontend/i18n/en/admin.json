@@ -48,8 +48,7 @@
     "PAID_WITH": "Payment: {{method}}",
     "MARK_CASH_PAID": "Cash received (₪{{total}})",
     "MOVE_TO": "Mark as {{status}}",
-    "NO_TRANSITIONS": "No further status changes.",
-    "AWAITING_PAYMENT_HINT": "Confirmed automatically once the customer pays."
+    "NO_TRANSITIONS": "No further status changes."
   },
   "PRODUCTS": {
     "EYEBROW": "Catalog",
