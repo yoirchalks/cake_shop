@@ -14,6 +14,8 @@ export interface CartLine {
   quantity: number;
   // A frozen cake is its own line, sold at the freezer price from limited stock.
   fromFreezer: boolean;
+  // Refreshed from the catalog, so frozen lines stop at the freezer stock.
+  maxQuantity: number;
 }
 
 function isCartLine(value: unknown): value is CartLine {
@@ -33,7 +35,11 @@ function readStoredCart(): CartLine[] {
     const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
     // Carts saved before the freezer existed hold only freshly baked cakes.
     return Array.isArray(stored)
-      ? stored.filter(isCartLine).map((line) => ({ ...line, fromFreezer: line.fromFreezer === true }))
+      ? stored.filter(isCartLine).map((line) => ({
+          ...line,
+          fromFreezer: line.fromFreezer === true,
+          maxQuantity: typeof line.maxQuantity === 'number' ? line.maxQuantity : MAX_CART_QUANTITY,
+        }))
       : [];
   } catch {
     return [];
@@ -78,7 +84,8 @@ export class CartService {
   }
 
   setQuantity(product: Product, quantity: number, fromFreezer = false): void {
-    const next = clampQuantity(quantity, maxCartQuantity(product, fromFreezer));
+    const maxQuantity = maxCartQuantity(product, fromFreezer);
+    const next = clampQuantity(quantity, maxQuantity);
     if (next === 0) {
       this.changeQuantity(product.id, fromFreezer, 0);
       return;
@@ -91,6 +98,7 @@ export class CartService {
       unitPriceNis: unitPrice(product, fromFreezer),
       quantity: next,
       fromFreezer,
+      maxQuantity,
     };
     const existing = this.lines().some((current) => isLine(current, product.id, fromFreezer));
     this.save(
@@ -100,15 +108,13 @@ export class CartService {
     );
   }
 
-  // The server refuses frozen cakes beyond the stock, so this does not need to know it.
   changeQuantity(productId: string, fromFreezer: boolean, quantity: number): void {
-    const next = clampQuantity(quantity);
     this.save(
-      next === 0
-        ? this.lines().filter((line) => !isLine(line, productId, fromFreezer))
-        : this.lines().map((line) =>
-            isLine(line, productId, fromFreezer) ? { ...line, quantity: next } : line,
-          ),
+      this.lines().flatMap((line) => {
+        if (!isLine(line, productId, fromFreezer)) return [line];
+        const next = clampQuantity(quantity, line.maxQuantity);
+        return next === 0 ? [] : [{ ...line, quantity: next }];
+      }),
     );
   }
 
@@ -119,9 +125,8 @@ export class CartService {
     this.save(
       this.lines().flatMap((line) => {
         const product = byId.get(line.productId);
-        const quantity = product
-          ? clampQuantity(line.quantity, maxCartQuantity(product, line.fromFreezer))
-          : 0;
+        const maxQuantity = product ? maxCartQuantity(product, line.fromFreezer) : 0;
+        const quantity = clampQuantity(line.quantity, maxQuantity);
         return product && quantity > 0
           ? [
               {
@@ -131,6 +136,7 @@ export class CartService {
                 imageUrl: product.imageUrl,
                 unitPriceNis: unitPrice(product, line.fromFreezer),
                 quantity,
+                maxQuantity,
               },
             ]
           : [];

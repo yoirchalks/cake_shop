@@ -30,6 +30,7 @@
               <app-quantity-stepper
                 [quantity]="line.quantity"
                 [itemName]="lineName(line)"
+                [max]="line.maxQuantity"
                 (quantityChange)="setQuantity(line, $event)"
               />
               <strong class="line-total">₪{{ line.unitPriceNis * line.quantity }}</strong>

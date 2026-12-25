@@ -67,6 +67,12 @@ describe('CartService', () => {
     expect(cart.quantityOf('a')).toBe(1);
   });
 
+  it('stops a frozen line at the freezer stock when its quantity is changed', () => {
+    cart.setQuantity(product('a', 100, 2), 1, true);
+    cart.changeQuantity('a', true, 5);
+    expect(cart.quantityOf('a', true)).toBe(2);
+  });
+
   it('trims frozen cakes to what is left in the freezer', () => {
     cart.setQuantity(product('a', 100, 3), 3, true);
     cart.syncWithCatalog([product('a', 100, 1)]);

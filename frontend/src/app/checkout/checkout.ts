@@ -122,6 +122,7 @@ export class Checkout {
 
   constructor() {
     this.loadOptions();
+    this.refreshCart();
     this.auth
       .restoreSession()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -135,6 +136,14 @@ export class Checkout {
           email: user.email,
         });
       });
+  }
+
+  // Fresh freezer stock caps frozen lines; if it can't load, the server still refuses too many.
+  private refreshCart(): void {
+    this.shop
+      .products()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: (products) => this.cart.syncWithCatalog(products), error: () => undefined });
   }
 
   protected loadOptions(): void {
@@ -218,8 +227,9 @@ export class Checkout {
         },
         error: (error: unknown) => {
           this.errorKey.set(orderErrorKey(error));
-          // Fridays may have closed while the page was open.
+          // Fridays may have closed, or the freezer emptied, while the page was open.
           this.loadOptions();
+          this.refreshCart();
         },
       });
   }
