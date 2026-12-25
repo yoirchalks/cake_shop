@@ -254,6 +254,17 @@ export class ProductsTab {
     );
   }
 
+  protected toggleFreezer(product: AdminProduct): void {
+    this.runAction(
+      product.id,
+      this.api.update(product.id, { inFreezer: !product.inFreezer }),
+      (updated) =>
+        this.productList.update((products) =>
+          products.map((item) => (item.id === updated.id ? updated : item)),
+        ),
+    );
+  }
+
   protected saveAllergens({
     product,
     settings,

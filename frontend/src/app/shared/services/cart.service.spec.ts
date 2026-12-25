@@ -14,6 +14,8 @@ function product(id: string, priceNis: number): Product {
     imageUrls: [],
     fixedSize: 'Ø22×6 cm',
     priceNis,
+    regularPriceNis: priceNis,
+    inFreezer: false,
     featured: false,
     category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
     tags: [],

@@ -50,6 +50,8 @@ function product(
     imageUrls: [`/img/${id}.png`],
     fixedSize: pan?.label ?? '18 cm',
     priceNis,
+    regularPriceNis: priceNis,
+    inFreezer: false,
     category,
     tags,
     active,

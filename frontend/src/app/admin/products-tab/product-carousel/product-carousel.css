@@ -198,6 +198,13 @@ h4 {
   outline-offset: -1px;
 }
 
+.tag-freezer {
+  background: var(--color-freezer-interior);
+  color: var(--color-on-freezer);
+  outline: 1px solid var(--color-freezer-frame-edge);
+  outline-offset: -1px;
+}
+
 .tag-inactive {
   background: var(--color-accent-soft);
 }

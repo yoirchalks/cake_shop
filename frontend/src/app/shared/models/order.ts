@@ -42,6 +42,9 @@ export interface FridayDetails {
   parasha: BilingualText;
 }
 
+// Shown to customers; the server applies the discount to the price it charges.
+export const FREEZER_DISCOUNT_PERCENT = 17;
+
 export interface Product {
   id: string;
   slug: string;
@@ -53,8 +56,11 @@ export interface Product {
   imageUrl: string;
   imageUrls: string[];
   fixedSize: string;
+  // What the customer pays; regularPriceNis before any freezer discount.
   priceNis: number;
+  regularPriceNis: number;
   featured: boolean;
+  inFreezer: boolean;
   category: ProductLabel;
   tags: ProductLabel[];
 }

@@ -1,0 +1,266 @@
+main {
+  width: min(72rem, calc(100% - 2rem));
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+.back {
+  display: inline-block;
+  margin-block-end: 1rem;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.freezer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--color-brand);
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1.05;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.checkout-link,
+.retry {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 1.25rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cabinet {
+  position: relative;
+  margin-inline-end: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--color-freezer-frame-edge);
+  border-radius: 1.5rem;
+  background: linear-gradient(
+    to bottom,
+    var(--color-freezer-light),
+    var(--color-freezer-frame) 3rem
+  );
+  box-shadow: 0 1rem 2.5rem var(--color-shadow);
+}
+
+/* The door handle. */
+.cabinet::after {
+  content: '';
+  position: absolute;
+  inset-block: 30%;
+  inset-inline-end: -0.9rem;
+  inline-size: 0.6rem;
+  border: 1px solid var(--color-freezer-frame-edge);
+  border-radius: 999px;
+  background: var(--color-freezer-frame);
+}
+
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.1rem 0.5rem 0.7rem;
+  color: var(--color-on-freezer);
+}
+
+.lamp {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 0.5rem var(--color-success);
+}
+
+.temperature {
+  padding: 0.1rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--color-freezer-interior);
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.interior {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  overflow: hidden;
+  padding: 1.5rem 1rem 1rem;
+  border: 2px solid var(--color-freezer-frame-edge);
+  border-radius: 1rem;
+  background: linear-gradient(
+    to bottom,
+    var(--color-freezer-light),
+    var(--color-freezer-interior) 40%
+  );
+  box-shadow: inset 0 0 2.5rem var(--color-freezer-frost);
+  color: var(--color-on-freezer);
+}
+
+/* Glare on the glass door. */
+.interior::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    var(--color-freezer-glare) 38%,
+    transparent 46%,
+    transparent 60%,
+    var(--color-freezer-glare) 64%,
+    transparent 68%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.shelf {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0 0.5rem 1.1rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+}
+
+/* The wire rack the cakes sit on. */
+.shelf::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 0.75rem;
+  border-block-end: 3px solid var(--color-freezer-shelf-edge);
+  border-radius: 0.2rem;
+  background: repeating-linear-gradient(
+    to right,
+    var(--color-freezer-shelf) 0 3px,
+    transparent 3px 14px
+  );
+  box-shadow: 0 0.4rem 0.6rem var(--color-shadow);
+}
+
+.cake {
+  position: relative;
+  display: flex;
+  flex: 1 0 11rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-inline-size: calc((100% - 2rem) / 3);
+  min-inline-size: 11rem;
+  padding: 0.6rem;
+  border-radius: 0.75rem;
+  background: var(--color-freezer-frost);
+  scroll-snap-align: start;
+}
+
+.cake-link {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cake-link:hover h2 {
+  text-decoration: underline;
+}
+
+.cake-link:focus-visible,
+.back:focus-visible,
+.checkout-link:focus-visible,
+.retry:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: var(--color-freezer-light);
+  box-shadow: inset 0 0 1rem var(--color-freezer-frost);
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: 0.4rem;
+  inset-inline-start: 0.4rem;
+  z-index: 2;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.price {
+  color: var(--color-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.add {
+  position: relative;
+  z-index: 2;
+  margin-block-start: auto;
+}
+
+.status-message {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+@media (max-width: 40rem) {
+  .cake {
+    max-inline-size: none;
+  }
+}

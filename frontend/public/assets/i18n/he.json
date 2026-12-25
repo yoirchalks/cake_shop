@@ -79,6 +79,11 @@
       "FEATURED": "מוצג בדף הבית",
       "FEATURE": "הצגה בדף הבית",
       "FEATURE_LABEL": "הצגת {{name}} בדף הבית",
+      "IN_FREEZER": "במקפיא ({{percent}}% הנחה)",
+      "FREEZER_ADD": "העברה למקפיא",
+      "FREEZER_REMOVE": "הוצאה מהמקפיא",
+      "FREEZER_ADD_LABEL": "העברת {{name}} למקפיא בהנחה של {{percent}}%",
+      "FREEZER_REMOVE_LABEL": "הוצאת {{name}} מהמקפיא",
       "DELETE": "מחיקה",
       "DELETE_LABEL": "מחיקת {{name}}",
       "DELETE_CONFIRM": "למחוק את {{name}} לצמיתות? גם המתכון יימחק; הזמנות קודמות ישמרו את הפרטים שלהן.",
@@ -560,6 +565,15 @@
       "GENERIC": "משהו השתבש. יש לנסות שוב."
     }
   },
+  "FREEZER": {
+    "EYEBROW": "מבצעים חמים",
+    "TITLE": "המקפיא",
+    "SUBTITLE": "כל עוגה במקפיא בהנחה של {{percent}}%.",
+    "TEMPERATURE": "‎−18°C",
+    "SHELF": "מדף {{number}}",
+    "BADGE": "{{percent}}% הנחה",
+    "EMPTY": "המקפיא ריק כרגע. חזרו בקרוב."
+  },
   "FRIDAY": {
     "DATE": "יום שישי",
     "HEBREW_DATE": "תאריך עברי",
@@ -806,7 +820,10 @@
     "GALLERY_POSITION": "תמונה {{current}} מתוך {{total}}",
     "GALLERY_PREVIOUS": "התמונה הקודמת",
     "GALLERY_NEXT": "התמונה הבאה",
-    "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}"
+    "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}",
+    "FREEZER_LINK": "הציצו במקפיא למבצעים חמים",
+    "REGULAR_PRICE": "מחיר רגיל",
+    "SALE_PRICE": "מחיר מקפיא"
   },
   "SIGNUP": {
     "EYEBROW": "הצטרפו אלינו",

@@ -1,0 +1,6 @@
+@if (product().inFreezer) {
+  <span class="visually-hidden">{{ 'SHOP.REGULAR_PRICE' | translate }}</span>
+  <s class="regular">₪{{ product().regularPriceNis }}</s>
+  <span class="visually-hidden">{{ 'SHOP.SALE_PRICE' | translate }}</span>
+}
+<span class="sale">₪{{ product().priceNis }}</span>

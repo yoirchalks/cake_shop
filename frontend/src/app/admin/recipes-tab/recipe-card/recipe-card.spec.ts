@@ -24,6 +24,8 @@ const product: AdminProduct = {
   imageUrls: ['/img.png'],
   fixedSize: 'Ø24×6 cm',
   priceNis: 200,
+  regularPriceNis: 200,
+  inFreezer: false,
   category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
   tags: [],
   active: true,

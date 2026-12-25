@@ -27,6 +27,15 @@
   --color-feature-deep: #7d4632;
   --color-on-feature: #fffaf3;
   --color-feature-glow: #f2cf78;
+  --color-freezer-frame: #c5d0d5;
+  --color-freezer-frame-edge: #8e9ca3;
+  --color-freezer-interior: #e4f2f8;
+  --color-freezer-light: #f7fcff;
+  --color-freezer-frost: rgb(255 255 255 / 60%);
+  --color-freezer-glare: rgb(255 255 255 / 35%);
+  --color-freezer-shelf: #a9bac2;
+  --color-freezer-shelf-edge: #7d8f97;
+  --color-on-freezer: #22414d;
 }
 
 :root.dark {
@@ -54,6 +63,15 @@
   --color-feature-deep: #3a231d;
   --color-on-feature: #fff1dc;
   --color-feature-glow: rgb(212 163 63 / 35%);
+  --color-freezer-frame: #56636a;
+  --color-freezer-frame-edge: #3a454a;
+  --color-freezer-interior: #22333b;
+  --color-freezer-light: #35505c;
+  --color-freezer-frost: rgb(205 235 248 / 14%);
+  --color-freezer-glare: rgb(205 235 248 / 8%);
+  --color-freezer-shelf: #7f939b;
+  --color-freezer-shelf-edge: #5b6c73;
+  --color-on-freezer: #e2f3fa;
 }
 
 html,

@@ -79,6 +79,11 @@
       "FEATURED": "Featured on the home page",
       "FEATURE": "Feature on home page",
       "FEATURE_LABEL": "Feature {{name}} on the home page",
+      "IN_FREEZER": "In the freezer ({{percent}}% off)",
+      "FREEZER_ADD": "Put in freezer",
+      "FREEZER_REMOVE": "Take out of freezer",
+      "FREEZER_ADD_LABEL": "Put {{name}} in the freezer at {{percent}}% off",
+      "FREEZER_REMOVE_LABEL": "Take {{name}} out of the freezer",
       "DELETE": "Delete",
       "DELETE_LABEL": "Delete {{name}}",
       "DELETE_CONFIRM": "Delete {{name}} permanently? Its recipe is removed too; past orders keep their details.",
@@ -560,6 +565,15 @@
       "GENERIC": "Something went wrong. Please try again."
     }
   },
+  "FREEZER": {
+    "EYEBROW": "Hot deals",
+    "TITLE": "The freezer",
+    "SUBTITLE": "Every cake in the freezer is {{percent}}% off.",
+    "TEMPERATURE": "−18°C",
+    "SHELF": "Shelf {{number}}",
+    "BADGE": "{{percent}}% off",
+    "EMPTY": "The freezer is empty right now. Check back soon."
+  },
   "FRIDAY": {
     "DATE": "Friday",
     "HEBREW_DATE": "Hebrew date",
@@ -806,7 +820,10 @@
     "GALLERY_POSITION": "Photo {{current}} of {{total}}",
     "GALLERY_PREVIOUS": "Previous photo",
     "GALLERY_NEXT": "Next photo",
-    "GALLERY_SHOW": "Show photo {{current}} of {{total}}"
+    "GALLERY_SHOW": "Show photo {{current}} of {{total}}",
+    "FREEZER_LINK": "Check out the freezer for hot deals",
+    "REGULAR_PRICE": "Regular price",
+    "SALE_PRICE": "Freezer price"
   },
   "SIGNUP": {
     "EYEBROW": "Join us",

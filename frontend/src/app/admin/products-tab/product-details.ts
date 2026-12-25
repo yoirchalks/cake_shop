@@ -18,7 +18,7 @@ export function productDetails(product: AdminProduct): ProductDetails {
     descriptionEn: product.description.en,
     descriptionHe: product.description.he,
     fixedSize: product.fixedSize,
-    priceNis: product.priceNis,
+    priceNis: product.regularPriceNis,
   };
 }
 

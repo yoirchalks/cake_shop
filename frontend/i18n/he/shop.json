@@ -24,5 +24,8 @@
   "GALLERY_POSITION": "תמונה {{current}} מתוך {{total}}",
   "GALLERY_PREVIOUS": "התמונה הקודמת",
   "GALLERY_NEXT": "התמונה הבאה",
-  "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}"
+  "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}",
+  "FREEZER_LINK": "הציצו במקפיא למבצעים חמים",
+  "REGULAR_PRICE": "מחיר רגיל",
+  "SALE_PRICE": "מחיר מקפיא"
 }

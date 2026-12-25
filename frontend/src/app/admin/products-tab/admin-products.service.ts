@@ -29,10 +29,12 @@ export interface AdminProduct {
   imageUrls: string[];
   fixedSize: string;
   priceNis: number;
+  regularPriceNis: number;
   category: ProductLabel;
   tags: ProductLabel[];
   active: boolean;
   featured: boolean;
+  inFreezer: boolean;
   deducedAllergens: Allergen[];
   allergenOverride: boolean;
   overrideAllergens: Allergen[];
@@ -82,7 +84,7 @@ export class AdminProductsService {
 
   update(
     id: string,
-    changes: Partial<ProductPayload> & { featured?: boolean },
+    changes: Partial<ProductPayload> & { featured?: boolean; inFreezer?: boolean },
   ): Observable<AdminProduct> {
     const body = new FormData();
     body.append('payload', JSON.stringify(changes));

@@ -1,0 +1,61 @@
+<main>
+  <a class="back" routerLink="/shop">{{ 'SHOP.BACK_TO_SHOP' | translate }}</a>
+  <header class="freezer-header">
+    <div>
+      <p class="eyebrow">{{ 'FREEZER.EYEBROW' | translate }}</p>
+      <h1 id="freezer-title">{{ 'FREEZER.TITLE' | translate }}</h1>
+      <p class="subtitle">{{ 'FREEZER.SUBTITLE' | translate: { percent } }}</p>
+    </div>
+    @if (cart.count() > 0) {
+      <a class="checkout-link" routerLink="/checkout">
+        {{ 'SHOP.GO_TO_CHECKOUT' | translate: { count: cart.count(), total: cart.subtotalNis() } }}
+      </a>
+    }
+  </header>
+
+  <section class="cabinet" aria-labelledby="freezer-title">
+    <div class="panel" aria-hidden="true">
+      <span class="lamp"></span>
+      <span class="temperature">{{ 'FREEZER.TEMPERATURE' | translate }}</span>
+    </div>
+    <div class="interior">
+      @switch (state()) {
+        @case ('loading') {
+          <p class="status-message" role="status">{{ 'SHOP.LOADING' | translate }}</p>
+        }
+        @case ('error') {
+          <div class="status-message" role="alert">
+            <p>{{ 'SHOP.LOAD_ERROR' | translate }}</p>
+            <button type="button" class="retry" (click)="load()">
+              {{ 'SHOP.RETRY' | translate }}
+            </button>
+          </div>
+        }
+        @default {
+          @for (shelf of shelves(); track $index; let number = $index) {
+            <ul class="shelf" [attr.aria-label]="'FREEZER.SHELF' | translate: { number: number + 1 }">
+              @for (product of shelf; track product.id) {
+                <li class="cake">
+                  <a class="cake-link" [routerLink]="['/shop', product.slug]">
+                    <span class="badge">{{ 'FREEZER.BADGE' | translate: { percent } }}</span>
+                    <img
+                      [ngSrc]="product.imageUrl"
+                      width="320"
+                      height="240"
+                      [alt]="'SHOP.IMAGE_ALT' | translate: { name: (product.name | bilingual: locale()) }"
+                    />
+                    <h2>{{ product.name | bilingual: locale() }}</h2>
+                  </a>
+                  <app-product-price class="price" [product]="product" />
+                  <app-add-to-cart class="add" [product]="product" />
+                </li>
+              }
+            </ul>
+          } @empty {
+            <p class="status-message empty">{{ 'FREEZER.EMPTY' | translate }}</p>
+          }
+        }
+      }
+    </div>
+  </section>
+</main>

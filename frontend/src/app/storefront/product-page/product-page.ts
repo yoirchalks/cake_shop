@@ -19,6 +19,7 @@ import { ShopService } from '../../shared/services/shop.service';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import { ImageGallery } from '../image-gallery/image-gallery';
 import { ProductAllergens } from '../product-allergens/product-allergens';
+import { ProductPrice } from '../product-price/product-price';
 import { ProductReviews } from '../product-reviews/product-reviews';
 
 type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
@@ -33,6 +34,7 @@ type LoadState = 'loading' | 'ready' | 'not-found' | 'error';
     ImageGallery,
     ProductAllergens,
     ProductReviews,
+    ProductPrice,
   ],
   templateUrl: './product-page.html',
   styleUrl: './product-page.css',

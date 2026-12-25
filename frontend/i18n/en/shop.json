@@ -24,5 +24,8 @@
   "GALLERY_POSITION": "Photo {{current}} of {{total}}",
   "GALLERY_PREVIOUS": "Previous photo",
   "GALLERY_NEXT": "Next photo",
-  "GALLERY_SHOW": "Show photo {{current}} of {{total}}"
+  "GALLERY_SHOW": "Show photo {{current}} of {{total}}",
+  "FREEZER_LINK": "Check out the freezer for hot deals",
+  "REGULAR_PRICE": "Regular price",
+  "SALE_PRICE": "Freezer price"
 }

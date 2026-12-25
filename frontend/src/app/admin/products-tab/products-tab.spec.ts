@@ -54,6 +54,8 @@ const cake: AdminProduct = {
   imageUrls: ['/uploads/cake.png'],
   fixedSize: '25×11×7 cm',
   priceNis: 150,
+  regularPriceNis: 150,
+  inFreezer: false,
   category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
   tags: [],
   active: true,
@@ -274,10 +276,24 @@ describe('ProductsTab', () => {
       fixedSize: 'Ø24×6 cm',
       priceNis: 175,
     });
-    request.flush({ ...cake, name: { ...cake.name, en: 'Dark Chocolate Cake' }, priceNis: 175 });
+    request.flush({ ...cake, name: { ...cake.name, en: 'Dark Chocolate Cake' }, priceNis: 175, regularPriceNis: 175 });
     fixture.detectChanges();
     expect(element.querySelector('.feature-card h4')?.textContent).toContain('Dark Chocolate Cake');
     expect(element.querySelector('.feature-card .price')?.textContent).toContain('175');
+  });
+
+  it('puts a cake in the freezer and shows its discounted price', () => {
+    const { fixture, element } = render();
+
+    (element.querySelector('.freezer-button') as HTMLButtonElement).click();
+    const request = http.expectOne({ url: `${URL}/p1`, method: 'PUT' });
+    expect(JSON.parse((request.request.body as FormData).get('payload') as string)).toEqual({
+      inFreezer: true,
+    });
+    request.flush({ ...cake, inFreezer: true, priceNis: 125 });
+    fixture.detectChanges();
+    expect(element.querySelector('.feature-card .price')?.textContent).toContain('150');
+    expect(element.querySelector('.feature-card .tag-freezer')?.textContent).toContain('125');
   });
 
   it('does not save details with a blank name or a fractional price', () => {

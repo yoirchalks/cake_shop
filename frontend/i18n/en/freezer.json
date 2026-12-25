@@ -1,0 +1,9 @@
+{
+  "EYEBROW": "Hot deals",
+  "TITLE": "The freezer",
+  "SUBTITLE": "Every cake in the freezer is {{percent}}% off.",
+  "TEMPERATURE": "−18°C",
+  "SHELF": "Shelf {{number}}",
+  "BADGE": "{{percent}}% off",
+  "EMPTY": "The freezer is empty right now. Check back soon."
+}

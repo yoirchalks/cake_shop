@@ -19,6 +19,7 @@ import {
   TagMatch,
 } from '../../../shared/catalog-filter';
 import { CatalogFilters } from '../../../shared/components/catalog-filters/catalog-filters';
+import { FREEZER_DISCOUNT_PERCENT } from '../../../shared/models/order';
 import { PanSize } from '../../../shared/pan-sizes';
 import { LabelPicker } from '../label-picker/label-picker';
 import { ProductImages } from '../product-images/product-images';
@@ -59,6 +60,7 @@ export class ProductCarousel {
 
   readonly toggleActive = output<AdminProduct>();
   readonly toggleFeatured = output<AdminProduct>();
+  readonly toggleFreezer = output<AdminProduct>();
   readonly remove = output<AdminProduct>();
   readonly saveAllergens = output<{ product: AdminProduct; settings: AllergenSettings }>();
   readonly saveLabels = output<{ product: AdminProduct; settings: LabelSettings }>();
@@ -67,6 +69,7 @@ export class ProductCarousel {
   readonly saveDetails = output<{ product: AdminProduct; details: ValidProductDetails }>();
 
   protected readonly allergenKey = allergenKey;
+  protected readonly freezerPercent = FREEZER_DISCOUNT_PERCENT;
   protected readonly editingId = signal<string | null>(null);
   protected readonly allergenDraft = signal<AllergenSettings>(emptyAllergens());
   protected readonly noteError = signal(false);
