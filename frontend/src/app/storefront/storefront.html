@@ -5,7 +5,9 @@
       <h1>{{ 'SHOP.TITLE' | translate }}</h1>
       <p class="subtitle">{{ 'SHOP.SUBTITLE' | translate }}</p>
     </div>
-    <a class="freezer-link" routerLink="/freezer">{{ 'SHOP.FREEZER_LINK' | translate }}</a>
+    @if (hasFreezerCakes()) {
+      <a class="freezer-link" routerLink="/freezer">{{ 'SHOP.FREEZER_LINK' | translate }}</a>
+    }
     @if (cart.count() > 0) {
       <a class="checkout-link" routerLink="/checkout">
         {{ 'SHOP.GO_TO_CHECKOUT' | translate: { count: cart.count(), total: cart.subtotalNis() } }}

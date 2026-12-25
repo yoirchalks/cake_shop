@@ -49,6 +49,9 @@ export class Storefront {
   protected readonly tagMatch = signal<TagMatch>('all');
   protected readonly sort = signal<CatalogSort>('default');
   private readonly locale = injectLocale();
+  protected readonly hasFreezerCakes = computed(() =>
+    this.products().some((product) => product.inFreezer),
+  );
   protected readonly filtered = computed(() => {
     const filters = {
       query: this.query(),
