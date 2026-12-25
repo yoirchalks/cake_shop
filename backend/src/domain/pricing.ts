@@ -3,8 +3,8 @@ import type { FulfillmentMethod } from '@prisma/client';
 export const FREEZER_DISCOUNT_PERCENT = 17;
 
 // Rounded to whole shekels, like every stored price.
-export function salePriceNis(product: { priceNis: number; inFreezer: boolean }): number {
-  return product.inFreezer ? Math.round((product.priceNis * (100 - FREEZER_DISCOUNT_PERCENT)) / 100) : product.priceNis;
+export function freezerPriceNis(priceNis: number): number {
+  return Math.round((priceNis * (100 - FREEZER_DISCOUNT_PERCENT)) / 100);
 }
 
 export interface PricedLine {

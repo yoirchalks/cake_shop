@@ -1,6 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const prismaMock = vi.hoisted(() => ({ order: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() } }));
+const prismaMock = vi.hoisted(() => {
+  const mock = {
+    order: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+    orderItem: { findMany: vi.fn(async () => [] as { productId: string; quantity: number }[]) },
+    cakeProduct: { update: vi.fn() },
+    $transaction: vi.fn(),
+  };
+  mock.$transaction.mockImplementation((run: (tx: typeof mock) => unknown) => run(mock));
+  return mock;
+});
 vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
 
 const refundPayment = vi.hoisted(() => vi.fn());
@@ -94,6 +103,22 @@ describe('cash orders', () => {
     prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
     await updateStatus('o1', { status: 'cancelled' });
     expect(prismaMock.order.updateMany).toHaveBeenCalledWith({ where: { id: 'o1', status: 'confirmed' }, data: { status: 'cancelled' } });
+  });
+
+  it('puts the frozen cakes of a cancelled order back in the freezer', async () => {
+    prismaMock.order.findUnique.mockResolvedValue(cashDue);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.orderItem.findMany.mockResolvedValue([{ productId: 'p1', quantity: 2 }]);
+    await updateStatus('o1', { status: 'cancelled' });
+    expect(prismaMock.orderItem.findMany).toHaveBeenCalledWith({ where: { orderId: 'o1', fromFreezer: true, productId: { not: null } } });
+    expect(prismaMock.cakeProduct.update).toHaveBeenCalledWith({ where: { id: 'p1' }, data: { freezerStock: { increment: 2 } } });
+  });
+
+  it('does not restock the freezer when the cancellation lost a race', async () => {
+    prismaMock.order.findUnique.mockResolvedValue(cashDue);
+    prismaMock.order.updateMany.mockResolvedValue({ count: 0 });
+    await expect(updateStatus('o1', { status: 'cancelled' })).rejects.toMatchObject({ code: 'ORDER_CHANGED' });
+    expect(prismaMock.cakeProduct.update).not.toHaveBeenCalled();
   });
 });
 

@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 
-const prismaMock = vi.hoisted(() => ({
-  user: { findUniqueOrThrow: vi.fn() },
-  cakeProduct: { findMany: vi.fn() },
-  deliveryStreet: { findFirst: vi.fn() },
-  order: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
-}));
+const prismaMock = vi.hoisted(() => {
+  const mock = {
+    user: { findUniqueOrThrow: vi.fn() },
+    cakeProduct: { findMany: vi.fn(), updateMany: vi.fn() },
+    deliveryStreet: { findFirst: vi.fn() },
+    order: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+    $transaction: vi.fn(),
+  };
+  mock.$transaction.mockImplementation((run: (tx: typeof mock) => unknown) => run(mock));
+  return mock;
+});
 const envMock = vi.hoisted(() => ({
   env: { DELIVERY_FEE_NIS: 25, PICKUP_ADDRESS_EN: 'Somewhere', PICKUP_ADDRESS_HE: 'איפשהו', PICKUP_HOURS_EN: '', PICKUP_HOURS_HE: '' },
 }));
@@ -21,13 +26,13 @@ const ordersService = await import('./orders.service.js');
 
 const now = DateTime.fromISO('2026-12-21T10:00:00', { zone: 'Asia/Jerusalem' }).toJSDate();
 const guest = { userId: null, guestEmail: 'dana@example.com' };
-const product = { id: 'p1', nameEn: 'Chocolate', nameHe: 'שוקולד', fixedSize: '20 cm', priceNis: 185, active: true, inFreezer: false };
+const product = { id: 'p1', nameEn: 'Chocolate', nameHe: 'שוקולד', fixedSize: '20 cm', priceNis: 185, active: true, freezerStock: 3 };
 
 function input(overrides: Record<string, unknown> = {}) {
   return {
     items: [
-      { productId: 'p1', quantity: 1 },
-      { productId: 'p1', quantity: 1 },
+      { productId: 'p1', quantity: 1, fromFreezer: false },
+      { productId: 'p1', quantity: 1, fromFreezer: false },
     ],
     friday: '2026-12-25',
     fulfillment: { method: 'delivery' as const, streetId: 's1', houseNumber: '12' },
@@ -57,11 +62,30 @@ describe('order creation', () => {
     expect(order.fulfillment.delivery?.street).toEqual({ en: 'HaRav Kook', he: 'הרב קוק' });
   });
 
-  it('charges a freezer cake 17% off its regular price', async () => {
-    prismaMock.cakeProduct.findMany.mockResolvedValue([{ ...product, inFreezer: true }]);
-    const order = await ordersService.create(guest, input(), now);
-    expect(order.items).toEqual([expect.objectContaining({ unitPriceNis: 154, quantity: 2, lineTotalNis: 308 })]);
-    expect(order).toMatchObject({ subtotalNis: 308, totalNis: 333 });
+  it('takes frozen cakes from the freezer at 17% off, apart from freshly baked ones', async () => {
+    prismaMock.cakeProduct.updateMany.mockResolvedValue({ count: 1 });
+    const items = [
+      { productId: 'p1', quantity: 2, fromFreezer: true },
+      { productId: 'p1', quantity: 1, fromFreezer: false },
+    ];
+    const order = await ordersService.create(guest, input({ items }), now);
+    expect(order.items).toEqual([
+      expect.objectContaining({ unitPriceNis: 154, quantity: 2, lineTotalNis: 308, fromFreezer: true }),
+      expect.objectContaining({ unitPriceNis: 185, quantity: 1, lineTotalNis: 185, fromFreezer: false }),
+    ]);
+    expect(order).toMatchObject({ subtotalNis: 493, totalNis: 518 });
+    expect(prismaMock.cakeProduct.updateMany).toHaveBeenCalledTimes(1);
+    expect(prismaMock.cakeProduct.updateMany).toHaveBeenCalledWith({
+      where: { id: 'p1', freezerStock: { gte: 2 } },
+      data: { freezerStock: { decrement: 2 } },
+    });
+  });
+
+  it('refuses more frozen cakes than the freezer holds', async () => {
+    prismaMock.cakeProduct.updateMany.mockResolvedValue({ count: 0 });
+    const items = [{ productId: 'p1', quantity: 4, fromFreezer: true }];
+    await expect(ordersService.create(guest, input({ items }), now)).rejects.toMatchObject({ code: 'FREEZER_SOLD_OUT' });
+    expect(prismaMock.order.create).not.toHaveBeenCalled();
   });
 
   it('rejects a Friday whose Wednesday cutoff has passed', async () => {

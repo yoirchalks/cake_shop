@@ -189,8 +189,8 @@ model CakeProduct {
   priceNis          Int
   active            Boolean            @default(true)
   featured          Boolean            @default(false)
-  // Freezer cakes sell at a fixed discount; priceNis stays the regular price.
-  inFreezer         Boolean            @default(false)
+  // Baked cakes waiting in the freezer, sold at a discount alongside the regular listing.
+  freezerStock      Int                @default(0)
   categoryId        String             @default("other")
   category          ProductCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   tags              ProductTag[]
@@ -289,6 +289,8 @@ model OrderItem {
   fixedSize    String
   unitPriceNis Int
   quantity     Int
+  // Taken from freezer stock, so it is already baked.
+  fromFreezer  Boolean      @default(false)
   order        Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product      CakeProduct? @relation(fields: [productId], references: [id], onDelete: SetNull)
 

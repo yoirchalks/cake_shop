@@ -9,6 +9,7 @@ import {
 import type { Order } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { isPaypalConfigured, paypalOrders, paypalPayments } from '../lib/paypal.js';
+import { cancelOrder } from './freezer.service.js';
 import { env } from '../config/env.js';
 import { HTTP_BAD_GATEWAY, HTTP_CONFLICT, HTTP_NOT_FOUND, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
 import { PAYPAL_CURRENCY, toPaypalAmount } from '../constants/paypal.js';
@@ -233,11 +234,11 @@ export async function cancelLapsedPaypalOrders(now = new Date()): Promise<number
         continue;
       }
     }
-    const updated = await prisma.order.updateMany({
-      where: { id: order.id, status: 'awaiting_payment', paymentStatus: { in: PAYABLE_PAYMENT_STATUSES }, paypalOrderId: order.paypalOrderId },
-      data: { status: 'cancelled' },
+    cancelled += await cancelOrder(order.id, {
+      status: 'awaiting_payment',
+      paymentStatus: { in: PAYABLE_PAYMENT_STATUSES },
+      paypalOrderId: order.paypalOrderId,
     });
-    cancelled += updated.count;
   }
   return cancelled;
 }

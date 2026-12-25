@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeOrderTotals, salePriceNis } from './pricing.js';
+import { computeOrderTotals, freezerPriceNis } from './pricing.js';
 
 describe('order totals', () => {
   const lines = [
@@ -13,13 +13,9 @@ describe('order totals', () => {
   });
 });
 
-describe('sale price', () => {
-  it('takes 17% off freezer cakes, rounded to whole shekels', () => {
-    expect(salePriceNis({ priceNis: 185, inFreezer: true })).toBe(154);
-    expect(salePriceNis({ priceNis: 100, inFreezer: true })).toBe(83);
-  });
-
-  it('keeps the regular price for cakes outside the freezer', () => {
-    expect(salePriceNis({ priceNis: 185, inFreezer: false })).toBe(185);
+describe('freezer price', () => {
+  it('takes 17% off, rounded to whole shekels', () => {
+    expect(freezerPriceNis(185)).toBe(154);
+    expect(freezerPriceNis(100)).toBe(83);
   });
 });

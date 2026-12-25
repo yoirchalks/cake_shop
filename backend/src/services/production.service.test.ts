@@ -23,6 +23,8 @@ describe('production list query', () => {
           status: { in: ['confirmed', 'preparing', 'ready', 'out_for_delivery', 'completed'] },
           OR: [{ paymentStatus: 'approved' }, { paymentMethod: 'cash', paymentStatus: 'awaiting_payment' }],
         },
+        // Freezer cakes are already baked.
+        select: { items: expect.objectContaining({ where: { fromFreezer: false } }) },
       }),
     );
     expect(list.ingredients).toEqual([{ ingredientId: 'i1', name: { en: 'Flour, white', he: 'קמח' }, quantity: 360, unit: 'g' }]);

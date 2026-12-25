@@ -18,11 +18,11 @@ export interface ProductDto {
   imageUrl: string;
   imageUrls: string[];
   fixedSize: string;
-  // What the customer pays; regularPriceNis before any freezer discount.
   priceNis: number;
-  regularPriceNis: number;
+  // Frozen cakes are sold separately from the regular listing, at this price.
+  freezerPriceNis: number;
+  freezerStock: number;
   featured: boolean;
-  inFreezer: boolean;
   category: ProductLabelDto;
   tags: ProductLabelDto[];
 }

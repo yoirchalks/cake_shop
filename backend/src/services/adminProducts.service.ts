@@ -1,5 +1,5 @@
 import { prisma } from '../lib/prisma.js';
-import { HTTP_BAD_REQUEST, HTTP_NOT_FOUND } from '../constants/http.js';
+import { HTTP_BAD_REQUEST, HTTP_CONFLICT, HTTP_NOT_FOUND } from '../constants/http.js';
 import { MAX_PRODUCT_IMAGES } from '../constants/upload.js';
 import { ApiError } from '../utils/apiError.js';
 import { deleteProductImage, saveProductImage } from './imageStorage.service.js';
@@ -143,6 +143,19 @@ export async function setImages(id: string, requestedUrls: string[]): Promise<Ad
 
 export async function setActive(id: string, active: boolean): Promise<AdminProductDto> {
   return toAdminProduct(await prisma.cakeProduct.update({ where: { id }, data: { active }, include: PRODUCT_INCLUDE }));
+}
+
+export async function changeFreezerStock(id: string, change: number): Promise<AdminProductDto> {
+  await findOrThrow(id);
+  // Conditional when taking out, so stock never drops below what is really in the freezer.
+  const changed = await prisma.cakeProduct.updateMany({
+    where: { id, freezerStock: { gte: Math.max(0, -change) } },
+    data: { freezerStock: { increment: change } },
+  });
+  if (changed.count !== 1) {
+    throw new ApiError(HTTP_CONFLICT, 'FREEZER_STOCK_TOO_LOW', 'The freezer has fewer of this cake than that');
+  }
+  return toAdminProduct(await prisma.cakeProduct.findUniqueOrThrow({ where: { id }, include: PRODUCT_INCLUDE }));
 }
 
 // Order items keep their name and price snapshot; the recipe is removed with the product.

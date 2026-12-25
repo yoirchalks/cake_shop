@@ -9,6 +9,7 @@ export interface OrderItemDto {
   unitPriceNis: number;
   quantity: number;
   lineTotalNis: number;
+  fromFreezer: boolean;
 }
 
 export interface OrderDto {

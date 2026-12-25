@@ -24,7 +24,13 @@ const fulfillmentSchema = z.discriminatedUnion('method', [
 // guestEmail is enforced by resolveOrderCaller when there's no JWT.
 export const createOrderSchema = z.object({
   items: z
-    .array(z.object({ productId: z.string().min(1), quantity: z.number().int().min(1).max(MAX_QUANTITY) }))
+    .array(
+      z.object({
+        productId: z.string().min(1),
+        quantity: z.number().int().min(1).max(MAX_QUANTITY),
+        fromFreezer: z.boolean().default(false),
+      }),
+    )
     .min(1, 'An order needs at least one cake')
     .max(MAX_ITEMS),
   friday: isoDate,

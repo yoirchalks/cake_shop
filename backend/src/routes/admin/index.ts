@@ -10,6 +10,7 @@ import {
   ingredientInputSchema,
   ingredientUpdateSchema,
   panSizeInputSchema,
+  freezerStockChangeSchema,
   productActiveSchema,
   productImagesSchema,
   productInputSchema,
@@ -30,6 +31,7 @@ router.put('/products/:id', multipartFieldsOnly, validateMultipartPayload(produc
 router.post('/products/:id/images', productImagesUpload, adminController.addProductImages);
 router.put('/products/:id/images', validateBody(productImagesSchema), adminController.setProductImages);
 router.patch('/products/:id/active', validateBody(productActiveSchema), adminController.setProductActive);
+router.patch('/products/:id/freezer', validateBody(freezerStockChangeSchema), adminController.changeFreezerStock);
 router.delete('/products/:id', adminController.deleteProduct);
 router.get('/products/:id/recipe', adminController.getRecipe);
 router.put('/products/:id/recipe', validateBody(recipeInputSchema), adminController.replaceRecipe);

@@ -23,7 +23,7 @@ export async function getProductionList(friday: string): Promise<ProductionListD
       selectedFriday: fridayToDbDate(friday),
       ...PRODUCTION_ORDER_WHERE,
     },
-    select: { items: { select: { productId: true, nameEn: true, nameHe: true, quantity: true } } },
+    select: { items: { where: { fromFreezer: false }, select: { productId: true, nameEn: true, nameHe: true, quantity: true } } },
   });
   const items = orders.flatMap((order) => order.items);
   const productIds = [...new Set(items.flatMap((item) => (item.productId ? [item.productId] : [])))];

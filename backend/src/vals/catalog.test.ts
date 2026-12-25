@@ -28,7 +28,7 @@ describe('catalog update schemas', () => {
       fixedSize: 'Ø24×6 cm',
       priceNis: 100,
     });
-    expect(product).toMatchObject({ active: true, featured: false, inFreezer: false, allergenOverride: false, overrideAllergens: [], allergenNoteEn: null });
+    expect(product).toMatchObject({ active: true, featured: false, allergenOverride: false, overrideAllergens: [], allergenNoteEn: null });
     expect(product).not.toHaveProperty('categoryId');
     expect(product.tagIds).toEqual([]);
   });

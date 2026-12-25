@@ -2,9 +2,16 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DateTime } from 'luxon';
 import { CustomError } from '@paypal/paypal-server-sdk';
 
-const prismaMock = vi.hoisted(() => ({
-  order: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() },
-}));
+const prismaMock = vi.hoisted(() => {
+  const mock = {
+    order: { findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() },
+    orderItem: { findMany: vi.fn(async () => []) },
+    cakeProduct: { update: vi.fn() },
+    $transaction: vi.fn(),
+  };
+  mock.$transaction.mockImplementation((run: (tx: typeof mock) => unknown) => run(mock));
+  return mock;
+});
 const paypalMock = vi.hoisted(() => ({
   isPaypalConfigured: vi.fn(),
   paypalOrders: { createOrder: vi.fn(), captureOrder: vi.fn(), getOrder: vi.fn() },

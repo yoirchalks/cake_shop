@@ -40,6 +40,7 @@ export function toOrder(order: OrderWithRelations): OrderDto {
       unitPriceNis: item.unitPriceNis,
       quantity: item.quantity,
       lineTotalNis: item.unitPriceNis * item.quantity,
+      fromFreezer: item.fromFreezer,
     })),
     subtotalNis: order.subtotalNis,
     deliveryFeeNis: order.deliveryFeeNis,

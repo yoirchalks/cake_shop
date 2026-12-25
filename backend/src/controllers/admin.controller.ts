@@ -42,6 +42,10 @@ export async function setProductActive(request: IdRequest, response: Response): 
   response.status(HTTP_OK).json(await adminProductsService.setActive(request.params.id, request.body.active));
 }
 
+export async function changeFreezerStock(request: IdRequest, response: Response): Promise<void> {
+  response.status(HTTP_OK).json(await adminProductsService.changeFreezerStock(request.params.id, request.body.change));
+}
+
 export async function deleteProduct(request: IdRequest, response: Response): Promise<void> {
   await adminProductsService.remove(request.params.id);
   response.status(HTTP_NO_CONTENT).send();

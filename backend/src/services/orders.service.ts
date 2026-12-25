@@ -4,10 +4,11 @@ import { env } from '../config/env.js';
 import { HTTP_BAD_REQUEST, HTTP_CONFLICT, HTTP_NOT_FOUND, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
 import { dbDateToIso, fridayToDbDate, isFridayStillOpen, isOrderableFriday } from '../domain/friday.js';
 import { FRIDAY_CHANGEABLE_STATUSES, canChangeFulfillment } from '../domain/orderStatus.js';
-import { computeOrderTotals, salePriceNis } from '../domain/pricing.js';
+import { computeOrderTotals, freezerPriceNis } from '../domain/pricing.js';
 import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toOrder, type OrderWithRelations } from '../utils/orderMappers.js';
 import { ownsOrder, type OrderCaller } from '../utils/orderCaller.js';
+import { takeFromFreezer } from './freezer.service.js';
 import { isPickupConfigured } from './fulfillment.service.js';
 import { sendOrderConfirmation, sendPaymentPending } from './orderEmails.service.js';
 import type { OrderDto } from '../types/order.js';
@@ -63,12 +64,15 @@ async function resolveFulfillment(fulfillment: FulfillmentInput): Promise<Delive
   };
 }
 
-function mergeItems(items: CreateOrderInput['items']): Map<string, number> {
-  const quantities = new Map<string, number>();
+// Frozen and freshly baked copies of a cake stay separate lines: they differ in price and stock.
+function mergeItems(items: CreateOrderInput['items']): CreateOrderInput['items'] {
+  const merged = new Map<string, CreateOrderInput['items'][number]>();
   for (const item of items) {
-    quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
+    const key = `${item.productId}:${item.fromFreezer}`;
+    const existing = merged.get(key);
+    merged.set(key, { ...item, quantity: (existing?.quantity ?? 0) + item.quantity });
   }
-  return quantities;
+  return [...merged.values()];
 }
 
 async function loadOwned(caller: OrderCaller, orderId: string): Promise<OrderWithRelations> {
@@ -87,25 +91,35 @@ export async function create(caller: OrderCaller, input: CreateOrderInput, now =
     throw new ApiError(HTTP_BAD_REQUEST, 'VALIDATION_ERROR', 'Contact name and phone are required');
   }
 
-  const quantities = mergeItems(input.items);
-  const products = await prisma.cakeProduct.findMany({ where: { id: { in: [...quantities.keys()] }, active: true } });
-  if (products.length !== quantities.size) {
+  const items = mergeItems(input.items);
+  const productIds = new Set(items.map((item) => item.productId));
+  const products = await prisma.cakeProduct.findMany({ where: { id: { in: [...productIds] }, active: true } });
+  if (products.length !== productIds.size) {
     throw new ApiError(HTTP_BAD_REQUEST, 'PRODUCT_NOT_FOUND', 'One or more cakes are unavailable');
   }
+  const productsById = new Map(products.map((product) => [product.id, product]));
 
   // Snapshot per line so history is stable if the product later changes.
-  const lines = products.map((product) => ({
-    productId: product.id,
-    nameEn: product.nameEn,
-    nameHe: product.nameHe,
-    fixedSize: product.fixedSize,
-    unitPriceNis: salePriceNis(product),
-    quantity: quantities.get(product.id) ?? 0,
-  }));
+  const lines = items.map((item) => {
+    const product = productsById.get(item.productId)!;
+    return {
+      productId: product.id,
+      nameEn: product.nameEn,
+      nameHe: product.nameHe,
+      fixedSize: product.fixedSize,
+      unitPriceNis: item.fromFreezer ? freezerPriceNis(product.priceNis) : product.priceNis,
+      quantity: item.quantity,
+      fromFreezer: item.fromFreezer,
+    };
+  });
   const fulfillment = await resolveFulfillment(input.fulfillment);
   const totals = computeOrderTotals(lines, fulfillment.fulfillmentMethod as FulfillmentMethod, env.DELIVERY_FEE_NIS);
 
-  const order = await prisma.order.create({
+  const order = await prisma.$transaction(async (tx) => {
+    for (const line of lines) {
+      if (line.fromFreezer) await takeFromFreezer(tx, line.productId, line.quantity);
+    }
+    return tx.order.create({
     data: {
       userId: caller.userId,
       guestEmail: caller.guestEmail,
@@ -121,6 +135,7 @@ export async function create(caller: OrderCaller, input: CreateOrderInput, now =
       items: { create: lines },
     },
     include: ORDER_INCLUDE,
+    });
   });
   const result = toOrder(order);
   const send = result.paymentMethod === 'cash' ? sendOrderConfirmation : sendPaymentPending;

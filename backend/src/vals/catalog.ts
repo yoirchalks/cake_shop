@@ -7,6 +7,7 @@ const MAX_PRICE_NIS = 100_000;
 const MAX_RECIPE_QUANTITY = 1_000_000;
 const MAX_GRAMS_PER_CUP = 2000;
 const MAX_PAN_CM = 100;
+const MAX_FREEZER_CHANGE = 1000;
 
 const shortText = z.string().trim().min(1).max(MAX_SHORT_TEXT);
 const longText = z.string().trim().min(1).max(MAX_LONG_TEXT);
@@ -34,7 +35,6 @@ const productFields = {
   priceNis: z.number().int().positive().max(MAX_PRICE_NIS),
   active: z.boolean(),
   featured: z.boolean(),
-  inFreezer: z.boolean(),
   // Omitted on create: the product goes into the "other" category.
   categoryId: z.string().min(1).optional(),
   tagIds: idList,
@@ -48,7 +48,6 @@ export const productInputSchema = z.object({
   allergenNoteHe: productFields.allergenNoteHe.default(null),
   active: productFields.active.default(true),
   featured: productFields.featured.default(false),
-  inFreezer: productFields.inFreezer.default(false),
   tagIds: productFields.tagIds.default([]),
 });
 
@@ -80,6 +79,16 @@ export const productImagesSchema = z.object({
 });
 
 export const productActiveSchema = z.object({ active: z.boolean() });
+
+// Positive adds frozen cakes, negative takes them out.
+export const freezerStockChangeSchema = z.object({
+  change: z
+    .number()
+    .int()
+    .min(-MAX_FREEZER_CHANGE)
+    .max(MAX_FREEZER_CHANGE)
+    .refine((change) => change !== 0, { message: 'Change must not be zero' }),
+});
 
 const ingredientFields = {
   nameEn: shortText,
@@ -122,6 +131,7 @@ export const deliveryStreetUpdateSchema = z.object(deliveryStreetFields).partial
 
 export type ProductInput = z.infer<typeof productInputSchema>;
 export type ProductUpdateInput = z.infer<typeof productUpdateSchema>;
+export type FreezerStockChangeInput = z.infer<typeof freezerStockChangeSchema>;
 export type ProductImagesInput = z.infer<typeof productImagesSchema>;
 export type ProductLabelInput = z.infer<typeof productLabelInputSchema>;
 export type PanSizeInput = z.infer<typeof panSizeInputSchema>;

@@ -5,6 +5,7 @@ import { fridayToDbDate } from '../domain/friday.js';
 import { ADMIN_VISIBLE_ORDER_WHERE, canAdminTransition, isCashDue } from '../domain/orderStatus.js';
 import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toAdminOrder } from '../utils/orderMappers.js';
+import { cancelOrder } from './freezer.service.js';
 import { refundPayment } from './payments.service.js';
 import type { AdminOrderDto } from '../types/order.js';
 import type { AdminOrderFilter, UpdateOrderStatusInput } from '../vals/order.js';
@@ -52,11 +53,11 @@ export async function updateStatus(orderId: string, input: UpdateOrderStatusInpu
   }
 
   // Conditional on the status we validated, so concurrent updates can't skip a step.
-  const updated = await prisma.order.updateMany({
-    where: { id: orderId, status: order.status },
-    data: { status: input.status },
-  });
-  if (updated.count !== 1) {
+  const updatedCount =
+    input.status === 'cancelled'
+      ? await cancelOrder(orderId, { status: order.status })
+      : (await prisma.order.updateMany({ where: { id: orderId, status: order.status }, data: { status: input.status } })).count;
+  if (updatedCount !== 1) {
     throw new ApiError(HTTP_CONFLICT, 'ORDER_CHANGED', 'The order changed; reload and try again');
   }
   return get(orderId);
@@ -80,10 +81,7 @@ export async function markCashPaid(orderId: string, now = new Date()): Promise<A
 
 // The cash is handed back in person; the app only records it.
 async function cancelPaidCash(orderId: string): Promise<void> {
-  await prisma.order.updateMany({
-    where: { id: orderId, paymentMethod: 'cash', paymentStatus: 'approved' },
-    data: { status: 'cancelled', paymentStatus: 'refunded' },
-  });
+  await cancelOrder(orderId, { paymentMethod: 'cash', paymentStatus: 'approved' }, { paymentStatus: 'refunded' });
 }
 
 // Money first: if PayPal refuses, the order stays as it was so the admin can retry.
@@ -97,8 +95,5 @@ async function refundAndCancel(orderId: string, captureId: string | null): Promi
     throw failed;
   }
   // Not conditional on the order status: the money is already back, so the order must not go ahead.
-  await prisma.order.updateMany({
-    where: { id: orderId, paymentStatus: 'approved' },
-    data: { status: 'cancelled', paymentStatus: 'refunded' },
-  });
+  await cancelOrder(orderId, { paymentStatus: 'approved' }, { paymentStatus: 'refunded' });
 }

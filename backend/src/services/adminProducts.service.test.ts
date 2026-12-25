@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const prismaMock = vi.hoisted(() => ({
-  cakeProduct: { findUnique: vi.fn(), delete: vi.fn(), update: vi.fn() },
+  cakeProduct: { findUnique: vi.fn(), delete: vi.fn(), update: vi.fn(), updateMany: vi.fn(), findUniqueOrThrow: vi.fn() },
   productCategory: { findUnique: vi.fn() },
   productTag: { count: vi.fn() },
 }));
@@ -9,7 +9,7 @@ vi.mock('../lib/prisma.js', () => ({ prisma: prismaMock }));
 const unlinkMock = vi.hoisted(() => vi.fn());
 vi.mock('node:fs/promises', () => ({ unlink: unlinkMock }));
 
-const { remove, setImages, update } = await import('./adminProducts.service.js');
+const { changeFreezerStock, remove, setImages, update } = await import('./adminProducts.service.js');
 const { env } = await import('../config/env.js');
 
 describe('admin product removal', () => {
@@ -96,5 +96,30 @@ describe('admin product images', () => {
     expect(product.imageUrl).toBe(publicB);
     expect(unlinkMock).toHaveBeenCalledTimes(1);
     expect(unlinkMock).toHaveBeenCalledWith(expect.stringMatching(/a\.png$/));
+  });
+});
+
+describe('freezer stock', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('adds several frozen cakes at once', async () => {
+    prismaMock.cakeProduct.findUnique.mockResolvedValue({ id: 'p1' });
+    prismaMock.cakeProduct.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.cakeProduct.findUniqueOrThrow.mockRejectedValue(new Error('stop after the update'));
+    await expect(changeFreezerStock('p1', 5)).rejects.toThrow('stop after the update');
+    expect(prismaMock.cakeProduct.updateMany).toHaveBeenCalledWith({
+      where: { id: 'p1', freezerStock: { gte: 0 } },
+      data: { freezerStock: { increment: 5 } },
+    });
+  });
+
+  it('refuses to take out more cakes than the freezer holds', async () => {
+    prismaMock.cakeProduct.findUnique.mockResolvedValue({ id: 'p1' });
+    prismaMock.cakeProduct.updateMany.mockResolvedValue({ count: 0 });
+    await expect(changeFreezerStock('p1', -3)).rejects.toMatchObject({ code: 'FREEZER_STOCK_TOO_LOW' });
+    expect(prismaMock.cakeProduct.updateMany).toHaveBeenCalledWith({
+      where: { id: 'p1', freezerStock: { gte: 3 } },
+      data: { freezerStock: { increment: -3 } },
+    });
   });
 });
