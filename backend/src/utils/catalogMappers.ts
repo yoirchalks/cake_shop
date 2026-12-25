@@ -1,5 +1,6 @@
 import type { CakeProduct, DeliveryStreet, Ingredient, PanSize, Prisma, ProductCategory, ProductTag } from '@prisma/client';
 import { env } from '../config/env.js';
+import { salePriceNis } from '../domain/pricing.js';
 import { ALLERGEN_ORDER, deduceAllergens, effectiveAllergens } from '../domain/allergens.js';
 import type { AdminProductDto, DeliveryStreetDto, PanSizeDto, ProductDto, ProductLabelDto } from '../types/catalog.js';
 
@@ -43,8 +44,10 @@ export function toProduct(product: ProductWithRecipe): ProductDto {
     imageUrl: imageUrls[0] ?? '',
     imageUrls,
     fixedSize: product.fixedSize,
-    priceNis: product.priceNis,
+    priceNis: salePriceNis(product),
+    regularPriceNis: product.priceNis,
     featured: product.featured,
+    inFreezer: product.inFreezer,
     category: toProductLabel(product.category),
     tags: product.tags.map(toProductLabel),
   };

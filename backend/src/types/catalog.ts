@@ -18,8 +18,11 @@ export interface ProductDto {
   imageUrl: string;
   imageUrls: string[];
   fixedSize: string;
+  // What the customer pays; regularPriceNis before any freezer discount.
   priceNis: number;
+  regularPriceNis: number;
   featured: boolean;
+  inFreezer: boolean;
   category: ProductLabelDto;
   tags: ProductLabelDto[];
 }

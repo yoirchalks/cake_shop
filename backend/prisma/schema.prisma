@@ -189,6 +189,8 @@ model CakeProduct {
   priceNis          Int
   active            Boolean            @default(true)
   featured          Boolean            @default(false)
+  // Freezer cakes sell at a fixed discount; priceNis stays the regular price.
+  inFreezer         Boolean            @default(false)
   categoryId        String             @default("other")
   category          ProductCategory    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   tags              ProductTag[]

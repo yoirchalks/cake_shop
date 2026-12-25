@@ -21,7 +21,7 @@ const ordersService = await import('./orders.service.js');
 
 const now = DateTime.fromISO('2026-12-21T10:00:00', { zone: 'Asia/Jerusalem' }).toJSDate();
 const guest = { userId: null, guestEmail: 'dana@example.com' };
-const product = { id: 'p1', nameEn: 'Chocolate', nameHe: 'שוקולד', fixedSize: '20 cm', priceNis: 185, active: true };
+const product = { id: 'p1', nameEn: 'Chocolate', nameHe: 'שוקולד', fixedSize: '20 cm', priceNis: 185, active: true, inFreezer: false };
 
 function input(overrides: Record<string, unknown> = {}) {
   return {
@@ -55,6 +55,13 @@ describe('order creation', () => {
     expect(order.items).toEqual([expect.objectContaining({ unitPriceNis: 185, quantity: 2, lineTotalNis: 370 })]);
     expect(order).toMatchObject({ subtotalNis: 370, deliveryFeeNis: 25, totalNis: 395 });
     expect(order.fulfillment.delivery?.street).toEqual({ en: 'HaRav Kook', he: 'הרב קוק' });
+  });
+
+  it('charges a freezer cake 17% off its regular price', async () => {
+    prismaMock.cakeProduct.findMany.mockResolvedValue([{ ...product, inFreezer: true }]);
+    const order = await ordersService.create(guest, input(), now);
+    expect(order.items).toEqual([expect.objectContaining({ unitPriceNis: 154, quantity: 2, lineTotalNis: 308 })]);
+    expect(order).toMatchObject({ subtotalNis: 308, totalNis: 333 });
   });
 
   it('rejects a Friday whose Wednesday cutoff has passed', async () => {

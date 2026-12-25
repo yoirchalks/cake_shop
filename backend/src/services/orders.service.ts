@@ -4,7 +4,7 @@ import { env } from '../config/env.js';
 import { HTTP_BAD_REQUEST, HTTP_CONFLICT, HTTP_NOT_FOUND, HTTP_SERVICE_UNAVAILABLE } from '../constants/http.js';
 import { dbDateToIso, fridayToDbDate, isFridayStillOpen, isOrderableFriday } from '../domain/friday.js';
 import { FRIDAY_CHANGEABLE_STATUSES, canChangeFulfillment } from '../domain/orderStatus.js';
-import { computeOrderTotals } from '../domain/pricing.js';
+import { computeOrderTotals, salePriceNis } from '../domain/pricing.js';
 import { ApiError } from '../utils/apiError.js';
 import { ORDER_INCLUDE, toOrder, type OrderWithRelations } from '../utils/orderMappers.js';
 import { ownsOrder, type OrderCaller } from '../utils/orderCaller.js';
@@ -99,7 +99,7 @@ export async function create(caller: OrderCaller, input: CreateOrderInput, now =
     nameEn: product.nameEn,
     nameHe: product.nameHe,
     fixedSize: product.fixedSize,
-    unitPriceNis: product.priceNis,
+    unitPriceNis: salePriceNis(product),
     quantity: quantities.get(product.id) ?? 0,
   }));
   const fulfillment = await resolveFulfillment(input.fulfillment);
