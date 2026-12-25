@@ -3,5 +3,6 @@
   "DECREASE": "One less {{name}}",
   "INCREASE": "One more {{name}}",
   "REMOVE": "Remove",
-  "REMOVE_LABEL": "Remove {{name}} from cart"
+  "REMOVE_LABEL": "Remove {{name}} from cart",
+  "FROM_FREEZER": "From the freezer"
 }

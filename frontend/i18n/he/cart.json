@@ -3,5 +3,6 @@
   "DECREASE": "{{name}} אחת פחות",
   "INCREASE": "{{name}} אחת נוספת",
   "REMOVE": "הסרה",
-  "REMOVE_LABEL": "הסרת {{name}} מהעגלה"
+  "REMOVE_LABEL": "הסרת {{name}} מהעגלה",
+  "FROM_FREEZER": "מהמקפיא"
 }

@@ -54,8 +54,8 @@ const cake: AdminProduct = {
   imageUrls: ['/uploads/cake.png'],
   fixedSize: '25×11×7 cm',
   priceNis: 150,
-  regularPriceNis: 150,
-  inFreezer: false,
+  freezerPriceNis: 125,
+  freezerStock: 0,
   category: { id: 'other', name: { en: 'Other', he: 'אחר' } },
   tags: [],
   active: true,
@@ -276,24 +276,31 @@ describe('ProductsTab', () => {
       fixedSize: 'Ø24×6 cm',
       priceNis: 175,
     });
-    request.flush({ ...cake, name: { ...cake.name, en: 'Dark Chocolate Cake' }, priceNis: 175, regularPriceNis: 175 });
+    request.flush({ ...cake, name: { ...cake.name, en: 'Dark Chocolate Cake' }, priceNis: 175 });
     fixture.detectChanges();
     expect(element.querySelector('.feature-card h4')?.textContent).toContain('Dark Chocolate Cake');
     expect(element.querySelector('.feature-card .price')?.textContent).toContain('175');
   });
 
-  it('puts a cake in the freezer and shows its discounted price', () => {
+  it('adds several cakes to the freezer and takes some out', () => {
     const { fixture, element } = render();
-
-    (element.querySelector('.freezer-button') as HTMLButtonElement).click();
-    const request = http.expectOne({ url: `${URL}/p1`, method: 'PUT' });
-    expect(JSON.parse((request.request.body as FormData).get('payload') as string)).toEqual({
-      inFreezer: true,
-    });
-    request.flush({ ...cake, inFreezer: true, priceNis: 125 });
+    const amount = element.querySelector('.freezer-amount') as HTMLInputElement;
+    amount.value = '4';
+    amount.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(element.querySelector('.feature-card .price')?.textContent).toContain('150');
+
+    (element.querySelector('.freezer-add') as HTMLButtonElement).click();
+    const added = http.expectOne({ url: `${URL}/p1/freezer`, method: 'PATCH' });
+    expect(added.request.body).toEqual({ change: 4 });
+    added.flush({ ...cake, freezerStock: 4 });
+    fixture.detectChanges();
+    expect(element.querySelector('.freezer-count')?.textContent).toContain('4');
     expect(element.querySelector('.feature-card .tag-freezer')?.textContent).toContain('125');
+
+    (element.querySelector('.freezer-remove') as HTMLButtonElement).click();
+    const removed = http.expectOne({ url: `${URL}/p1/freezer`, method: 'PATCH' });
+    expect(removed.request.body).toEqual({ change: -4 });
+    removed.flush({ ...cake, freezerStock: 0 });
   });
 
   it('does not save details with a blank name or a fractional price', () => {

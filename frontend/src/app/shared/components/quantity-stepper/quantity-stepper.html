@@ -10,7 +10,7 @@
   <button
     type="button"
     [attr.aria-label]="'CART.INCREASE' | translate: { name: itemName() }"
-    [disabled]="quantity() >= max"
+    [disabled]="quantity() >= max()"
     (click)="step(1)"
   >
     +

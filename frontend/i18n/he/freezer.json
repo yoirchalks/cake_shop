@@ -5,5 +5,8 @@
   "TEMPERATURE": "‎−18°C",
   "SHELF": "מדף {{number}}",
   "BADGE": "{{percent}}% הנחה",
-  "EMPTY": "המקפיא ריק כרגע. חזרו בקרוב."
+  "EMPTY": "המקפיא ריק כרגע. חזרו בקרוב.",
+  "REGULAR_PRICE": "מחיר רגיל",
+  "FREEZER_PRICE": "מחיר מקפיא",
+  "LEFT": "נותרו {{count}}"
 }

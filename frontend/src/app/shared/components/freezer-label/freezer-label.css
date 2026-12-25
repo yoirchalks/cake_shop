@@ -1,0 +1,12 @@
+:host {
+  display: inline-block;
+  margin-inline-start: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--color-freezer-frame-edge);
+  border-radius: 999px;
+  background: var(--color-freezer-interior);
+  color: var(--color-on-freezer);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}

@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 const ORDER_ERROR_CODES = new Set([
   'CUTOFF_PASSED',
+  'FREEZER_SOLD_OUT',
   'FRIDAY_UNAVAILABLE',
   'INVALID_STATUS_TRANSITION',
   'NOT_FOUND',
@@ -22,6 +23,7 @@ const ORDER_ERROR_CODES = new Set([
 
 const ADMIN_ERROR_CODES = new Set([
   'DUPLICATE',
+  'FREEZER_STOCK_TOO_LOW',
   'IMAGE_TOO_LARGE',
   'INGREDIENT_IN_USE',
   'INGREDIENT_NOT_FOUND',

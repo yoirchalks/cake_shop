@@ -198,6 +198,17 @@ h4 {
   outline-offset: -1px;
 }
 
+.freezer-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.freezer-amount {
+  inline-size: 5rem;
+}
+
 .tag-freezer {
   background: var(--color-freezer-interior);
   color: var(--color-on-freezer);

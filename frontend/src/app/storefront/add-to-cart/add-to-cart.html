@@ -2,12 +2,14 @@
   <app-quantity-stepper
     [quantity]="quantity()"
     [itemName]="name()"
+    [max]="max()"
     (quantityChange)="setQuantity($event)"
   />
 } @else {
   <button
     type="button"
     class="add"
+    [disabled]="max() === 0"
     [attr.aria-label]="'SHOP.ADD_LABEL' | translate: { name: name() }"
     (click)="add()"
   >

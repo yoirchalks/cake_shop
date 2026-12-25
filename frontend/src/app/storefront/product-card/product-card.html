@@ -13,7 +13,7 @@
       <h3>
         <a [routerLink]="link()">{{ name() }}</a>
       </h3>
-      <app-product-price class="price" [product]="product()" />
+      <p class="price">₪{{ product().priceNis }}</p>
     </header>
     <ul class="labels" [attr.aria-label]="'SHOP.CATEGORY_AND_TAGS' | translate">
       <li class="category">{{ product().category.name | bilingual: locale() }}</li>

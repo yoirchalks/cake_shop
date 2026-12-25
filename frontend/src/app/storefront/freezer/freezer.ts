@@ -16,7 +16,6 @@ import { BilingualPipe } from '../../shared/pipes/bilingual';
 import { CartService } from '../../shared/services/cart.service';
 import { ShopService } from '../../shared/services/shop.service';
 import { AddToCart } from '../add-to-cart/add-to-cart';
-import { ProductPrice } from '../product-price/product-price';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -24,7 +23,7 @@ const CAKES_PER_SHELF = 3;
 
 @Component({
   selector: 'app-freezer',
-  imports: [NgOptimizedImage, RouterLink, TranslatePipe, BilingualPipe, AddToCart, ProductPrice],
+  imports: [NgOptimizedImage, RouterLink, TranslatePipe, BilingualPipe, AddToCart],
   templateUrl: './freezer.html',
   styleUrl: './freezer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +38,7 @@ export class Freezer {
   protected readonly products = signal<Product[]>([]);
   protected readonly state = signal<LoadState>('loading');
   protected readonly shelves = computed(() => {
-    const frozen = this.products().filter((product) => product.inFreezer);
+    const frozen = this.products().filter((product) => product.freezerStock > 0);
     const shelves: Product[][] = [];
     for (let start = 0; start < frozen.length; start += CAKES_PER_SHELF) {
       shelves.push(frozen.slice(start, start + CAKES_PER_SHELF));

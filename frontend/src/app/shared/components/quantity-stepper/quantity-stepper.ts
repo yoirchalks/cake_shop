@@ -13,9 +13,8 @@ export class QuantityStepper {
   readonly quantity = input.required<number>();
   // Names the item in the buttons' accessible labels.
   readonly itemName = input.required<string>();
+  readonly max = input(MAX_CART_QUANTITY);
   readonly quantityChange = output<number>();
-
-  protected readonly max = MAX_CART_QUANTITY;
 
   protected step(by: number): void {
     this.quantityChange.emit(this.quantity() + by);

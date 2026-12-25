@@ -30,7 +30,7 @@
           <div class="details">
             <p class="eyebrow">{{ product.category.name | bilingual: locale() }}</p>
             <h1>{{ name() }}</h1>
-            <app-product-price class="price" [product]="product" />
+            <p class="price">₪{{ product.priceNis }}</p>
             <p class="size">
               {{ 'SHOP.SIZE' | translate }} <span dir="ltr">{{ product.fixedSize }}</span>
             </p>

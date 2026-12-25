@@ -42,7 +42,7 @@ export interface FridayDetails {
   parasha: BilingualText;
 }
 
-// Shown to customers; the server applies the discount to the price it charges.
+// Shown to customers; the server sets the freezer price it charges.
 export const FREEZER_DISCOUNT_PERCENT = 17;
 
 export interface Product {
@@ -56,11 +56,11 @@ export interface Product {
   imageUrl: string;
   imageUrls: string[];
   fixedSize: string;
-  // What the customer pays; regularPriceNis before any freezer discount.
   priceNis: number;
-  regularPriceNis: number;
+  // Frozen cakes are sold separately from the regular listing, at this price.
+  freezerPriceNis: number;
+  freezerStock: number;
   featured: boolean;
-  inFreezer: boolean;
   category: ProductLabel;
   tags: ProductLabel[];
 }
@@ -96,6 +96,7 @@ export interface OrderItem {
   unitPriceNis: number;
   quantity: number;
   lineTotalNis: number;
+  fromFreezer: boolean;
 }
 
 export interface Order {
@@ -130,7 +131,7 @@ export interface AdminOrder extends Order {
 }
 
 export interface CreateOrderInput {
-  items: { productId: string; quantity: number }[];
+  items: { productId: string; quantity: number; fromFreezer: boolean }[];
   friday: string;
   fulfillment: FulfillmentInput;
   paymentMethod: PaymentMethod;

@@ -79,11 +79,14 @@
       "FEATURED": "מוצג בדף הבית",
       "FEATURE": "הצגה בדף הבית",
       "FEATURE_LABEL": "הצגת {{name}} בדף הבית",
-      "IN_FREEZER": "במקפיא ({{percent}}% הנחה)",
-      "FREEZER_ADD": "העברה למקפיא",
-      "FREEZER_REMOVE": "הוצאה מהמקפיא",
-      "FREEZER_ADD_LABEL": "העברת {{name}} למקפיא בהנחה של {{percent}}%",
-      "FREEZER_REMOVE_LABEL": "הוצאת {{name}} מהמקפיא",
+      "IN_FREEZER": "במקפיא: {{count}} ב־₪{{price}}",
+      "FREEZER_STOCK": "מלאי במקפיא",
+      "FREEZER_AMOUNT": "עוגות להוספה או להוצאה",
+      "FREEZER_AMOUNT_LABEL": "כמה עוגות {{name}} קפואות להוסיף או להוציא",
+      "FREEZER_ADD": "הוספה למקפיא",
+      "FREEZER_REMOVE": "הוצאה",
+      "FREEZER_ADD_LABEL": "הוספת עוגות {{name}} קפואות למקפיא בהנחה של {{percent}}%",
+      "FREEZER_REMOVE_LABEL": "הוצאת עוגות {{name}} קפואות מהמקפיא",
       "DELETE": "מחיקה",
       "DELETE_LABEL": "מחיקת {{name}}",
       "DELETE_CONFIRM": "למחוק את {{name}} לצמיתות? גם המתכון יימחק; הזמנות קודמות ישמרו את הפרטים שלהן.",
@@ -426,7 +429,8 @@
       "NOT_FOUND": "הפריט הזה כבר לא קיים. יש לרענן את הדף.",
       "TOO_MANY_IMAGES": "למוצר יכולות להיות לכל היותר 8 תמונות.",
       "UNKNOWN_IMAGE": "תמונות המוצר השתנו. טענו מחדש את הדף ונסו שוב.",
-      "PAN_SIZE_IN_USE": "יש מוצרים שעדיין משתמשים בגודל התבנית הזה. יש לשנות את הגודל שלהם ואז למחוק אותו."
+      "PAN_SIZE_IN_USE": "יש מוצרים שעדיין משתמשים בגודל התבנית הזה. יש לשנות את הגודל שלהם ואז למחוק אותו.",
+      "FREEZER_STOCK_TOO_LOW": "אין במקפיא כל כך הרבה מהעוגה הזו."
     },
     "REVIEWS": {
       "EYEBROW": "לקוחות",
@@ -470,7 +474,8 @@
     "DECREASE": "{{name}} אחת פחות",
     "INCREASE": "{{name}} אחת נוספת",
     "REMOVE": "הסרה",
-    "REMOVE_LABEL": "הסרת {{name}} מהעגלה"
+    "REMOVE_LABEL": "הסרת {{name}} מהעגלה",
+    "FROM_FREEZER": "מהמקפיא"
   },
   "CATALOG": {
     "SEARCH": "חיפוש מוצרים",
@@ -572,7 +577,10 @@
     "TEMPERATURE": "‎−18°C",
     "SHELF": "מדף {{number}}",
     "BADGE": "{{percent}}% הנחה",
-    "EMPTY": "המקפיא ריק כרגע. חזרו בקרוב."
+    "EMPTY": "המקפיא ריק כרגע. חזרו בקרוב.",
+    "REGULAR_PRICE": "מחיר רגיל",
+    "FREEZER_PRICE": "מחיר מקפיא",
+    "LEFT": "נותרו {{count}}"
   },
   "FRIDAY": {
     "DATE": "יום שישי",
@@ -740,7 +748,8 @@
       "VALIDATION_ERROR": "חלק מהפרטים אינם תקינים. נא לבדוק ולנסות שוב.",
       "SERVER_UNREACHABLE": "אין חיבור לשרת החנות. נא לנסות שוב בעוד רגע.",
       "GENERIC": "משהו השתבש. נא לנסות שוב.",
-      "REFUND_FAILED": "ההחזר הכספי לא בוצע, ולכן ההזמנה לא בוטלה. נסו שוב או בדקו ב-PayPal."
+      "REFUND_FAILED": "ההחזר הכספי לא בוצע, ולכן ההזמנה לא בוטלה. נסו שוב או בדקו ב-PayPal.",
+      "FREEZER_SOLD_OUT": "לא נותרו מספיק עוגות מהמקפיא. הפחיתו את הכמות ונסו שוב."
     }
   },
   "PASSWORD_FIELD": {
@@ -821,9 +830,7 @@
     "GALLERY_PREVIOUS": "התמונה הקודמת",
     "GALLERY_NEXT": "התמונה הבאה",
     "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}",
-    "FREEZER_LINK": "הציצו במקפיא למבצעים חמים",
-    "REGULAR_PRICE": "מחיר רגיל",
-    "SALE_PRICE": "מחיר מקפיא"
+    "FREEZER_LINK": "הציצו במקפיא למבצעים חמים"
   },
   "SIGNUP": {
     "EYEBROW": "הצטרפו אלינו",

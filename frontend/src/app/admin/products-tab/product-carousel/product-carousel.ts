@@ -30,6 +30,8 @@ import {
   ValidProductDetails,
 } from '../product-details';
 
+const MAX_FREEZER_CHANGE = 1000;
+
 export interface CatalogProduct extends AdminProduct {
   pan: PanSize | null;
 }
@@ -60,7 +62,7 @@ export class ProductCarousel {
 
   readonly toggleActive = output<AdminProduct>();
   readonly toggleFeatured = output<AdminProduct>();
-  readonly toggleFreezer = output<AdminProduct>();
+  readonly changeFreezerStock = output<{ product: AdminProduct; change: number }>();
   readonly remove = output<AdminProduct>();
   readonly saveAllergens = output<{ product: AdminProduct; settings: AllergenSettings }>();
   readonly saveLabels = output<{ product: AdminProduct; settings: LabelSettings }>();
@@ -70,6 +72,12 @@ export class ProductCarousel {
 
   protected readonly allergenKey = allergenKey;
   protected readonly freezerPercent = FREEZER_DISCOUNT_PERCENT;
+  protected readonly maxFreezerChange = MAX_FREEZER_CHANGE;
+  protected readonly freezerAmount = signal<number | null>(1);
+  protected readonly validFreezerAmount = computed(() => {
+    const amount = this.freezerAmount();
+    return amount !== null && Number.isInteger(amount) && amount >= 1 && amount <= MAX_FREEZER_CHANGE;
+  });
   protected readonly editingId = signal<string | null>(null);
   protected readonly allergenDraft = signal<AllergenSettings>(emptyAllergens());
   protected readonly noteError = signal(false);
@@ -251,5 +259,16 @@ export class ProductCarousel {
     const forward = (event.key === 'ArrowRight') !== rtl;
     event.preventDefault();
     this.go(forward ? 1 : -1);
+  }
+
+  protected setFreezerAmount(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.freezerAmount.set(input.value === '' ? null : input.valueAsNumber);
+  }
+
+  protected changeFreezer(product: AdminProduct, direction: 1 | -1): void {
+    const amount = this.freezerAmount();
+    if (amount === null || !this.validFreezerAmount()) return;
+    this.changeFreezerStock.emit({ product, change: direction * amount });
   }
 }

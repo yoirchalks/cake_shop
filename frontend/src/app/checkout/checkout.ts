@@ -16,6 +16,7 @@ import {
   MAX_NAME_LENGTH,
   PHONE_PATTERN,
 } from '../auth/auth-validators';
+import { FreezerLabel } from '../shared/components/freezer-label/freezer-label';
 import { FridayInfo } from '../shared/components/friday-info/friday-info';
 import { FulfillmentFields } from '../shared/components/fulfillment-fields/fulfillment-fields';
 import {
@@ -61,6 +62,7 @@ type ContactField = 'name' | 'phone' | 'email';
     FridayInfo,
     FulfillmentFields,
     QuantityStepper,
+    FreezerLabel,
   ],
   templateUrl: './checkout.html',
   styleUrls: ['../shared/styles/page.css', './checkout.css'],
@@ -163,11 +165,11 @@ export class Checkout {
   }
 
   protected setQuantity(line: CartLine, quantity: number): void {
-    this.cart.changeQuantity(line.productId, quantity);
+    this.cart.changeQuantity(line.productId, line.fromFreezer, quantity);
   }
 
   protected remove(line: CartLine): void {
-    this.cart.changeQuantity(line.productId, 0);
+    this.cart.changeQuantity(line.productId, line.fromFreezer, 0);
   }
 
   protected fieldErrorKey(field: ContactField): string | null {
@@ -191,7 +193,11 @@ export class Checkout {
     this.submitting.set(true);
     this.ordersService
       .create({
-        items: this.cart.items().map((line) => ({ productId: line.productId, quantity: line.quantity })),
+        items: this.cart.items().map(({ productId, quantity, fromFreezer }) => ({
+          productId,
+          quantity,
+          fromFreezer,
+        })),
         friday: value.friday,
         fulfillment: toFulfillmentInput(this.fulfillment),
         paymentMethod: value.paymentMethod,

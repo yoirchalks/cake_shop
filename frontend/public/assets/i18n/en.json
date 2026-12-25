@@ -79,11 +79,14 @@
       "FEATURED": "Featured on the home page",
       "FEATURE": "Feature on home page",
       "FEATURE_LABEL": "Feature {{name}} on the home page",
-      "IN_FREEZER": "In the freezer ({{percent}}% off)",
-      "FREEZER_ADD": "Put in freezer",
-      "FREEZER_REMOVE": "Take out of freezer",
-      "FREEZER_ADD_LABEL": "Put {{name}} in the freezer at {{percent}}% off",
-      "FREEZER_REMOVE_LABEL": "Take {{name}} out of the freezer",
+      "IN_FREEZER": "In the freezer: {{count}} at ₪{{price}}",
+      "FREEZER_STOCK": "Freezer stock",
+      "FREEZER_AMOUNT": "Cakes to add or take out",
+      "FREEZER_AMOUNT_LABEL": "How many frozen {{name}} cakes to add or take out",
+      "FREEZER_ADD": "Add to freezer",
+      "FREEZER_REMOVE": "Take out",
+      "FREEZER_ADD_LABEL": "Add frozen {{name}} cakes to the freezer at {{percent}}% off",
+      "FREEZER_REMOVE_LABEL": "Take frozen {{name}} cakes out of the freezer",
       "DELETE": "Delete",
       "DELETE_LABEL": "Delete {{name}}",
       "DELETE_CONFIRM": "Delete {{name}} permanently? Its recipe is removed too; past orders keep their details.",
@@ -426,7 +429,8 @@
       "NOT_FOUND": "This item no longer exists. Reload the page.",
       "TOO_MANY_IMAGES": "A product can have at most 8 images.",
       "UNKNOWN_IMAGE": "The product's images changed. Reload the page and try again.",
-      "PAN_SIZE_IN_USE": "Products still use this pan size. Change their size first, then delete it."
+      "PAN_SIZE_IN_USE": "Products still use this pan size. Change their size first, then delete it.",
+      "FREEZER_STOCK_TOO_LOW": "The freezer does not have that many of this cake."
     },
     "REVIEWS": {
       "EYEBROW": "Customers",
@@ -470,7 +474,8 @@
     "DECREASE": "One less {{name}}",
     "INCREASE": "One more {{name}}",
     "REMOVE": "Remove",
-    "REMOVE_LABEL": "Remove {{name}} from cart"
+    "REMOVE_LABEL": "Remove {{name}} from cart",
+    "FROM_FREEZER": "From the freezer"
   },
   "CATALOG": {
     "SEARCH": "Search products",
@@ -572,7 +577,10 @@
     "TEMPERATURE": "−18°C",
     "SHELF": "Shelf {{number}}",
     "BADGE": "{{percent}}% off",
-    "EMPTY": "The freezer is empty right now. Check back soon."
+    "EMPTY": "The freezer is empty right now. Check back soon.",
+    "REGULAR_PRICE": "Regular price",
+    "FREEZER_PRICE": "Freezer price",
+    "LEFT": "{{count}} left"
   },
   "FRIDAY": {
     "DATE": "Friday",
@@ -740,7 +748,8 @@
       "VALIDATION_ERROR": "Some details are not valid. Please check and try again.",
       "SERVER_UNREACHABLE": "The shop server is not reachable. Please try again shortly.",
       "GENERIC": "Something went wrong. Please try again.",
-      "REFUND_FAILED": "The refund did not go through, so the order was not cancelled. Try again or check PayPal."
+      "REFUND_FAILED": "The refund did not go through, so the order was not cancelled. Try again or check PayPal.",
+      "FREEZER_SOLD_OUT": "Not enough of a frozen cake is left. Please lower the amount and try again."
     }
   },
   "PASSWORD_FIELD": {
@@ -821,9 +830,7 @@
     "GALLERY_PREVIOUS": "Previous photo",
     "GALLERY_NEXT": "Next photo",
     "GALLERY_SHOW": "Show photo {{current}} of {{total}}",
-    "FREEZER_LINK": "Check out the freezer for hot deals",
-    "REGULAR_PRICE": "Regular price",
-    "SALE_PRICE": "Freezer price"
+    "FREEZER_LINK": "Check out the freezer for hot deals"
   },
   "SIGNUP": {
     "EYEBROW": "Join us",

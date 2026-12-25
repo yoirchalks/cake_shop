@@ -82,7 +82,7 @@
                 ><bdi>{{ product.name.he }}</bdi></span
               >
             </div>
-            <strong class="price">₪{{ product.regularPriceNis }}</strong>
+            <strong class="price">₪{{ product.priceNis }}</strong>
           </div>
           <div class="tags">
             <span class="tag tag-category">{{ product.category.name | bilingual: locale() }}</span>
@@ -98,10 +98,12 @@
             @if (product.featured) {
               <span class="tag tag-featured">{{ 'ADMIN.PRODUCTS.FEATURED' | translate }}</span>
             }
-            @if (product.inFreezer) {
+            @if (product.freezerStock > 0) {
               <span class="tag tag-freezer">
-                {{ 'ADMIN.PRODUCTS.IN_FREEZER' | translate: { percent: freezerPercent } }} ·
-                ₪{{ product.priceNis }}
+                {{
+                  'ADMIN.PRODUCTS.IN_FREEZER'
+                    | translate: { count: product.freezerStock, price: product.freezerPriceNis }
+                }}
               </span>
             }
             @if (!product.active) {
@@ -290,23 +292,53 @@
             >
               {{ 'ADMIN.PRODUCTS.FEATURE' | translate }}
             </button>
-            <button
-              type="button"
-              class="secondary-button freezer-button"
-              [disabled]="busyId() === product.id"
-              [attr.aria-label]="
-                (product.inFreezer
-                  ? 'ADMIN.PRODUCTS.FREEZER_REMOVE_LABEL'
-                  : 'ADMIN.PRODUCTS.FREEZER_ADD_LABEL'
-                ) | translate: { name: product.name.en, percent: freezerPercent }
-              "
-              (click)="toggleFreezer.emit(product)"
+            <div
+              class="freezer-stock"
+              role="group"
+              [attr.aria-label]="'ADMIN.PRODUCTS.FREEZER_STOCK' | translate"
             >
-              {{
-                (product.inFreezer ? 'ADMIN.PRODUCTS.FREEZER_REMOVE' : 'ADMIN.PRODUCTS.FREEZER_ADD')
-                  | translate
-              }}
-            </button>
+              <span>
+                {{ 'ADMIN.PRODUCTS.FREEZER_STOCK' | translate }}:
+                <strong class="freezer-count">{{ product.freezerStock }}</strong>
+              </span>
+              <input
+                type="number"
+                class="freezer-amount"
+                min="1"
+                [max]="maxFreezerChange"
+                step="1"
+                [value]="freezerAmount()"
+                [attr.aria-label]="
+                  'ADMIN.PRODUCTS.FREEZER_AMOUNT_LABEL' | translate: { name: product.name.en }
+                "
+                (input)="setFreezerAmount($event)"
+              />
+              <button
+                type="button"
+                class="secondary-button freezer-add"
+                [disabled]="busyId() === product.id || !validFreezerAmount()"
+                [attr.aria-label]="
+                  'ADMIN.PRODUCTS.FREEZER_ADD_LABEL'
+                    | translate: { name: product.name.en, percent: freezerPercent }
+                "
+                (click)="changeFreezer(product, 1)"
+              >
+                {{ 'ADMIN.PRODUCTS.FREEZER_ADD' | translate }}
+              </button>
+              <button
+                type="button"
+                class="secondary-button freezer-remove"
+                [disabled]="
+                  busyId() === product.id || !validFreezerAmount() || product.freezerStock === 0
+                "
+                [attr.aria-label]="
+                  'ADMIN.PRODUCTS.FREEZER_REMOVE_LABEL' | translate: { name: product.name.en }
+                "
+                (click)="changeFreezer(product, -1)"
+              >
+                {{ 'ADMIN.PRODUCTS.FREEZER_REMOVE' | translate }}
+              </button>
+            </div>
             <button
               type="button"
               class="secondary-button delete-button"

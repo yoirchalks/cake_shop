@@ -7,7 +7,6 @@ import { Product } from '../../shared/models/order';
 import { BilingualPipe } from '../../shared/pipes/bilingual';
 import { AddToCart } from '../add-to-cart/add-to-cart';
 import { ProductAllergens } from '../product-allergens/product-allergens';
-import { ProductPrice } from '../product-price/product-price';
 
 @Component({
   selector: 'app-product-card',
@@ -18,7 +17,6 @@ import { ProductPrice } from '../product-price/product-price';
     BilingualPipe,
     AddToCart,
     ProductAllergens,
-    ProductPrice,
   ],
   templateUrl: './product-card.html',
   styleUrl: './product-card.css',

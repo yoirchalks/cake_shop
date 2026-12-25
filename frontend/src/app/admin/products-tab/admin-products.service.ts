@@ -29,12 +29,12 @@ export interface AdminProduct {
   imageUrls: string[];
   fixedSize: string;
   priceNis: number;
-  regularPriceNis: number;
+  freezerPriceNis: number;
+  freezerStock: number;
   category: ProductLabel;
   tags: ProductLabel[];
   active: boolean;
   featured: boolean;
-  inFreezer: boolean;
   deducedAllergens: Allergen[];
   allergenOverride: boolean;
   overrideAllergens: Allergen[];
@@ -84,7 +84,7 @@ export class AdminProductsService {
 
   update(
     id: string,
-    changes: Partial<ProductPayload> & { featured?: boolean; inFreezer?: boolean },
+    changes: Partial<ProductPayload> & { featured?: boolean },
   ): Observable<AdminProduct> {
     const body = new FormData();
     body.append('payload', JSON.stringify(changes));
@@ -115,6 +115,13 @@ export class AdminProductsService {
   setActive(id: string, active: boolean): Observable<AdminProduct> {
     return this.http
       .patch<AdminProduct>(`${API_URL}/${encodeURIComponent(id)}/active`, { active })
+      .pipe(map(withImageHosts));
+  }
+
+  // Positive adds frozen cakes, negative takes them out.
+  changeFreezerStock(id: string, change: number): Observable<AdminProduct> {
+    return this.http
+      .patch<AdminProduct>(`${API_URL}/${encodeURIComponent(id)}/freezer`, { change })
       .pipe(map(withImageHosts));
   }
 

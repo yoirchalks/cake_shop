@@ -16,10 +16,13 @@
       <section class="panel" aria-labelledby="cart-title">
         <h2 id="cart-title">{{ 'CHECKOUT.CART' | translate }}</h2>
         <ul class="cart-lines">
-          @for (line of cart.items(); track line.productId) {
+          @for (line of cart.items(); track line.productId + line.fromFreezer) {
             <li>
               <div class="line-info">
                 <strong>{{ line.name | bilingual: locale() }}</strong>
+                @if (line.fromFreezer) {
+                  <app-freezer-label />
+                }
                 <span class="muted">
                   <span dir="ltr">{{ line.fixedSize }}</span> · ₪{{ line.unitPriceNis }}
                 </span>

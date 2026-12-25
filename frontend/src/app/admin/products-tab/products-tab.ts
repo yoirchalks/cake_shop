@@ -254,10 +254,10 @@ export class ProductsTab {
     );
   }
 
-  protected toggleFreezer(product: AdminProduct): void {
+  protected changeFreezerStock({ product, change }: { product: AdminProduct; change: number }): void {
     this.runAction(
       product.id,
-      this.api.update(product.id, { inFreezer: !product.inFreezer }),
+      this.api.changeFreezerStock(product.id, change),
       (updated) =>
         this.productList.update((products) =>
           products.map((item) => (item.id === updated.id ? updated : item)),

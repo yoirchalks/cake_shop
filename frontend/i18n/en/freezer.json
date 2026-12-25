@@ -5,5 +5,8 @@
   "TEMPERATURE": "−18°C",
   "SHELF": "Shelf {{number}}",
   "BADGE": "{{percent}}% off",
-  "EMPTY": "The freezer is empty right now. Check back soon."
+  "EMPTY": "The freezer is empty right now. Check back soon.",
+  "REGULAR_PRICE": "Regular price",
+  "FREEZER_PRICE": "Freezer price",
+  "LEFT": "{{count}} left"
 }

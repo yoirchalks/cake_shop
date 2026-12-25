@@ -46,8 +46,14 @@
                     />
                     <h2>{{ product.name | bilingual: locale() }}</h2>
                   </a>
-                  <app-product-price class="price" [product]="product" />
-                  <app-add-to-cart class="add" [product]="product" />
+                  <p class="price">
+                    <span class="visually-hidden">{{ 'FREEZER.REGULAR_PRICE' | translate }}</span>
+                    <s class="regular">₪{{ product.priceNis }}</s>
+                    <span class="visually-hidden">{{ 'FREEZER.FREEZER_PRICE' | translate }}</span>
+                    ₪{{ product.freezerPriceNis }}
+                  </p>
+                  <p class="stock">{{ 'FREEZER.LEFT' | translate: { count: product.freezerStock } }}</p>
+                  <app-add-to-cart class="add" [product]="product" [fromFreezer]="true" />
                 </li>
               }
             </ul>

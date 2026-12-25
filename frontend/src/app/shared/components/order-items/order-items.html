@@ -11,7 +11,12 @@
   <tbody>
     @for (item of order().items; track $index) {
       <tr>
-        <td>{{ item.name | bilingual: locale() }}</td>
+        <td>
+          {{ item.name | bilingual: locale() }}
+          @if (item.fromFreezer) {
+            <app-freezer-label />
+          }
+        </td>
         <td dir="ltr" class="size">{{ item.fixedSize }}</td>
         <td class="number">₪{{ item.unitPriceNis }}</td>
         <td class="number">{{ item.quantity }}</td>
