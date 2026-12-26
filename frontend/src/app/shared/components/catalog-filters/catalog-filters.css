@@ -15,6 +15,104 @@ select {
   font: inherit;
 }
 
+input,
+select,
+.tag-toggle {
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+input:hover,
+select:hover,
+.tag-toggle:hover {
+  border-color: var(--color-primary);
+}
+
+select.active {
+  border-color: var(--color-primary);
+  background: var(--color-accent-soft);
+  font-weight: 700;
+}
+
+/* Browsers without customizable selects keep their native menu. */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    align-items: center;
+  }
+
+  select::picker(select) {
+    margin-block-start: 0.35rem;
+    padding: 0.35rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1rem;
+    background: var(--color-surface);
+    box-shadow: 0 1rem 2rem var(--color-shadow);
+    opacity: 0;
+    transition:
+      opacity 0.2s ease,
+      translate 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  select:open::picker(select) {
+    opacity: 1;
+  }
+
+  select::picker-icon {
+    color: var(--color-primary);
+    transition: rotate 0.2s ease;
+  }
+
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+    }
+  }
+
+  option {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.65rem;
+    font-weight: 400;
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: var(--color-surface-elevated);
+  }
+
+  option:checked {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    select::picker(select) {
+      translate: 0 -0.5rem;
+    }
+
+    select:open::picker(select) {
+      translate: 0;
+    }
+
+    @starting-style {
+      select:open::picker(select) {
+        translate: 0 -0.5rem;
+      }
+    }
+  }
+}
+
 .tag-filter {
   display: flex;
   flex-wrap: wrap;

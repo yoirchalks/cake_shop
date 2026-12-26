@@ -11,7 +11,7 @@
   <ng-content />
   <label>
     <span class="visually-hidden">{{ 'CATALOG.CATEGORY_FILTER' | translate }}</span>
-    <select (change)="setCategory($event)">
+    <select [class.active]="category()" (change)="setCategory($event)">
       <option value="" [selected]="!category()">{{ 'CATALOG.CATEGORY_ALL' | translate }}</option>
       @for (option of labelOptions().categories; track option.id) {
         <option [value]="option.id" [selected]="category() === option.id">
@@ -22,7 +22,7 @@
   </label>
   <label>
     <span class="visually-hidden">{{ 'CATALOG.SIZE_FILTER' | translate }}</span>
-    <select (change)="setSize($event)">
+    <select [class.active]="size()" (change)="setSize($event)">
       <option value="" [selected]="!size()">{{ 'CATALOG.SIZE_ALL' | translate }}</option>
       @for (pan of sizeOptions().pans; track pan.id) {
         <option [value]="pan.id" [selected]="size() === pan.id">
@@ -38,7 +38,7 @@
   </label>
   <label>
     <span class="visually-hidden">{{ 'CATALOG.SORT' | translate }}</span>
-    <select (change)="setSort($event)">
+    <select [class.active]="sort() !== 'default'" (change)="setSort($event)">
       @for (option of sorts; track option) {
         <option [value]="option" [selected]="sort() === option">
           {{ 'CATALOG.SORTS.' + option | translate }}
