@@ -40,9 +40,3 @@ svg {
     transform: translateX(0.75rem) rotate(60deg);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  :host {
-    display: none;
-  }
-}
