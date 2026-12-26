@@ -1,9 +1,15 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/frank-ruhl-libre';
+
 * {
   box-sizing: border-box;
 }
 
 :root {
   color-scheme: light;
+
+  /* Fraunces has no Hebrew letters, so Hebrew falls through to Frank Ruhl Libre. */
+  --font-display: 'Fraunces Variable', 'Frank Ruhl Libre Variable', Georgia, serif;
 
   --color-background: #fff6e9;
   --color-surface: #fffaf3;

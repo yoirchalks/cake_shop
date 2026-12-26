@@ -73,6 +73,7 @@ main {
 }
 
 h1 {
+  font-family: var(--font-display);
   margin: 0;
   color: var(--color-brand);
   font-size: clamp(1.75rem, 5vw, 2.75rem);
