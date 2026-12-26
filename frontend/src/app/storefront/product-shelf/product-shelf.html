@@ -1,0 +1,52 @@
+<section aria-roledescription="carousel" [attr.aria-label]="heading()">
+  <div class="shelf-header">
+    <h2>{{ heading() }}</h2>
+    @if (viewAll(); as target) {
+      <a
+        class="view-all"
+        [routerLink]="target.link"
+        [queryParams]="target.queryParams"
+        [attr.aria-label]="
+          'SHOP.VIEW_ALL_LABEL' | translate: { count: products().length, name: heading() }
+        "
+      >
+        {{ 'SHOP.VIEW_ALL' | translate: { count: products().length } }}
+        <span class="view-all-arrow" aria-hidden="true">→</span>
+      </a>
+    }
+    @if (!atStart() || !atEnd()) {
+      <div class="arrows">
+        <button
+          type="button"
+          class="arrow"
+          [attr.aria-disabled]="atStart()"
+          [attr.aria-label]="'SHOP.SHELF_PREVIOUS' | translate: { name: heading() }"
+          (click)="go(-1)"
+        >
+          <span aria-hidden="true">‹</span>
+        </button>
+        <button
+          type="button"
+          class="arrow"
+          [attr.aria-disabled]="atEnd()"
+          [attr.aria-label]="'SHOP.SHELF_NEXT' | translate: { name: heading() }"
+          (click)="go(1)"
+        >
+          <span aria-hidden="true">›</span>
+        </button>
+      </div>
+    }
+  </div>
+
+  <ul #track class="track" (scroll)="updateEdges()">
+    @for (product of products(); track product.id) {
+      <li>
+        <app-product-card
+          [product]="product"
+          [fromFreezer]="fromFreezer()"
+          (opened)="opened.emit($event)"
+        />
+      </li>
+    }
+  </ul>
+</section>

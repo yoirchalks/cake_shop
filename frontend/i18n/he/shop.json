@@ -12,7 +12,7 @@
   "ADD": "הוספה לעגלה",
   "ADD_LABEL": "הוספת {{name}} לעגלה",
   "EYEBROW": "החנות",
-  "SUBTITLE": "חפשו לפי שם או סננו לפי גודל כדי למצוא את העוגה לשולחן שלכם.",
+  "SUBTITLE": "עיינו לפי קטגוריה או חפשו את העוגה לשולחן שלכם.",
   "CATALOG": "עוגות",
   "NO_MATCHES": "אין עוגות שמתאימות לחיפוש או לסינון.",
   "CATEGORY_AND_TAGS": "קטגוריה ותגיות",
@@ -26,5 +26,24 @@
   "GALLERY_NEXT": "התמונה הבאה",
   "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}",
   "FREEZER_LINK": "הציצו במקפיא למבצעים חמים",
-  "FEATURED": "עוגה מומלצת"
+  "FEATURED": "עוגה מומלצת",
+  "VIEWS_LABEL": "דרכים לקנות",
+  "VIEWS": {
+    "discover": "גלו",
+    "all": "כל המוצרים",
+    "quick": "הזמנה מהירה"
+  },
+  "SEARCH_PLACEHOLDER": "חיפוש עוגות…",
+  "FAVOURITES": "המומלצות שלנו",
+  "BY_CATEGORY": "קנייה לפי קטגוריה",
+  "CATEGORIES": "קטגוריות",
+  "VIEW_ALL": "לכל המוצרים ({{count}})",
+  "VIEW_ALL_LABEL": "לכל המוצרים ({{count}}) בקטגוריה {{name}}",
+  "SHELF_PREVIOUS": "{{name}}: העוגות הקודמות",
+  "SHELF_NEXT": "{{name}}: העוגות הבאות",
+  "FREEZER_HEADING": "מהמקפיא",
+  "DETAILS": "פרטים",
+  "DETAILS_LABEL": "פרטים על {{name}}",
+  "CLOSE_DETAILS": "סגירת הפרטים",
+  "FULL_PAGE": "לעמוד המלא ולביקורות"
 }

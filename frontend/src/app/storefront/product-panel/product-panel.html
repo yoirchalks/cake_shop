@@ -1,0 +1,46 @@
+<!-- The keyboard equivalent of the backdrop click is Escape, which the browser handles. -->
+<dialog
+  #dialog
+  class="product-panel"
+  aria-labelledby="panel-title"
+  (click)="closeOnBackdrop($event)"
+  (close)="closed.emit()"
+>
+  <div class="content">
+    <button
+      type="button"
+      class="close"
+      [attr.aria-label]="'SHOP.CLOSE_DETAILS' | translate"
+      (click)="close()"
+    >
+      <span aria-hidden="true">✕</span>
+    </button>
+    <app-image-gallery [images]="product().imageUrls" [name]="name()" />
+    <h2 id="panel-title">{{ name() }}</h2>
+    <p class="price">
+      @if (selection().fromFreezer) {
+        <span class="visually-hidden">{{ 'FREEZER.REGULAR_PRICE' | translate }}</span>
+        <s>₪{{ product().priceNis }}</s>
+        <span class="visually-hidden">{{ 'FREEZER.FREEZER_PRICE' | translate }}</span>
+        ₪{{ product().freezerPriceNis }}
+      } @else {
+        ₪{{ product().priceNis }}
+      }
+    </p>
+    <p>{{ product().description | bilingual: locale() }}</p>
+    <p>
+      {{ 'SHOP.SIZE' | translate }} <span dir="ltr">{{ product().fixedSize }}</span>
+    </p>
+    <ul class="labels" [attr.aria-label]="'SHOP.CATEGORY_AND_TAGS' | translate">
+      <li>{{ product().category.name | bilingual: locale() }}</li>
+      @for (tag of product().tags; track tag.id) {
+        <li>{{ tag.name | bilingual: locale() }}</li>
+      }
+    </ul>
+    <app-product-allergens [product]="product()" />
+    <div class="actions">
+      <app-add-to-cart [product]="product()" [fromFreezer]="selection().fromFreezer" />
+      <a [routerLink]="['/shop', product().slug]">{{ 'SHOP.FULL_PAGE' | translate }}</a>
+    </div>
+  </div>
+</dialog>

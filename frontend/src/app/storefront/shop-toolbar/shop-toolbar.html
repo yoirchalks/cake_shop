@@ -1,0 +1,29 @@
+<div class="toolbar">
+  <nav class="views" [attr.aria-label]="'SHOP.VIEWS_LABEL' | translate">
+    @for (option of views; track option) {
+      <a
+        [routerLink]="[]"
+        [queryParams]="{ view: option === 'discover' ? null : option }"
+        [attr.aria-current]="view() === option ? 'page' : null"
+        >{{ 'SHOP.VIEWS.' + option | translate }}</a
+      >
+    }
+  </nav>
+  <input
+    type="search"
+    [value]="query()"
+    [attr.aria-label]="'CATALOG.SEARCH' | translate"
+    [attr.placeholder]="'SHOP.SEARCH_PLACEHOLDER' | translate"
+    (input)="search($event)"
+  />
+  <a
+    class="basket"
+    routerLink="/checkout"
+    [attr.aria-label]="'APP.CART_LABEL' | translate: { count: cart.count() }"
+  >
+    {{ 'APP.CART' | translate }}
+    @if (cart.count() > 0) {
+      <span>· {{ cart.count() }} · ₪{{ cart.subtotalNis() }}</span>
+    }
+  </a>
+</div>

@@ -1,0 +1,146 @@
+dialog {
+  --slide-from: 100% 0;
+
+  inset-block: 0;
+  inset-inline: auto 0;
+  inline-size: min(30rem, 100%);
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 0 3rem var(--color-shadow);
+  animation: slide-in 0.3s ease-out;
+}
+
+dialog:dir(rtl) {
+  --slide-from: -100% 0;
+}
+
+dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.content {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-block-size: 100%;
+  padding: 1.25rem;
+}
+
+.close {
+  position: absolute;
+  inset-block-start: 1.75rem;
+  inset-inline-end: 1.75rem;
+  z-index: 2;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.close:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+h2,
+p {
+  margin: 0;
+}
+
+h2 {
+  color: var(--color-brand);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
+.price {
+  color: var(--color-primary);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+s {
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.labels li {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--color-surface-elevated);
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+a {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  dialog {
+    --slide-from: 0 100%;
+
+    inset-block: auto 0;
+    inline-size: 100%;
+    block-size: auto;
+    max-block-size: 92dvh;
+    border-start-start-radius: 1.5rem;
+    border-start-end-radius: 1.5rem;
+  }
+
+  dialog:dir(rtl) {
+    --slide-from: 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog {
+    animation: none;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    translate: var(--slide-from);
+  }
+}

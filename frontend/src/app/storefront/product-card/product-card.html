@@ -1,39 +1,28 @@
 <article class="card">
-  <a class="image-link" [routerLink]="link()" tabindex="-1" aria-hidden="true">
-    <img
-      [ngSrc]="product().imageUrl"
-      width="480"
-      height="360"
-      [priority]="lead()"
-      [alt]="'SHOP.IMAGE_ALT' | translate: { name: name() }"
-    />
-  </a>
+  <div class="photo">
+    <img [ngSrc]="product().imageUrl" width="480" height="480" alt="" />
+  </div>
   <div class="body">
-    @if (lead() && product().featured) {
-      <p class="eyebrow">{{ 'SHOP.FEATURED' | translate }}</p>
-    }
     <h3>
-      <a [routerLink]="link()">{{ name() }}</a>
+      <a [href]="href()" aria-haspopup="dialog" (click)="open($event)">{{ name() }}</a>
     </h3>
-    <p class="price">₪{{ product().priceNis }}</p>
-    <ul class="labels" [attr.aria-label]="'SHOP.CATEGORY_AND_TAGS' | translate">
-      <li class="category">{{ product().category.name | bilingual: locale() }}</li>
-      @for (tag of product().tags; track tag.id) {
-        <li>{{ tag.name | bilingual: locale() }}</li>
-      }
-    </ul>
-    <p class="size">
-      {{ 'SHOP.SIZE' | translate }} <span dir="ltr">{{ product().fixedSize }}</span>
-    </p>
-    <p class="description">{{ product().description | bilingual: locale() }}</p>
-
-    <details>
-      <summary>{{ 'SHOP.ALLERGENS' | translate }}</summary>
-      <app-product-allergens class="allergens" [product]="product()" />
-    </details>
-
-    <div class="actions">
-      <app-add-to-cart [product]="product()" />
+    <div class="buy">
+      <p class="price">
+        @if (fromFreezer()) {
+          <span class="visually-hidden">{{ 'FREEZER.REGULAR_PRICE' | translate }}</span>
+          <s>₪{{ product().priceNis }}</s>
+          <span class="visually-hidden">{{ 'FREEZER.FREEZER_PRICE' | translate }}</span>
+          <span>₪{{ product().freezerPriceNis }}</span>
+        } @else {
+          <span>₪{{ product().priceNis }}</span>
+        }
+      </p>
+      <app-add-to-cart
+        class="add"
+        [product]="product()"
+        [fromFreezer]="fromFreezer()"
+        [compact]="true"
+      />
     </div>
   </div>
 </article>

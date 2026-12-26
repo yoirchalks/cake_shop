@@ -1,0 +1,46 @@
+<div class="menu">
+  <nav [attr.aria-label]="'SHOP.CATEGORIES' | translate">
+    <ul class="categories">
+      @for (shelf of shelves(); track shelf.category.id; let index = $index) {
+        <li>
+          <button type="button" (click)="goTo(headings.children[index].querySelector('h2')!)">
+            {{ shelf.category.name | bilingual: locale() }}
+            <span class="count">{{ shelf.products.length }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div #headings class="groups">
+    @for (shelf of shelves(); track shelf.category.id) {
+      <section>
+        <h2 tabindex="-1">{{ shelf.category.name | bilingual: locale() }}</h2>
+        <ul class="rows">
+          @for (product of shelf.products; track product.id) {
+            @let name = product.name | bilingual: locale();
+            <li class="row">
+              <button
+                type="button"
+                class="photo"
+                aria-haspopup="dialog"
+                [attr.aria-label]="'SHOP.DETAILS_LABEL' | translate: { name }"
+                (click)="open(product)"
+              >
+                <img [ngSrc]="product.imageUrl" width="160" height="160" alt="" />
+              </button>
+              <div class="text">
+                <h3>{{ name }}</h3>
+                <p class="description">{{ product.description | bilingual: locale() }}</p>
+              </div>
+              <div class="buy">
+                <p class="price">₪{{ product.priceNis }}</p>
+                <app-add-to-cart [product]="product" [compact]="true" />
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  </div>
+</div>

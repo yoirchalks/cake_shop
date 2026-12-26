@@ -1,0 +1,23 @@
+<section class="feature" aria-labelledby="feature-title">
+  <img [ngSrc]="product().imageUrl" width="960" height="720" alt="" />
+  <div class="copy">
+    @if (product().featured) {
+      <p class="eyebrow">{{ 'SHOP.FEATURED' | translate }}</p>
+    }
+    <h2 id="feature-title">{{ name() }}</h2>
+    <p class="description">{{ description() }}</p>
+    <p class="price">₪{{ product().priceNis }}</p>
+    <div class="actions">
+      <app-add-to-cart [product]="product()" />
+      <button
+        type="button"
+        class="details"
+        aria-haspopup="dialog"
+        [attr.aria-label]="'SHOP.DETAILS_LABEL' | translate: { name: name() }"
+        (click)="open()"
+      >
+        {{ 'SHOP.DETAILS' | translate }}
+      </button>
+    </div>
+  </div>
+</section>

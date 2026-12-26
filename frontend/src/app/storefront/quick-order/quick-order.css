@@ -1,0 +1,175 @@
+:host {
+  display: block;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Below the shop's sticky toolbar. */
+nav {
+  position: sticky;
+  inset-block-start: 6rem;
+  max-block-size: calc(100vh - 7rem);
+  overflow-y: auto;
+}
+
+.categories {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem;
+}
+
+.categories button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  align-items: center;
+  padding-inline: 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.categories button:hover {
+  background: var(--color-accent-soft);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.groups {
+  display: grid;
+  gap: 2rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  color: var(--color-brand);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  outline: none;
+  scroll-margin-block-start: 6.5rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding-block: 0.75rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.photo {
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--color-surface-elevated);
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+h3,
+p {
+  margin: 0;
+}
+
+h3 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+
+.description {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buy {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.price {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+/* As wide as the quantity stepper, so prices stay aligned. */
+app-add-to-cart {
+  min-inline-size: 7.25rem;
+  justify-content: end;
+}
+
+@media (max-width: 48rem) {
+  .menu {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  nav {
+    position: static;
+    overflow-x: auto;
+  }
+
+  .categories {
+    display: flex;
+  }
+
+  .categories button {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    white-space: nowrap;
+  }
+
+  h2 {
+    scroll-margin-block-start: 9.5rem;
+  }
+
+  .row {
+    gap: 0.75rem;
+  }
+
+  .buy {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+}

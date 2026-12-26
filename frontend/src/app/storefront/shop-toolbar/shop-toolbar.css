@@ -1,0 +1,86 @@
+:host {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  display: block;
+  padding-block: 0.5rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.75rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+}
+
+.views {
+  display: flex;
+}
+
+.views a,
+.basket {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.views a:hover {
+  color: var(--color-primary);
+}
+
+.views a[aria-current] {
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.basket {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.basket:hover {
+  background: var(--color-primary-hover);
+}
+
+input {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 48rem) {
+  .views {
+    flex: 1 0 100%;
+  }
+
+  .views a {
+    flex: 1;
+    padding-inline: 0.5rem;
+    font-size: 0.9rem;
+  }
+}

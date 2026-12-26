@@ -88,10 +88,9 @@ h1 {
 
 .filters {
   display: block;
-  margin-block-end: 1.5rem;
+  margin-block: 1rem 1.5rem;
 }
 
-.checkout-link,
 .retry {
   display: inline-flex;
   align-items: center;
@@ -131,7 +130,6 @@ h1 {
 }
 
 .freezer-link:focus-visible,
-.checkout-link:focus-visible,
 .retry:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
@@ -139,8 +137,31 @@ h1 {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin-block-start: 1.5rem;
+}
+
+.quick {
+  margin-block-start: 1.5rem;
+}
+
+.freezer {
+  --shelf-heading-color: var(--color-on-freezer);
+  --shelf-link-color: var(--color-on-freezer);
+
+  padding: 1.5rem 1.5rem 0;
+  overflow: hidden;
+  border: 2px solid var(--color-freezer-frame-edge);
+  border-radius: 1.75rem;
+  background: linear-gradient(to bottom, var(--color-freezer-light), var(--color-freezer-interior));
+  box-shadow: inset 0 0 2.5rem var(--color-freezer-frost);
 }
 
 .status-message {

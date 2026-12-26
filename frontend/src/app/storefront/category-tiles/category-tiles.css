@@ -1,0 +1,67 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin: 0;
+  color: var(--color-brand);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+ul {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 1rem 0.5rem;
+  overflow-x: auto;
+  list-style: none;
+}
+
+li {
+  flex: 0 0 8rem;
+}
+
+a {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  border-radius: 1rem;
+  color: var(--color-text);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-primary);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.photo {
+  inline-size: 7.5rem;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 0.25rem solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-surface-elevated);
+  box-shadow: 0 0.35rem 1rem var(--color-shadow);
+  transition: border-color 0.25s ease;
+}
+
+a:hover .photo {
+  border-color: var(--color-primary);
+}
+
+img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}

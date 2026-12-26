@@ -28,6 +28,7 @@
   --color-success: #2e7442;
   --color-danger: #b3261e;
   --color-shadow: rgb(116 82 61 / 18%);
+  --color-backdrop: rgb(58 35 29 / 55%);
   --color-feature: #b85f3b;
   --color-feature-hover: #94462e;
   --color-feature-deep: #7d4632;
@@ -65,6 +66,7 @@
   --color-success: #9bdcab;
   --color-danger: #ffb4a8;
   --color-shadow: rgb(28 17 13 / 40%);
+  --color-backdrop: rgb(20 12 9 / 65%);
   --color-feature: #6e3a26;
   --color-feature-hover: #5a2f20;
   --color-feature-deep: #3a231d;
@@ -93,6 +95,10 @@ body {
   background: var(--color-background);
 }
 
+/* Keeps the shop still behind an open cake. */
+html:has(.product-panel[open]) {
+  overflow: hidden;
+}
 
 /* Printing while an ingredient list is on screen prints only that list. */
 @media print {

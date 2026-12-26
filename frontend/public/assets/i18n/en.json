@@ -817,7 +817,7 @@
     "ADD": "Add to cart",
     "ADD_LABEL": "Add {{name}} to cart",
     "EYEBROW": "The shop",
-    "SUBTITLE": "Search by name or filter by size to find the cake for your table.",
+    "SUBTITLE": "Browse by category, or search for the cake for your table.",
     "CATALOG": "Cakes",
     "NO_MATCHES": "No cakes match the search or filters.",
     "CATEGORY_AND_TAGS": "Category and tags",
@@ -831,7 +831,26 @@
     "GALLERY_NEXT": "Next photo",
     "GALLERY_SHOW": "Show photo {{current}} of {{total}}",
     "FREEZER_LINK": "Check out the freezer for hot deals",
-    "FEATURED": "Featured cake"
+    "FEATURED": "Featured cake",
+    "VIEWS_LABEL": "Ways to shop",
+    "VIEWS": {
+      "discover": "Discover",
+      "all": "All products",
+      "quick": "Quick order"
+    },
+    "SEARCH_PLACEHOLDER": "Search cakes…",
+    "FAVOURITES": "Our favourites",
+    "BY_CATEGORY": "Shop by category",
+    "CATEGORIES": "Categories",
+    "VIEW_ALL": "View all ({{count}})",
+    "VIEW_ALL_LABEL": "View all ({{count}}) in {{name}}",
+    "SHELF_PREVIOUS": "Previous cakes in {{name}}",
+    "SHELF_NEXT": "Next cakes in {{name}}",
+    "FREEZER_HEADING": "From the freezer",
+    "DETAILS": "Details",
+    "DETAILS_LABEL": "Details of {{name}}",
+    "CLOSE_DETAILS": "Close details",
+    "FULL_PAGE": "Full page and reviews"
   },
   "SIGNUP": {
     "EYEBROW": "Join us",

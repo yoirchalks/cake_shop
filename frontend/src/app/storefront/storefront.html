@@ -7,25 +7,15 @@
       <p class="eyebrow">{{ 'SHOP.EYEBROW' | translate }}</p>
       <h1>{{ 'SHOP.TITLE' | translate }}</h1>
       <p class="subtitle">{{ 'SHOP.SUBTITLE' | translate }}</p>
-      @if (hasFreezerCakes() || cart.count() > 0) {
+      @if (freezerCakes().length) {
         <div class="hero-actions">
-          @if (cart.count() > 0) {
-            <a class="checkout-link" routerLink="/checkout">
-              {{
-                'SHOP.GO_TO_CHECKOUT'
-                  | translate: { count: cart.count(), total: cart.subtotalNis() }
-              }}
-            </a>
-          }
-          @if (hasFreezerCakes()) {
-            <a class="freezer-link" routerLink="/freezer">{{ 'SHOP.FREEZER_LINK' | translate }}</a>
-          }
+          <a class="freezer-link" routerLink="/freezer">{{ 'SHOP.FREEZER_LINK' | translate }}</a>
         </div>
       }
     </div>
   </header>
 
-  <section class="catalog" aria-labelledby="catalog-title">
+  <section #catalog class="catalog" aria-labelledby="catalog-title">
     <h2 id="catalog-title" class="visually-hidden">{{ 'SHOP.CATALOG' | translate }}</h2>
 
     @switch (state()) {
@@ -42,32 +32,90 @@
       }
       @default {
         @if (products().length) {
-          <app-catalog-filters
-            class="filters"
-            [products]="products()"
-            [pans]="pans()"
-            [(query)]="query"
-            [(size)]="size"
-            [(category)]="category"
-            [(tags)]="tags"
-            [(tagMatch)]="tagMatch"
-            [(sort)]="sort"
-          />
+          <app-shop-toolbar [view]="view()" [query]="query()" (queryChange)="search($event)" />
+          @switch (view()) {
+            @case ('discover') {
+              <div class="sections">
+                @if (favourites().length > 1) {
+                  <app-product-shelf
+                    [heading]="'SHOP.FAVOURITES' | translate"
+                    [products]="favourites()"
+                    (opened)="selection.set($event)"
+                  />
+                }
+                @if (shelves().length > 1) {
+                  <app-category-tiles [shelves]="shelves()" />
+                }
+                @for (shelf of shelves(); track shelf.category.id) {
+                  <app-product-shelf
+                    [heading]="shelf.category.name | bilingual: locale()"
+                    [products]="shelf.products"
+                    [viewAll]="{
+                      link: '/shop',
+                      queryParams: { view: 'all', category: shelf.category.id },
+                    }"
+                    (opened)="selection.set($event)"
+                  />
+                  @if ($first) {
+                    <app-feature-cake
+                      [product]="featureCake()"
+                      (opened)="selection.set($event)"
+                    />
+                  }
+                  @if ($index === freezerPosition() && freezerCakes().length) {
+                    <app-product-shelf
+                      class="freezer"
+                      [heading]="'SHOP.FREEZER_HEADING' | translate"
+                      [products]="freezerCakes()"
+                      [fromFreezer]="true"
+                      [viewAll]="{ link: '/freezer' }"
+                      (opened)="selection.set($event)"
+                    />
+                  }
+                }
+              </div>
+            }
+            @case ('all') {
+              <app-catalog-filters
+                class="filters"
+                [showSearch]="false"
+                [products]="products()"
+                [pans]="pans()"
+                [(size)]="size"
+                [category]="category()"
+                (categoryChange)="showCategory($event)"
+                [(tags)]="tags"
+                [(tagMatch)]="tagMatch"
+                [(sort)]="sort"
+              />
+              <div class="grid">
+                @for (product of filtered(); track product.id) {
+                  <app-product-card [product]="product" (opened)="selection.set($event)" />
+                } @empty {
+                  <p class="status-message">{{ 'SHOP.NO_MATCHES' | translate }}</p>
+                }
+              </div>
+            }
+            @case ('quick') {
+              @if (quickShelves().length) {
+                <app-quick-order
+                  class="quick"
+                  [shelves]="quickShelves()"
+                  (opened)="selection.set($event)"
+                />
+              } @else {
+                <p class="status-message">{{ 'SHOP.NO_MATCHES' | translate }}</p>
+              }
+            }
+          }
+        } @else {
+          <p class="status-message">{{ 'SHOP.EMPTY' | translate }}</p>
         }
-        <div class="grid">
-          @if (leadCake(); as lead) {
-            <app-product-card [product]="lead" [lead]="true" />
-          }
-          @for (product of gridCakes(); track product.id) {
-            <app-product-card [product]="product" />
-          }
-          @if (!filtered().length) {
-            <p class="status-message">
-              {{ (products().length ? 'SHOP.NO_MATCHES' : 'SHOP.EMPTY') | translate }}
-            </p>
-          }
-        </div>
       }
     }
   </section>
+
+  @if (selection(); as open) {
+    <app-product-panel [selection]="open" (closed)="selection.set(null)" />
+  }
 </main>

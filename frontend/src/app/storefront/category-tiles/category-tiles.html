@@ -1,0 +1,15 @@
+<section aria-labelledby="categories-title">
+  <h2 id="categories-title">{{ 'SHOP.BY_CATEGORY' | translate }}</h2>
+  <ul>
+    @for (shelf of shelves(); track shelf.category.id) {
+      <li>
+        <a [routerLink]="[]" [queryParams]="{ view: 'all', category: shelf.category.id }">
+          <span class="photo">
+            <img [ngSrc]="shelf.products[0].imageUrl" width="240" height="240" alt="" />
+          </span>
+          {{ shelf.category.name | bilingual: locale() }}
+        </a>
+      </li>
+    }
+  </ul>
+</section>

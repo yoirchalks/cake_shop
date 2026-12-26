@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.shelf-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  min-block-size: 2.75rem;
+}
+
+h2 {
+  margin: 0;
+  color: var(--shelf-heading-color, var(--color-brand));
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.view-all {
+  color: var(--shelf-link-color, var(--color-primary));
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.view-all:hover {
+  text-decoration: underline;
+}
+
+.view-all:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.view-all-arrow:dir(rtl) {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.arrows {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+/* Touch screens swipe instead. */
+@media (hover: none) {
+  .arrows {
+    display: none;
+  }
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.arrow:hover {
+  border-color: var(--color-primary);
+}
+
+.arrow[aria-disabled='true'] {
+  border-color: var(--color-border);
+  cursor: default;
+  opacity: 0.4;
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* The glyphs point left/right; mirror them so "previous" always points back. */
+.arrow span:dir(rtl) {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+/* The padding keeps the cards' shadows and focus rings from being clipped. */
+.track {
+  --track-padding: 1rem;
+
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  margin-inline: calc(-1 * var(--track-padding));
+  padding: 0.75rem var(--track-padding) 2rem;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--track-padding);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Five cakes on a wide screen; the next one peeks in to show that the row scrolls. */
+li {
+  flex: 0 0 max(13rem, calc((100% - 5rem) / 5.3));
+  scroll-snap-align: start;
+}
+
+app-product-card {
+  block-size: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    scroll-behavior: smooth;
+  }
+}
