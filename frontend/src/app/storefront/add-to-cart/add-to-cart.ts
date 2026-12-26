@@ -18,6 +18,8 @@ export class AddToCart {
 
   readonly product = input.required<Product>();
   readonly fromFreezer = input(false);
+  // A small round + button for cards and rows.
+  readonly compact = input(false);
 
   protected readonly quantity = computed(() =>
     this.cart.quantityOf(this.product().id, this.fromFreezer()),

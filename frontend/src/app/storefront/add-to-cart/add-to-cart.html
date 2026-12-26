@@ -12,10 +12,15 @@
   <button
     type="button"
     class="add"
+    [class.compact]="compact()"
     [disabled]="max() === 0"
     [attr.aria-label]="'SHOP.ADD_LABEL' | translate: { name: name() }"
     (click)="add()"
   >
-    {{ 'SHOP.ADD' | translate }}
+    @if (compact()) {
+      <span aria-hidden="true">+</span>
+    } @else {
+      {{ 'SHOP.ADD' | translate }}
+    }
   </button>
 }
