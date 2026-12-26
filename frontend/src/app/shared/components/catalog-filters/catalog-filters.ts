@@ -24,6 +24,8 @@ import { BilingualPipe } from '../../pipes/bilingual';
 export class CatalogFilters {
   readonly products = input.required<readonly FilterableProduct[]>();
   readonly pans = input.required<readonly PanSize[]>();
+  // Off where the page has its own search field.
+  readonly showSearch = input(true);
   readonly query = model('');
   readonly size = model('');
   readonly category = model('');

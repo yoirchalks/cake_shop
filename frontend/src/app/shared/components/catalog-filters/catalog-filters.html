@@ -1,13 +1,15 @@
 <div class="filters">
-  <label class="search">
-    <span class="visually-hidden">{{ 'CATALOG.SEARCH' | translate }}</span>
-    <input
-      type="search"
-      [value]="query()"
-      [attr.placeholder]="'CATALOG.SEARCH_PLACEHOLDER' | translate"
-      (input)="setQuery($event)"
-    />
-  </label>
+  @if (showSearch()) {
+    <label class="search">
+      <span class="visually-hidden">{{ 'CATALOG.SEARCH' | translate }}</span>
+      <input
+        type="search"
+        [value]="query()"
+        [attr.placeholder]="'CATALOG.SEARCH_PLACEHOLDER' | translate"
+        (input)="setQuery($event)"
+      />
+    </label>
+  }
   <ng-content />
   <label>
     <span class="visually-hidden">{{ 'CATALOG.CATEGORY_FILTER' | translate }}</span>
