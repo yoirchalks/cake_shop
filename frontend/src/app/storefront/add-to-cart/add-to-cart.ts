@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { QuantityStepper } from '../../shared/components/quantity-stepper/quantity-stepper';
 import { injectLocale } from '../../shared/locale';
@@ -25,7 +25,11 @@ export class AddToCart {
   protected readonly max = computed(() => maxCartQuantity(this.product(), this.fromFreezer()));
   protected readonly name = computed(() => this.product().name[this.locale()]);
 
+  // Shows a checkmark over the stepper until its animation ends.
+  protected readonly justAdded = signal(false);
+
   protected add(): void {
+    this.justAdded.set(true);
     this.cart.add(this.product(), this.fromFreezer());
   }
 

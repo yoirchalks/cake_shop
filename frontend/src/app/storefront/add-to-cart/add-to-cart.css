@@ -1,5 +1,11 @@
 :host {
-  display: block;
+  display: grid;
+  justify-content: start;
+}
+
+/* Stacked, so the checkmark covers the stepper it turns into. */
+:host > * {
+  grid-area: 1 / 1;
 }
 
 .add {
@@ -22,4 +28,52 @@
 .add:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+.added {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 1.25rem;
+  font-weight: 700;
+  animation: reveal 0.8s ease both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .added {
+    animation-name: pop;
+  }
+}
+
+@keyframes reveal {
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scaleX(1.15);
+  }
+
+  25% {
+    transform: scale(1.06);
+  }
+
+  45%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+  }
 }

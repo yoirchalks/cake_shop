@@ -5,6 +5,9 @@
     [max]="max()"
     (quantityChange)="setQuantity($event)"
   />
+  @if (justAdded()) {
+    <span class="added" aria-hidden="true" (animationend)="justAdded.set(false)">✓</span>
+  }
 } @else {
   <button
     type="button"
