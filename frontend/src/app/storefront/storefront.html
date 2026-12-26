@@ -44,15 +44,31 @@
             [(sort)]="sort"
           />
         }
-        <div class="grid">
-          @for (product of filtered(); track product.id; let first = $first) {
-            <app-product-card [product]="product" [priority]="first" />
-          } @empty {
-            <p class="status-message">
-              {{ (products().length ? 'SHOP.NO_MATCHES' : 'SHOP.EMPTY') | translate }}
-            </p>
-          }
-        </div>
+        @if (browsing() && products().length) {
+          <div class="shelves">
+            @for (shelf of shelves(); track shelf.id; let first = $first) {
+              <app-product-shelf
+                [heading]="
+                  shelf.name
+                    ? shelf.name[locale()]
+                    : ((shelves().length > 1 ? 'SHOP.SHELF_MORE' : 'SHOP.SHELF_ALL') | translate)
+                "
+                [products]="shelf.products"
+                [priority]="first"
+              />
+            }
+          </div>
+        } @else {
+          <div class="grid">
+            @for (product of filtered(); track product.id; let first = $first) {
+              <app-product-card [product]="product" [priority]="first" />
+            } @empty {
+              <p class="status-message">
+                {{ (products().length ? 'SHOP.NO_MATCHES' : 'SHOP.EMPTY') | translate }}
+              </p>
+            }
+          </div>
+        }
       }
     }
   </section>

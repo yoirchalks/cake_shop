@@ -92,6 +92,12 @@ h1 {
   gap: 1.5rem;
 }
 
+.shelves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
 .status-message {
   color: var(--color-text-muted);
 }

@@ -22,13 +22,15 @@ import { PanSize } from '../shared/pan-sizes';
 import { CartService } from '../shared/services/cart.service';
 import { PanSizesService } from '../shared/services/pan-sizes.service';
 import { ShopService } from '../shared/services/shop.service';
+import { catalogShelves } from './catalog-shelves';
 import { ProductCard } from './product-card/product-card';
+import { ProductShelf } from './product-shelf/product-shelf';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-storefront',
-  imports: [TranslatePipe, RouterLink, ProductCard, CatalogFilters],
+  imports: [TranslatePipe, RouterLink, ProductCard, ProductShelf, CatalogFilters],
   templateUrl: './storefront.html',
   styleUrl: './storefront.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -48,7 +50,7 @@ export class Storefront {
   protected readonly tags = signal<readonly string[]>([]);
   protected readonly tagMatch = signal<TagMatch>('all');
   protected readonly sort = signal<CatalogSort>('default');
-  private readonly locale = injectLocale();
+  protected readonly locale = injectLocale();
   protected readonly hasFreezerCakes = computed(() =>
     this.products().some((product) => product.freezerStock > 0),
   );
@@ -66,6 +68,17 @@ export class Storefront {
     );
     return sortCatalog(matches, this.sort(), this.locale());
   });
+
+  // Rows are for browsing; any search, filter or sort shows its results as one grid.
+  protected readonly browsing = computed(
+    () =>
+      !this.query().trim() &&
+      !this.size() &&
+      !this.category() &&
+      !this.tags().length &&
+      this.sort() === 'default',
+  );
+  protected readonly shelves = computed(() => catalogShelves(this.products(), this.locale()));
 
   constructor() {
     this.load();
