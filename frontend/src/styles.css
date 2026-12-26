@@ -35,6 +35,7 @@
   --color-freezer-glare: rgb(255 255 255 / 35%);
   --color-freezer-shelf: #a9bac2;
   --color-freezer-shelf-edge: #7d8f97;
+  --color-freezer-snow: #7fb2cb;
   --color-on-freezer: #22414d;
 }
 
@@ -71,6 +72,7 @@
   --color-freezer-glare: rgb(205 235 248 / 8%);
   --color-freezer-shelf: #7f939b;
   --color-freezer-shelf-edge: #5b6c73;
+  --color-freezer-snow: #d3ecf7;
   --color-on-freezer: #e2f3fa;
 }
 

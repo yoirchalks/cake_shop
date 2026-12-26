@@ -16,6 +16,7 @@ import { BilingualPipe } from '../../shared/pipes/bilingual';
 import { CartService } from '../../shared/services/cart.service';
 import { ShopService } from '../../shared/services/shop.service';
 import { AddToCart } from '../add-to-cart/add-to-cart';
+import { Snowfall } from './snowfall/snowfall';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
@@ -23,7 +24,7 @@ const CAKES_PER_SHELF = 3;
 
 @Component({
   selector: 'app-freezer',
-  imports: [NgOptimizedImage, RouterLink, TranslatePipe, BilingualPipe, AddToCart],
+  imports: [NgOptimizedImage, RouterLink, TranslatePipe, BilingualPipe, AddToCart, Snowfall],
   templateUrl: './freezer.html',
   styleUrl: './freezer.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

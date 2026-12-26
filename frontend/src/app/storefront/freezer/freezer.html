@@ -19,6 +19,7 @@
       <span class="temperature">{{ 'FREEZER.TEMPERATURE' | translate }}</span>
     </div>
     <div class="interior">
+      <app-snowfall />
       @switch (state()) {
         @case ('loading') {
           <p class="status-message" role="status">{{ 'SHOP.LOADING' | translate }}</p>

@@ -1,0 +1,48 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  container-type: size;
+  color: var(--color-freezer-snow);
+  pointer-events: none;
+}
+
+.flake {
+  position: absolute;
+  inset-block-start: -2rem;
+  animation: fall linear infinite;
+}
+
+svg {
+  display: block;
+  inline-size: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(calc(100cqh + 4rem));
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-0.75rem) rotate(-60deg);
+  }
+
+  to {
+    transform: translateX(0.75rem) rotate(60deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    display: none;
+  }
+}

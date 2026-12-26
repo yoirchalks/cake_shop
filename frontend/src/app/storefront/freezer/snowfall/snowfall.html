@@ -1,0 +1,16 @@
+@for (flake of flakes; track $index) {
+  <span
+    class="flake"
+    [style.inset-inline-start.%]="flake.position"
+    [style.inline-size.rem]="flake.sizeRem"
+    [style.opacity]="flake.opacity"
+    [style.animation-duration.s]="flake.fallSeconds"
+    [style.animation-delay.s]="flake.delaySeconds"
+  >
+    <svg viewBox="0 0 24 24" focusable="false">
+      <path
+        d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.4 10.4 6.8 9.5 5.9 6.1M20.6 13.6l-3.4.9.9 3.4M3.4 13.6l3.4.9-.9 3.4M20.6 10.4l-3.4-.9.9-3.4"
+      />
+    </svg>
+  </span>
+}
