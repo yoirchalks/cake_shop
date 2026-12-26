@@ -32,6 +32,9 @@ main {
   inline-size: 100%;
   block-size: 120%;
   object-fit: cover;
+  animation: drift linear both;
+  animation-timeline: scroll();
+  animation-range: 0 32rem;
 }
 
 /* Fades the photo into the panel behind the text. */
@@ -49,6 +52,7 @@ main {
 .hero-copy {
   position: relative;
   max-inline-size: 30rem;
+  animation: rise 0.7s ease-out both;
 }
 
 .hero-actions {
@@ -169,17 +173,10 @@ h1 {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .hero-copy {
-    animation: rise 0.7s ease-out both;
-  }
-
-  @supports (animation-timeline: scroll()) {
-    .hero-photo img {
-      animation: drift linear both;
-      animation-timeline: scroll();
-      animation-range: 0 32rem;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy,
+  .hero-photo img {
+    animation: none;
   }
 }
 
