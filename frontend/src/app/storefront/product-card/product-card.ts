@@ -21,10 +21,12 @@ import { ProductAllergens } from '../product-allergens/product-allergens';
   templateUrl: './product-card.html',
   styleUrl: './product-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.lead]': 'lead()' },
 })
 export class ProductCard {
   readonly product = input.required<Product>();
-  readonly priority = input(false);
+  // The large card that opens the shop.
+  readonly lead = input(false);
 
   protected readonly locale = injectLocale();
   protected readonly name = computed(() => this.product().name[this.locale()]);

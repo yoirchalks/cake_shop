@@ -1,3 +1,4 @@
+import { NgOptimizedImage } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,15 +23,13 @@ import { PanSize } from '../shared/pan-sizes';
 import { CartService } from '../shared/services/cart.service';
 import { PanSizesService } from '../shared/services/pan-sizes.service';
 import { ShopService } from '../shared/services/shop.service';
-import { catalogShelves } from './catalog-shelves';
 import { ProductCard } from './product-card/product-card';
-import { ProductShelf } from './product-shelf/product-shelf';
 
 type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-storefront',
-  imports: [TranslatePipe, RouterLink, ProductCard, ProductShelf, CatalogFilters],
+  imports: [NgOptimizedImage, TranslatePipe, RouterLink, ProductCard, CatalogFilters],
   templateUrl: './storefront.html',
   styleUrl: './storefront.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,8 +68,7 @@ export class Storefront {
     return sortCatalog(matches, this.sort(), this.locale());
   });
 
-  // Rows are for browsing; any search, filter or sort shows its results as one grid.
-  protected readonly browsing = computed(
+  private readonly browsing = computed(
     () =>
       !this.query().trim() &&
       !this.size() &&
@@ -78,7 +76,16 @@ export class Storefront {
       !this.tags().length &&
       this.sort() === 'default',
   );
-  protected readonly shelves = computed(() => catalogShelves(this.products(), this.locale()));
+  // One large cake opens the shop; any search, filter or sort shows its results as an even grid.
+  protected readonly leadCake = computed(() => {
+    if (!this.browsing()) return null;
+    const products = this.products();
+    return products.find((product) => product.featured) ?? products[0] ?? null;
+  });
+  protected readonly gridCakes = computed(() => {
+    const lead = this.leadCake();
+    return this.filtered().filter((product) => product !== lead);
+  });
 
   constructor() {
     this.load();

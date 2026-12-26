@@ -26,8 +26,5 @@
   "GALLERY_NEXT": "התמונה הבאה",
   "GALLERY_SHOW": "הצגת תמונה {{current}} מתוך {{total}}",
   "FREEZER_LINK": "הציצו במקפיא למבצעים חמים",
-  "SHELF_ALL": "כל העוגות",
-  "SHELF_MORE": "עוד עוגות",
-  "SHELF_PREVIOUS": "{{name}}: העוגות הקודמות",
-  "SHELF_NEXT": "{{name}}: העוגות הבאות"
+  "FEATURED": "עוגה מומלצת"
 }

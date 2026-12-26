@@ -1,18 +1,28 @@
 <main>
-  <header class="shop-header">
-    <div>
+  <header class="hero">
+    <div class="hero-photo" aria-hidden="true">
+      <img ngSrc="assets/landing-hero.jpg" width="1200" height="799" alt="" priority />
+    </div>
+    <div class="hero-copy">
       <p class="eyebrow">{{ 'SHOP.EYEBROW' | translate }}</p>
       <h1>{{ 'SHOP.TITLE' | translate }}</h1>
       <p class="subtitle">{{ 'SHOP.SUBTITLE' | translate }}</p>
+      @if (hasFreezerCakes() || cart.count() > 0) {
+        <div class="hero-actions">
+          @if (cart.count() > 0) {
+            <a class="checkout-link" routerLink="/checkout">
+              {{
+                'SHOP.GO_TO_CHECKOUT'
+                  | translate: { count: cart.count(), total: cart.subtotalNis() }
+              }}
+            </a>
+          }
+          @if (hasFreezerCakes()) {
+            <a class="freezer-link" routerLink="/freezer">{{ 'SHOP.FREEZER_LINK' | translate }}</a>
+          }
+        </div>
+      }
     </div>
-    @if (hasFreezerCakes()) {
-      <a class="freezer-link" routerLink="/freezer">{{ 'SHOP.FREEZER_LINK' | translate }}</a>
-    }
-    @if (cart.count() > 0) {
-      <a class="checkout-link" routerLink="/checkout">
-        {{ 'SHOP.GO_TO_CHECKOUT' | translate: { count: cart.count(), total: cart.subtotalNis() } }}
-      </a>
-    }
   </header>
 
   <section class="catalog" aria-labelledby="catalog-title">
@@ -44,31 +54,19 @@
             [(sort)]="sort"
           />
         }
-        @if (browsing() && products().length) {
-          <div class="shelves">
-            @for (shelf of shelves(); track shelf.id; let first = $first) {
-              <app-product-shelf
-                [heading]="
-                  shelf.name
-                    ? shelf.name[locale()]
-                    : ((shelves().length > 1 ? 'SHOP.SHELF_MORE' : 'SHOP.SHELF_ALL') | translate)
-                "
-                [products]="shelf.products"
-                [priority]="first"
-              />
-            }
-          </div>
-        } @else {
-          <div class="grid">
-            @for (product of filtered(); track product.id; let first = $first) {
-              <app-product-card [product]="product" [priority]="first" />
-            } @empty {
-              <p class="status-message">
-                {{ (products().length ? 'SHOP.NO_MATCHES' : 'SHOP.EMPTY') | translate }}
-              </p>
-            }
-          </div>
-        }
+        <div class="grid">
+          @if (leadCake(); as lead) {
+            <app-product-card [product]="lead" [lead]="true" />
+          }
+          @for (product of gridCakes(); track product.id) {
+            <app-product-card [product]="product" />
+          }
+          @if (!filtered().length) {
+            <p class="status-message">
+              {{ (products().length ? 'SHOP.NO_MATCHES' : 'SHOP.EMPTY') | translate }}
+            </p>
+          }
+        </div>
       }
     }
   </section>

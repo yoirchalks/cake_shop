@@ -4,17 +4,18 @@
       [ngSrc]="product().imageUrl"
       width="480"
       height="360"
-      [priority]="priority()"
+      [priority]="lead()"
       [alt]="'SHOP.IMAGE_ALT' | translate: { name: name() }"
     />
   </a>
   <div class="body">
-    <header>
-      <h3>
-        <a [routerLink]="link()">{{ name() }}</a>
-      </h3>
-      <p class="price">₪{{ product().priceNis }}</p>
-    </header>
+    @if (lead() && product().featured) {
+      <p class="eyebrow">{{ 'SHOP.FEATURED' | translate }}</p>
+    }
+    <h3>
+      <a [routerLink]="link()">{{ name() }}</a>
+    </h3>
+    <p class="price">₪{{ product().priceNis }}</p>
     <ul class="labels" [attr.aria-label]="'SHOP.CATEGORY_AND_TAGS' | translate">
       <li class="category">{{ product().category.name | bilingual: locale() }}</li>
       @for (tag of product().tags; track tag.id) {

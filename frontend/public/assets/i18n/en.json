@@ -831,10 +831,7 @@
     "GALLERY_NEXT": "Next photo",
     "GALLERY_SHOW": "Show photo {{current}} of {{total}}",
     "FREEZER_LINK": "Check out the freezer for hot deals",
-    "SHELF_ALL": "All cakes",
-    "SHELF_MORE": "More cakes",
-    "SHELF_PREVIOUS": "Previous cakes in {{name}}",
-    "SHELF_NEXT": "Next cakes in {{name}}"
+    "FEATURED": "Featured cake"
   },
   "SIGNUP": {
     "EYEBROW": "Join us",
